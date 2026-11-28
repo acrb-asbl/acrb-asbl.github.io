@@ -1,5 +1,32 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="nl"><head><script>/* Ordre du cerveau 1276 (28/11/2026) : Shopping mettait 3,2 s à se calmer sur téléphone, dont 4 vagues d'appels à la base ;
+   7 réglages lus un par un (acrb_reglages ... cle=eq.X), certains deux fois. Ce petit relais lit TOUS les réglages publics
+   en un seul appel, dès l'ouverture de la page, et répond aux lectures une à une sans repasser par le réseau.
+   Mêmes droits que les appels d'origine (clé publique, mêmes règles de la base) ; tout autre appel passe tel quel. */
+(function(){
+  var U="https://movoukcjirtjnqjgwndw.supabase.co/rest/v1/acrb_reglages",K="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6";
+  if(!window.fetch||window.__reglagesCache)return;window.__reglagesCache=1;
+  var of=window.fetch.bind(window),tous=null;
+  function charger(){if(!tous)tous=of(U+"?select=cle,valeur",{headers:{apikey:K}}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});return tous;}
+  function json(x){return new Response(JSON.stringify(x),{status:200,headers:{"content-type":"application/json; charset=utf-8"}});}
+  function entete(o,n){var h=o&&o.headers;if(!h)return "";if(typeof h.get==="function")return h.get(n)||"";for(var k in h)if(k.toLowerCase()===n)return String(h[k]);return "";}
+  window.fetch=function(i,o){
+    try{
+      var u=typeof i==="string"?i:(i&&i.url)||"";
+      if(u.indexOf(U+"?")===0&&(!o||!o.method||String(o.method).toUpperCase()==="GET")&&typeof i==="string"){
+        var a=entete(o,"authorization");if(a&&a!=="Bearer "+K)return of(i,o);          /* connecté : ses droits peuvent différer */
+        if(/vnd\.pgrst\.object/.test(entete(o,"accept")))return of(i,o);
+        var q=u.slice(U.length+1),m;
+        if(q==="select=cle,valeur")return charger().then(function(t){return t?json(t):of(i,o);});
+        if((m=/^select=(valeur|cle,valeur)&cle=eq\.([^&]+)$/.exec(q))){var c=decodeURIComponent(m[2]),champs=m[1];
+          return charger().then(function(t){if(!t)return of(i,o);return json(t.filter(function(r){return r.cle===c;}).map(function(r){return champs==="valeur"?{valeur:r.valeur}:{cle:r.cle,valeur:r.valeur};}));});}
+      }
+    }catch(e){}
+    return of(i,o);
+  };
+  charger();
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ACRB — Vereniging van Handelaars van de Brabantstraat</title><meta name="description" content="ACRB vertegenwoordigt de handelaars van de Brabantstraat, het Liedtsplein en de omliggende straten in Brussel: zesde handelskern van het Gewest, aan de poort van het drukste station van het land. Strategisch plan 2026-2030, evenementen, lidmaatschap, partnerschappen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2314233c'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='white' text-anchor='middle'%3EACRB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
