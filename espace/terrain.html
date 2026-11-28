@@ -8,9 +8,9 @@
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px env(safe-area-inset-bottom)}
 .top .row{display:flex;gap:8px;align-items:center}
-.top h1{font-size:15px;margin:0;font-weight:800;flex:1;white-space:nowrap}.top h1 small{font-weight:600;color:var(--muted)}
+.top h1{font-size:15px;margin:0;font-weight:800;flex:1;min-width:0;line-height:1.15}.top h1 small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .prog{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
-.ctl{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}.ctl::-webkit-scrollbar{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ctl::-webkit-scrollbar{display:none}
 .ctl button,.ctl select{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--muted);-webkit-appearance:none;appearance:none}
 .ctl [aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
 .trs{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.trs::-webkit-scrollbar{display:none}
@@ -53,7 +53,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 10px;text-align:left;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center}
 .grid button i{width:12px;height:12px;border-radius:50%;flex:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}.toast.on{opacity:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 16px;border-radius:14px;width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}.toast.on{opacity:1}
 .toast.err{background:var(--red)}
 .list{display:grid;gap:6px}.li{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 .li b{flex:1;font-size:14px}.li small{color:var(--muted);font-size:12px}.li .ok{color:var(--green);font-weight:800}
@@ -64,7 +64,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 [hidden]{display:none!important}
 .where{display:flex;gap:6px;margin-top:8px;align-items:stretch}.where>button{border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800}
 #trprev,#trnext{width:44px;font-size:24px;line-height:1;color:var(--fg)}#trprev:disabled,#trnext:disabled{opacity:.3}
-#where{flex:1;text-align:left;padding:8px 12px;background:var(--fg);color:#fff;border-color:var(--fg);min-width:0}#where small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#where b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#where span{display:block;font-size:12.5px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#where{flex:1;text-align:left;padding:8px 12px;background:var(--fg);color:#fff;border-color:var(--fg);min-width:0}#where small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#where b{display:block;font-size:17px;line-height:1.2}#where span{display:block;font-size:12.5px;font-weight:600;opacity:.85}
 .banner{margin-top:8px;background:#fff8e6;border:1px solid #f1d9a6;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.banner button{border:0;background:var(--fg);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
 .sheet.full .in{max-height:92vh}.pkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pkh h3{margin:0}.pkh button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700}
 .pks{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px}
@@ -73,7 +73,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .pk.full .n{background:var(--green)}.pk .t{flex:1;min-width:0}.pk .t b{display:block;font-size:15px}.pk .t small{display:block;color:var(--muted);font-size:12.5px}
 .pk .pb{display:block;height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.pk .pb i{display:block;height:100%;background:var(--green)}
 .pk .c{flex:none;text-align:right;font-weight:800;font-size:14px}.pk .c small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pk.lock{opacity:.45}.toast button{pointer-events:auto}
+.pk.lock{opacity:.45}.pk.vide .n{background:#cfcac1}.pk.vide .c{color:var(--muted);font-weight:700;font-size:12.5px}.prov{color:var(--red)!important}.toast button{pointer-events:auto}
 
 /* Fiche terrain : société, personnes, autres magasins (23/11/2026) */
 .fx{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
@@ -127,10 +127,10 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
   <button id="g_btn">Se connecter avec Google</button><p id="g_msg" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
 </div>
 <div id="app" hidden>
-<div class="top"><div class="row"><h1>Mode terrain <small id="who"></small></h1><button class="chip" id="viewbtn" data-aide="Bascule entre une fiche à la fois (pour valider) et la liste complète du tronçon (pour retrouver un commerce)." style="padding:6px 12px;font-size:12px">Liste</button><button class="chip" id="setbtn" data-aide="Réglage du conseil : jusqu’où, autour de la rue de Brabant, les commerces apparaissent sur le site." style="padding:6px 12px;font-size:12px" title="Réglages">⚙</button><span id="aide-place"></span></div>
+<div class="top"><div class="row"><h1>Mode terrain <small id="who"></small></h1><button class="chip" id="viewbtn" data-aide="Bascule entre une fiche à la fois (pour valider) et la liste complète du tronçon (pour retrouver un commerce)." style="padding:6px 12px;font-size:12px">Liste</button><button class="chip" id="setbtn" data-aide="Réglage du conseil : jusqu’où, autour de la rue de Brabant, les commerces apparaissent sur le site." style="padding:6px 12px;font-size:12px" title="Réglages">⚙</button><span id="signaler-place"></span><span id="aide-place"></span></div>
   <div class="prog"><i id="bar"></i></div>
   <div class="where"><button id="trprev" aria-label="Tronçon précédent" data-aide="Passe au bout de rue précédent, sans repasser par la liste.">‹</button><button id="where" data-aide="Le bout de rue sur lequel vous travaillez, avec ce qui est déjà fait. Touchez pour en choisir un autre."><small>Vous travaillez sur</small><b id="w_t">Choisir mon tronçon</b><span id="w_s">Touchez ici</span></button><button id="trnext" aria-label="Tronçon suivant" data-aide="Passe au bout de rue suivant, dans l’ordre de la rue.">›</button></div>
-  <div class="ctl"><button id="gps" data-aide="Le téléphone trouve le bout de rue où vous êtes et l’ouvre directement.">📍 Où suis-je ?</button><button id="follow" aria-pressed="false" data-aide="Pendant que vous marchez, le téléphone vous propose de passer au tronçon suivant dès que vous y entrez, et range les commerces du plus proche au plus loin.">🧭 Me suivre</button><button id="todo" aria-pressed="true" data-aide="Allumé : seulement les commerces pas encore vus. Éteint : tous, pour revoir ou corriger.">À faire</button><input id="q" placeholder="Chercher…" data-aide="Tapez une partie du nom sur la vitrine, de la société, ou un numéro de rue exact (ex. 93)." style="flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;width:120px"></div>
+  <div class="ctl"><button id="gps" data-aide="Le téléphone trouve le bout de rue où vous êtes et l’ouvre directement.">📍 Où suis-je ?</button><button id="follow" aria-pressed="false" data-aide="Pendant que vous marchez, le téléphone vous propose de passer au tronçon suivant dès que vous y entrez, et range les commerces du plus proche au plus loin.">🧭 Me suivre</button><button id="todo" aria-pressed="true" data-aide="Allumé : seulement les commerces pas encore vus. Éteint : tous, pour revoir ou corriger.">À faire</button><input id="q" placeholder="Chercher…" data-aide="Tapez une partie du nom sur la vitrine, de la société, ou un numéro de rue exact (ex. 93)." style="flex:1 1 120px;min-width:120px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px"></div>
   <div class="banner" id="banner" hidden></div>
 </div>
 <div class="wrap"><div id="main"></div></div>
@@ -163,6 +163,11 @@ function trNums(t){var a=[];if(t.odd)a.push("n° "+t.odd[0]+(t.odd[1]!==t.odd[0]
 function trPool(rk,i){return SHOPS.filter(function(s){return s.rk===rk&&s.tr===i&&!(V[s.id]&&V[s.id].masque)&&inRay(s);});}
 var ETAT={troncons:[],equipe:true},STAFF=true,ALLOWED=null,FOLLOW=null,LASTSUG="";
 function short(x){return String(x||"").split(" / ")[0];}
+/* Ordre cerveau 1721 (relevé du fondateur, 28/11) : nom provisoire lisible, prénom en majuscule, tronçon vide jamais « validé ». */
+function provisoire(n){return /\s·\s*n°\s*\d+/.test(n||"")||/^Commerce n° /.test(n||"");}
+function nomAff(s){var n=nameOf(s);return provisoire(n)?"Commerce sans nom au n° "+s.num+" — à compléter":n;}
+function propre(n){n=String(n||"").trim();if(/@/.test(n))return n;return n.replace(/(^|[\s\-'’])([a-zà-ÿ])/g,function(m,a,b){return a+b.toUpperCase();});}
+function rubAff(c){return CATS[c]?esc(CATS[c]):'<i class="prov">rubrique à choisir</i>';}
 function trKey(rk,i){return rk+"#"+i;}
 function allowed(rk,i){return !ALLOWED||ALLOWED[trKey(rk,i)];}
 function etatOf(rk,i){return (ETAT.troncons||[]).filter(function(t){return t.rue===rk&&t.troncon===i;})[0];}
@@ -172,13 +177,13 @@ function renderTroncons(){var t=troncon?trOf(street,troncon):null,wt=document.ge
   if(!street){wt.textContent="Choisir mon tronçon";ws.textContent="Touchez ici pour choisir où vous êtes";}
   else{var p=troncon?trPool(street,troncon):SHOPS.filter(function(x){return x.rk===street&&inRay(x)&&!(V[x.id]&&V[x.id].masque);}),d=p.filter(isDone).length,e=troncon?etatOf(street,troncon):null,a=e&&e.attribution;
     wt.textContent=streetLabel(street)+(troncon?" · Tronçon "+troncon:" · toute la rue");
-    ws.textContent=(t?short(t.de)+" → "+short(t.a)+" · ":"")+d+" / "+p.length+" faits"+(a?" · "+a.nom:"");}
-  var o=ORDER(),k=-1;o.forEach(function(x,n){if(x[0]===street&&x[1]===troncon)k=n;});
-  document.getElementById("trprev").disabled=k<=0;document.getElementById("trnext").disabled=k<0||k>=o.length-1;}
-function stepTr(d){var o=ORDER(),k=-1;o.forEach(function(x,n){if(x[0]===street&&x[1]===troncon)k=n;});var n=o[k+d];if(n)setTr(n[0],n[1]);}
+    ws.textContent=(t?short(t.de)+" → "+short(t.a)+" · ":"")+(p.length?d+" / "+p.length+" faits":"aucun commerce recensé")+(a?" · "+propre(a.nom):"");}
+  document.getElementById("trprev").disabled=!voisin(-1);document.getElementById("trnext").disabled=!voisin(1);}
+function voisin(d){var o=ORDER(),k=-1;o.forEach(function(x,n){if(x[0]===street&&x[1]===troncon)k=n;});if(k<0)return null;for(var n=k+d;n>=0&&n<o.length;n+=d){if(trPool(o[n][0],o[n][1]).length)return o[n];}return null;}
+function stepTr(d){var n=voisin(d);if(n)setTr(n[0],n[1]);}
 function openPicker(){var L=document.getElementById("pk_list"),h="",mine=(ETAT.troncons||[]).filter(function(e){return e.attribution&&e.attribution.moi;});
   function row(rk,t){var p=trPool(rk,t.i),d=p.filter(isDone).length,full=p.length&&d===p.length,e=etatOf(rk,t.i),a=e&&e.attribution,ok=allowed(rk,t.i);
-    return '<button class="pk'+(full?" full":"")+(ok?"":" lock")+'" data-rk="'+esc(rk)+'" data-i="'+t.i+'"'+(rk===street&&t.i===troncon?' aria-current="true"':'')+(ok?'':' disabled')+' data-aide="Ouvre les commerces de ce bout de rue, dans l’ordre où vous les croisez en marchant."><span class="n">'+t.i+'</span><span class="t"><b>'+esc(short(t.de))+' → '+esc(short(t.a))+'</b><small>'+esc(trNums(t)||"")+'</small><i class="pb"><i style="width:'+(p.length?Math.round(100*d/p.length):0)+'%"></i></i></span><span class="c">'+(full?"✓ ":"")+d+' / '+p.length+(a?'<small>'+esc(a.nom)+(a.statut==="essai"?" · essai":"")+'</small>':(STAFF?'<small>libre</small>':''))+'</span></button>';}
+    return '<button class="pk'+(full?" full":"")+(p.length?"":" vide")+(ok?"":" lock")+'" aria-label="'+esc('Tronçon '+t.i+' : '+short(t.de)+' → '+short(t.a)+(trNums(t)?', '+trNums(t):'')+(p.length?', '+d+' sur '+p.length+' faits':', aucun commerce recensé'))+'" data-rk="'+esc(rk)+'" data-i="'+t.i+'"'+(rk===street&&t.i===troncon?' aria-current="true"':'')+(ok?'':' disabled')+' data-aide="Ouvre les commerces de ce bout de rue, dans l’ordre où vous les croisez en marchant."><span class="n">'+t.i+'</span><span class="t"><b>'+esc(short(t.de))+' → '+esc(short(t.a))+'</b><small>'+esc(trNums(t)||"")+'</small><i class="pb"><i style="width:'+(p.length?Math.round(100*d/p.length):0)+'%"></i></i></span><span class="c">'+(p.length?(full?"✓ ":"")+d+' / '+p.length:'aucun commerce')+(a?'<small>'+esc(propre(a.nom))+(a.statut==="essai"?" · essai":"")+'</small>':(STAFF?'<small>libre</small>':''))+'</span></button>';}
   if(mine.length){h+='<div class="pks">Mes tronçons</div>'+mine.map(function(e){var t=trOf(e.rue,e.troncon);return t?row(e.rue,t):"";}).join("");}
   STREETS.forEach(function(rk){var list=(TR[rk]||[]).filter(function(t){return allowed(rk,t.i);});if(!list.length)return;
     h+='<div class="pks">'+esc(streetLabel(rk))+'</div>'+list.map(function(t){return row(rk,t);}).join("")+(STAFF&&list.length>1?'<button class="pk" data-rk="'+esc(rk)+'" data-i="0" data-aide="Montre tous les commerces de la rue, tronçon après tronçon."><span class="n">∑</span><span class="t"><b>Toute la rue</b><small>'+list.length+' tronçons</small></span></button>':'');});
@@ -195,8 +200,11 @@ function followToggle(b){if(FOLLOW!=null){navigator.geolocation.clearWatch(FOLLO
     if(!(n.rk===street&&n.i===troncon)&&n.d<120&&k!==LASTSUG){LASTSUG=k;var t=trOf(n.rk,n.i),bn=document.getElementById("banner");bn.innerHTML='<span>Vous êtes maintenant dans le <b>tronçon '+n.i+'</b> ('+esc(short(t.de))+' → '+esc(short(t.a))+')</span><button id="bn_go">Y passer</button>';bn.hidden=false;document.getElementById("bn_go").onclick=function(){setTr(n.rk,n.i);};}
     if(n.rk===street&&n.i===troncon){document.getElementById("banner").hidden=true;}},function(){toast("Position refusée",true);followToggle(b);},{enableHighAccuracy:true,maximumAge:5000});
   b.setAttribute("aria-pressed","true");toast("Suivi activé : le tronçon vous est proposé quand vous en changez");}
-function validerTroncon(){var t=trOf(street,troncon);if(!t)return;var rest=trPool(street,troncon).filter(function(s){return !isDone(s);});if(!rest.length)return toast("Tout le tronçon est déjà validé");
-  if(!confirm("Vous avez parcouru le "+trLabel(t).toLowerCase()+" et tout est conforme ?\n\nLes "+rest.length+" établissements restants seront validés tels quels (ouverts, enseigne et rubrique inchangées), à votre nom."))return;
+function validerTroncon(){var t=trOf(street,troncon);if(!t)return;var p=trPool(street,troncon),rest=p.filter(function(s){return !isDone(s);});if(!rest.length)return toast("Tout le tronçon est déjà validé");
+  var vus=p.length-rest.length,proche=!!ME&&p.some(function(s){return s.ll&&dist(ME,s.ll)<150;});
+  if(!vus&&!proche)return toast("Validez d’abord au moins un commerce de ce tronçon sur place, ou touchez 📍 Où suis-je ? devant le tronçon.",true);
+  var liste=rest.slice(0,15).map(function(s){return "• "+nomAff(s)+" (n° "+s.num+", "+(CATS[catOf(s)]||"rubrique à choisir")+")";}).join("\n")+(rest.length>15?"\n… et "+(rest.length-15)+" autres":"");
+  if(!confirm("Tronçon "+t.i+" ("+short(t.de)+" → "+short(t.a)+") : avez-vous vu sur place ces "+rest.length+" commerces, ouverts et tels qu’affichés ?\n\n"+liste+"\n\nIls seront validés à votre nom. Sinon, annulez et validez-les un par un."))return;
   var b=document.getElementById("trdone");if(b){b.disabled=true;b.textContent="…";}
   fetch(SB+"/rest/v1/rpc/acrb_troncon_valider",{method:"POST",headers:H(),body:JSON.stringify({p_code:code,p_rue:street,p_troncon:troncon,p_par:nom})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||r.status);return j;});})
   .then(function(j){rest.forEach(function(s){var v=V[s.id]=V[s.id]||{};v.statut_v=v.statut_v||"ouvert";v.valide_le=j.valide_le;v.valide_par=nom;});toast("✓ Tronçon "+troncon+" validé ("+j.n+" établissements)");idx=0;render();})
@@ -223,19 +231,23 @@ function pool(){
   return arr;
 }
 function progress(){var tot=SHOPS.filter(function(s){return !(V[s.id]&&V[s.id].masque)&&inRay(s);}),d=tot.filter(isDone).length;document.getElementById("bar").style.width=(100*d/tot.length)+"%";document.getElementById("who").textContent=nom+" · "+d+" / "+tot.length+" validés";}
+function vide(){var p=troncon?trPool(street,troncon):SHOPS.filter(function(x){return x.rk===street&&inRay(x)&&!(V[x.id]&&V[x.id].masque);});
+  if(!p.length)return '<div class="empty"><h2>Aucun commerce recensé ici</h2><p>Ce bout de rue n’a aucun commerce dans la liste. Passez au tronçon suivant avec ›.</p></div>';
+  if(q.trim())return '<div class="empty"><h2>Aucun commerce ne correspond à « '+esc(q.trim())+' »</h2><p>Essayez une autre partie du nom ou le numéro exact.</p></div>';
+  return '<div class="empty"><h2>Tout est validé ici 🎉</h2><p>Changez de '+(troncon?"tronçon":"rue")+' ou éteignez « À faire » pour revoir.</p></div>';}
 function render(){
   progress();renderTroncons();var m=document.getElementById("main");
   if(!street||(!STAFF&&!troncon)){m.innerHTML='<div class="empty"><h2>Où êtes-vous ?</h2><p>Choisissez le bout de rue que vous parcourez, ou laissez le téléphone le trouver.</p><p><button class="big" id="e_gps">📍 Trouver le tronçon où je suis</button></p><p><button class="chip" id="e_pick">Choisir dans la liste</button></p></div>';document.getElementById("e_gps").onclick=gpsGo;document.getElementById("e_pick").onclick=openPicker;return;}
   var arr=pool();
-  var doneBtn="";if(STAFF&&street&&troncon){var rest=trPool(street,troncon).filter(function(s){return !isDone(s);}).length;doneBtn=rest?'<button class="trdone" id="trdone">✓ Tronçon '+troncon+' parcouru : valider les '+rest+' restants tels quels</button>':'<div class="trdone" style="text-align:center">✓ Tronçon '+troncon+' entièrement validé</div>';}
-  if(view==="list"){var last=null;m.innerHTML=doneBtn+'<div class="list">'+arr.map(function(s,i){var h="";if(street&&!troncon&&s.tr!==last){last=s.tr;var t=trOf(street,s.tr);h='<div class="trh">'+esc(t?trLabel(t):"Tronçon ?")+'</div>';}return h+'<button class="li" data-i="'+i+'"><span style="width:10px;height:10px;border-radius:50%;background:'+COLORS[catOf(s)]+'"></span><b>'+esc(nameOf(s))+'<br><small>'+esc(s.rue)+' '+s.num+' · '+esc(CATS[catOf(s)])+'</small></b>'+(isDone(s)?'<span class="ok">✓</span>':'')+'</button>';}).join("")+(arr.length?"":'<div class="empty">Rien à afficher.</div>')+'</div>';var tb=document.getElementById("trdone");if(tb)tb.addEventListener("click",validerTroncon);return;}
-  if(!arr.length){m.innerHTML=doneBtn+'<div class="empty"><h2>Tout est validé ici 🎉</h2><p>Changez de '+(troncon?"tronçon":"rue")+' ou désactivez « À faire ».</p></div>';var tb0=document.getElementById("trdone");if(tb0)tb0.addEventListener("click",validerTroncon);return;}
+  var doneBtn="";if(STAFF&&street&&troncon&&trPool(street,troncon).length&&arr.length){var rest=trPool(street,troncon).filter(function(s){return !isDone(s);}).length;doneBtn=rest?'<button class="trdone" id="trdone">✓ Tronçon '+troncon+' parcouru : valider les '+rest+' restants tels quels</button>':'<div class="trdone" style="text-align:center">✓ Tronçon '+troncon+' entièrement validé</div>';}
+  if(view==="list"){var last=null;m.innerHTML=doneBtn+'<div class="list">'+arr.map(function(s,i){var h="";if(street&&!troncon&&s.tr!==last){last=s.tr;var t=trOf(street,s.tr);h='<div class="trh">'+esc(t?trLabel(t):"Tronçon ?")+'</div>';}return h+'<button class="li" data-i="'+i+'"><span style="width:10px;height:10px;border-radius:50%;background:'+COLORS[catOf(s)]+'"></span><b'+(provisoire(nameOf(s))?' class="prov"':'')+'>'+esc(nomAff(s))+'<br><small>'+esc(s.rue)+' '+s.num+' · '+rubAff(catOf(s))+'</small></b>'+(isDone(s)?'<span class="ok">✓</span>':'')+'</button>';}).join("")+'</div>'+(arr.length?"":vide());var tb=document.getElementById("trdone");if(tb)tb.addEventListener("click",validerTroncon);return;}
+  if(!arr.length){m.innerHTML=doneBtn+vide();var tb0=document.getElementById("trdone");if(tb0)tb0.addEventListener("click",validerTroncon);return;}
   if(idx>=arr.length)idx=0;if(idx<0)idx=arr.length-1;
   var s=arr[idx],v=V[s.id]||{},c=catOf(s);
   m.innerHTML=doneBtn+'<div class="card" id="card">'+
-   '<div class="addr">'+esc(s.rue)+' <b>'+s.num+'</b> · '+esc(s.cp)+(isDone(s)?'<span class="done">✓ '+esc(v.valide_par||"")+' · '+esc(String(v.valide_le).slice(0,10).split("-").reverse().join("/"))+'</span>':'')+'</div>'+
-   '<label class="l" for="ens">Enseigne, telle qu\'écrite sur la façade</label><input class="ens" id="ens" data-aide="Recopiez exactement le nom écrit en grand sur la façade. Laissez tel quel s’il est juste." value="'+esc(nameOf(s))+'" autocomplete="off" autocapitalize="characters" enterkeyhint="done">'+
-   '<div class="hintt">Corrigez directement si ce n\'est pas ce qui est écrit sur la vitrine.</div>'+
+   '<div class="addr">'+esc(s.rue)+' <b>'+s.num+'</b> · '+esc(s.cp)+(isDone(s)?'<span class="done">✓ '+esc(propre(v.valide_par||""))+' · '+esc(String(v.valide_le).slice(0,10).split("-").reverse().join("/"))+'</span>':'')+'</div>'+
+   '<label class="l" for="ens">Enseigne, telle qu\'écrite sur la façade</label><input class="ens" id="ens" data-aide="Recopiez exactement le nom écrit en grand sur la façade. Laissez tel quel s’il est juste." value="'+esc(provisoire(nameOf(s))?"":nameOf(s))+'" placeholder="'+(provisoire(nameOf(s))?"Commerce sans nom au n° "+s.num+" — à compléter":"")+'" autocomplete="off" autocapitalize="characters" enterkeyhint="done">'+
+   (provisoire(nameOf(s))?'<div class="hintt prov">Nom inconnu : recopiez l\'enseigne écrite sur la façade.</div>':'<div class="hintt">Corrigez directement si ce n\'est pas ce qui est écrit sur la vitrine.</div>')+
    '<label class="l">Rubrique et vitrine</label><div class="chips"><button class="chip" id="catbtn" data-aide="Le type de commerce (boucherie, mode, téléphonie…). Il sert aux filtres du site."><i style="background:'+(COLORS[c]||"#ccc")+'"></i>'+esc(CATS[c]||"Choisir la rubrique")+' ▾</button><button class="chip" id="vit" data-aide="Allumé si on peut entrer comme client. Éteint pour un bureau, un atelier ou un dépôt, qui n’apparaît pas comme magasin." aria-pressed="'+(vitOf(s)?"true":"false")+'">'+(vitOf(s)?"Vitrine ouverte au public":"Pas de vitrine (bureau, atelier…)")+'</button></div>'+
    '<div class="fx" id="fx"></div><div class="kv">'+(s.y?'<span>Depuis '+s.y+'</span>':'')+(s.acts[0]?'<span>BCE : '+esc(s.acts[0])+'</span>':'')+(ME&&s.ll?'<span>À '+Math.round(dist(ME,s.ll))+' m</span>':'')+
    (statOf(s)!=="ouvert"?'<span style="color:var(--red)">Statut : <b>'+esc(STAT[statOf(s)]||statOf(s))+'</b>'+(v.numero_v?' → '+esc(streetLabel(v.rue_v)||v.rue_v)+' '+v.numero_v:'')+(v.note_v?' · '+esc(v.note_v):'')+'</span>':'')+'</div>'+
@@ -245,7 +257,7 @@ function render(){
    '<details><summary>Remarque (facultatif)</summary><textarea id="note" placeholder="Ex. : horaires affichés 10h–19h, enseigne en travaux…"></textarea></details>'+
    '<div class="nav"><button id="prev">‹ Précédent</button><span>'+(idx+1)+' / '+arr.length+'</span><button id="next">Passer ›</button></div></div>';
   var ens=document.getElementById("ens"),ok=document.getElementById("ok");
-  ens.addEventListener("input",function(){var ch=ens.value.trim()!==nameOf(s);ens.className="ens"+(ch?" ch":"");ok.className="big"+(ch?" save":"");ok.textContent=ch?"💾 Enregistrer la correction":"✓ C'est correct";});
+  ens.addEventListener("input",function(){var ch=!!ens.value.trim()&&ens.value.trim()!==nameOf(s);ens.className="ens"+(ch?" ch":"");ok.className="big"+(ch?" save":"");ok.textContent=ch?"💾 Enregistrer la correction":"✓ C'est correct";});
   ens.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ens.blur();}});
   document.getElementById("catbtn").addEventListener("click",function(){openSheet(s);});
   document.getElementById("vit").addEventListener("click",function(){var b=this,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Vitrine ouverte au public":"Pas de vitrine (bureau, atelier…)";b.dataset.changed="1";});
@@ -441,12 +453,12 @@ function start(){
     render();if(!street)openPicker();}).catch(function(){render();toast("Chargement partiel",true);});
 }
 (function(){
-  try{code=new URLSearchParams(location.search).get("code")||localStorage.getItem("acrb_code")||"";nom=localStorage.getItem("acrb_nom")||"";}catch(e){}
-  function tryEnter(c,n){return fetch(SB+"/rest/v1/rpc/acrb_code_ok",{method:"POST",headers:H(),body:JSON.stringify({p_code:c})}).then(function(r){return r.json();}).then(function(ok){if(ok===true&&n){code=c.toUpperCase().trim();nom=n.trim();try{localStorage.setItem("acrb_code",code);localStorage.setItem("acrb_nom",nom);history.replaceState(null,"",location.pathname);}catch(e){}start();return true;}return false;});}
+  try{code=new URLSearchParams(location.search).get("code")||localStorage.getItem("acrb_code")||"";nom=propre(localStorage.getItem("acrb_nom")||"");}catch(e){}
+  function tryEnter(c,n){return fetch(SB+"/rest/v1/rpc/acrb_code_ok",{method:"POST",headers:H(),body:JSON.stringify({p_code:c})}).then(function(r){return r.json();}).then(function(ok){if(ok===true&&n){code=c.toUpperCase().trim();nom=propre(n);try{localStorage.setItem("acrb_code",code);localStorage.setItem("acrb_nom",nom);history.replaceState(null,"",location.pathname);}catch(e){}start();return true;}return false;});}
   var g=document.getElementById("gate");g.hidden=false;code="";
   try{var raw=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k))raw=localStorage.getItem(k);}
     if(raw){var sess=JSON.parse(raw);if(sess&&sess.access_token&&sess.expires_at*1000>Date.now()){JWT=sess.access_token;var u=sess.user||{};
-      fetch(SB+"/rest/v1/rpc/acrb_mes_roles",{method:"POST",headers:H(),body:"{}"}).then(function(r){return r.json();}).then(function(roles){if(roles&&(roles.indexOf("ca")>=0||roles.indexOf("admin")>=0||roles.indexOf("benevole_terrain")>=0||roles.indexOf("benevole_admin")>=0||roles.indexOf("fondateur")>=0||roles.indexOf("terrain_troncon")>=0)){nom=(u.user_metadata&&u.user_metadata.full_name)||u.email||"";start();}else{document.getElementById("g_msg").textContent="Compte "+(u.email||"")+" reconnu, mais sans accès au mode terrain. Demandez-le au conseil d'administration.";document.getElementById("g_btn").textContent="Changer de compte";}});}}}catch(e){}
+      fetch(SB+"/rest/v1/rpc/acrb_mes_roles",{method:"POST",headers:H(),body:"{}"}).then(function(r){return r.json();}).then(function(roles){if(roles&&(roles.indexOf("ca")>=0||roles.indexOf("admin")>=0||roles.indexOf("benevole_terrain")>=0||roles.indexOf("benevole_admin")>=0||roles.indexOf("fondateur")>=0||roles.indexOf("terrain_troncon")>=0)){nom=propre((u.user_metadata&&u.user_metadata.full_name)||u.email||"");start();}else{document.getElementById("g_msg").textContent="Compte "+(u.email||"")+" reconnu, mais sans accès au mode terrain. Demandez-le au conseil d'administration.";document.getElementById("g_btn").textContent="Changer de compte";}});}}}catch(e){}
   document.getElementById("g_btn").addEventListener("click",function(){location.href="./?suite=terrain";});
 })();
 </script><script>/* Liens « un clic » ACRB (demande de Karim du 23/11/2026) : sur chaque écran où quelqu'un doit agir,
@@ -515,10 +527,16 @@ function start(){
     '.aide-bulle b{display:block;font-weight:800;margin-bottom:2px}.aide-bulle[hidden]{display:none}'+
     '.aide-sous{font-size:12.5px;color:#6f6a62;margin:4px 2px 0}';
   document.head.appendChild(st);
-  function titre(el){var t=el.getAttribute("aria-label")||el.getAttribute("placeholder")||(el.innerText||el.textContent||"").trim().replace(/\s*\n+\s*/g," · ");return t.length>60?t.slice(0,57)+"…":t;}  /* 28/11 : lignes séparées par « · » (avant : « 112Ambulance ») */
-  function montrer(el){var r=el.getBoundingClientRect();bulle.innerHTML="";var b=document.createElement("b");b.textContent=titre(el);var p=document.createElement("div");p.textContent=el.getAttribute("data-aide");if(b.textContent)bulle.appendChild(b);bulle.appendChild(p);bulle.hidden=false;
-    var w=bulle.offsetWidth,h=bulle.offsetHeight,x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-60)y=Math.max(12,r.top-h-8);bulle.style.left=x+"px";bulle.style.top=y+"px";}
-  function cacher(){if(bulle)bulle.hidden=true;}
+  /* Ordre cerveau 1721 (28/11) : le titre est lu morceau par morceau (avant, un élément caché donnait « 1Place Liedts → Rue Rubensn° 1–19 »). */
+  function morceaux(el){var parts=[];(function w(n){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3){var t=c.nodeValue.replace(/\s+/g," ").trim();if(t)parts.push(t);}else if(c.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(c.tagName)&&!c.hidden)w(c);}})(el);return parts.join(" · ");}
+  function titre(el){var t=el.getAttribute("aria-label")||el.getAttribute("placeholder")||morceaux(el);return t.length>60?t.slice(0,57)+"…":t;}  /* 28/11 : lignes séparées par « · » (avant : « 112Ambulance ») */
+  /* Ordre cerveau 1721 : une bulle ne reste jamais. Elle part au bout de 3 s, au moindre toucher ailleurs, et dès que l'élément décrit change ou disparaît
+     (avant : bulle « Fermer » restée sur le bouton retour, bulle « Rue Gallait » restée alors que l'écran montrait Rue Rogier). */
+  var tCache,suivi,obs=window.MutationObserver?new MutationObserver(function(){cacher();}):null;
+  function montrer(el,duree){if(!el||!el.isConnected||!el.getClientRects().length){cacher();return;}var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){cacher();return;}bulle.innerHTML="";var b=document.createElement("b");b.textContent=titre(el);var p=document.createElement("div");p.textContent=el.getAttribute("data-aide");if(b.textContent)bulle.appendChild(b);bulle.appendChild(p);bulle.hidden=false;
+    var w=bulle.offsetWidth,h=bulle.offsetHeight,x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-60)y=Math.max(12,r.top-h-8);bulle.style.left=x+"px";bulle.style.top=y+"px";
+    clearTimeout(tCache);tCache=setTimeout(cacher,duree||3000);suivi=el;if(obs){obs.disconnect();try{obs.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","disabled"]});if(el.parentNode)obs.observe(el.parentNode,{childList:true});}catch(e){}}}
+  function cacher(){if(bulle)bulle.hidden=true;clearTimeout(tCache);suivi=null;if(obs)obs.disconnect();}
   function basculer(v){on=v;document.body.classList.toggle("aide-on",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.title=on?TX().q:TX().t;if(!on)cacher();
     try{localStorage.setItem("acrb_aide_vue","1");}catch(e){}}
   function init(){
@@ -528,8 +546,12 @@ function start(){
     btn.onclick=function(e){e.stopPropagation();basculer(!on);if(on){bulle.innerHTML=TX().m;bulle.hidden=false;var r=btn.getBoundingClientRect();bulle.style.left=Math.max(12,Math.min(r.right-bulle.offsetWidth,innerWidth-bulle.offsetWidth-12))+"px";bulle.style.top=(r.top>innerHeight/2?r.top-bulle.offsetHeight-8:r.bottom+8)+"px";}};
     var place=document.getElementById("aide-place");
     if(place){btn.classList.add("aide-dock");place.appendChild(btn);}else document.body.appendChild(btn);
-    document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el);else cacher();},true);
-    var tm;document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-aide]");clearTimeout(tm);if(!el||on){return;}tm=setTimeout(function(){montrer(el);},300);});
+    document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el,Math.min(6000,3000+40*(el.getAttribute("data-aide")||"").length));else cacher();},true);
+    /* au toucher (téléphone), pas de bulle de survol : le navigateur simule un survol après chaque toucher, et la bulle restait sur l'écran suivant */
+    var tm,toucher=0,survol=!window.matchMedia||matchMedia("(hover:hover) and (pointer:fine)").matches;
+    document.addEventListener("touchstart",function(){toucher=Date.now();clearTimeout(tm);if(!on)cacher();},{capture:true,passive:true});
+    document.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")toucher=Date.now();clearTimeout(tm);if(!on&&!(bulle&&bulle.contains(e.target)))cacher();},true);
+    document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-aide]");clearTimeout(tm);if(!el||on||!survol||Date.now()-toucher<1500){return;}tm=setTimeout(function(){if(el.isConnected&&el.matches(":hover"))montrer(el);},300);});
     document.addEventListener("mouseout",function(e){clearTimeout(tm);if(!on)cacher();});
     document.addEventListener("focusin",function(e){var el=e.target;if(!el.matches||!el.matches("input[data-aide],textarea[data-aide],select[data-aide]"))return;if(el._aideSous&&el._aideSous.parentNode)return;/* Ordre cerveau 1122 (28/11) : dans une rangée (champ + bouton côte à côte), l'explication glissée à côté écrasait le champ et masquait le mot tapé ; elle va donc sous la rangée entière, et ne s'affiche pas dans un bandeau collant (en-tête) où le texte d'exemple du champ suffit. */var ap=el,p=el.parentNode;for(var i=0;i<3&&p&&p!==document.body;i++){var cs=getComputedStyle(p);if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)||/grid/.test(cs.display)&&cs.gridTemplateColumns.split(" ").length>1){ap=p;p=p.parentNode;}else break;}for(var a=el;a&&a!==document.body;a=a.parentNode){var po=getComputedStyle(a).position;if(po==="sticky"||po==="fixed")return;}var d=document.createElement("div");d.className="aide-sous";d.textContent=el.getAttribute("data-aide");ap.insertAdjacentElement("afterend",d);el._aideSous=d;});
     /* retrait différé : sinon la page remonte entre l’appui et le relâchement, et le toucher tombe à côté du bouton visé */
@@ -581,4 +603,4 @@ function start(){
   window.AIDE={basculer:basculer,montrer:montrer};
   init();
 })();
-</script><script src="signaler.js?v=4" defer></script></body></html>
+</script><script src="signaler.js?v=5" defer></script></body></html>

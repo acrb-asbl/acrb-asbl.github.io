@@ -16,7 +16,7 @@
     '#sg_pan h3{margin:0 0 4px;font:800 17px "Libre Franklin","Segoe UI",Arial,sans-serif}#sg_pan p{margin:0 0 10px;font-size:14px;color:#5f5a52}'+
     '#sg_pan textarea,#sg_pan input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c6c1b8;border-radius:6px;font:16px "Source Sans 3","Segoe UI",Arial,sans-serif;margin:0 0 8px;min-height:44px}#sg_pan textarea{min-height:110px;resize:vertical}'+
     '#sg_pan .sg_r{display:flex;gap:8px;flex-wrap:wrap}#sg_pan .sg_r button{min-height:42px;padding:10px 14px;border-radius:6px;border:1px solid #1d1a16;background:#1d1a16;color:#fff;font:700 15px "Libre Franklin","Segoe UI",Arial,sans-serif;cursor:pointer}#sg_pan .sg_r button.o{background:#fff;color:#1d1a16}'+
-    '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
+    '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}#sg_btn.sg_dock{position:static;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;box-shadow:none;flex:none;font-size:15px}#sg_btn.sg_dock .sg_t{display:none}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
   function $(i){return document.getElementById(i);}
   var TX={fr:["⚠ Signaler une erreur","Vous voyez quelque chose qui ne marche pas ou qui s’affiche mal sur cette page ? Dites-le ici : l’erreur est vérifiée automatiquement puis corrigée."],
     nl:["⚠ Een fout melden","Werkt er iets niet of wordt iets slecht weergegeven op deze pagina? Meld het hier: de fout wordt automatisch nagekeken en verbeterd."],
@@ -43,7 +43,7 @@
   function libeller(){var b=$("sg_btn");if(!b)return;var t=TX[lg()];var mot=t[0].replace(/^\u26a0\s*/,"");if(b.getAttribute("aria-label")!==mot){b.innerHTML='<span aria-hidden="true">\u26a0</span><span class="sg_t"> '+mot+"</span>";b.setAttribute("aria-label",mot);}if(b.getAttribute("data-aide")!==t[1])b.setAttribute("data-aide",t[1]);}
   // Ne jamais recouvrir un autre bouton fixe (Demander une modification, aide « ? »…) : on se place au-dessus.
   var tic=0;
-  function placer(){var b=$("sg_btn");if(!b||b.hidden)return;b.style.bottom="";
+  function placer(){var b=$("sg_btn");if(!b||b.hidden||b.classList.contains("sg_dock"))return;b.style.bottom="";
     for(var k=0;k<3;k++){var r=b.getBoundingClientRect(),bouge=false;
       [].forEach.call(document.querySelectorAll("button,a[href]"),function(e){if(e===b||e.closest("#sg_pan")||!e.getClientRects().length)return;var z=e,fx=false;while(z&&z!==document.body){if(getComputedStyle(z).position==="fixed"){fx=true;break;}z=z.parentElement;}if(!fx)return;
         var q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;if(q.left<r.right+6&&q.right>r.left-6&&q.top<r.bottom+6&&q.bottom>r.top-6){b.style.bottom=Math.round(innerHeight-q.top+8)+"px";bouge=true;r=b.getBoundingClientRect();}});
@@ -61,6 +61,8 @@
       '<textarea id="sg_txt" data-aide="Décrivez l’erreur avec vos mots : ce que vous avez fait, ce que vous attendiez, ce qui s’est passé." placeholder="Ex. : le bouton « Envoyer » ne fait rien / le prix affiché est faux / le menu est coupé à droite…"></textarea>'+
       (t?'':'<input id="sg_contact" type="text" autocomplete="email" data-aide="Facultatif : laissez une adresse ou un numéro si vous voulez être prévenu de la correction." placeholder="Votre adresse ou téléphone (facultatif)">')+
       '<div class="sg_r"><button type="button" id="sg_go" data-aide="Envoie le signalement. Il est vérifié automatiquement sur téléphone et sur ordinateur.">Envoyer</button><button type="button" class="o" id="sg_x" data-aide="Ferme ce cadre sans rien envoyer.">Fermer</button></div><div id="sg_ok" role="status"></div></div>');
+    /* Ordre cerveau 1721 : une page qui prévoit une place (#signaler-place, ex. le mode terrain) y range le bouton, qui ne flotte plus sur le contenu */
+    var pl=$("signaler-place");if(pl){$("sg_btn").classList.add("sg_dock");pl.appendChild($("sg_btn"));}
     libeller();placer();addEventListener("resize",surveiller);
     try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id==="sg_btn"||(t.closest&&t.closest("#sg_pan")))continue;surveiller();return;}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class","lang"]});}catch(e){}
     setTimeout(surveiller,1500);

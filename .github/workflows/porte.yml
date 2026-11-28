@@ -41,6 +41,7 @@ jobs:
           node .porte/porte.mjs http://localhost:8765 sortie/avant
           node .porte/retour_google.mjs http://localhost:8765
           node .porte/code_sms.mjs http://localhost:8765 sortie/avant-sms
+          node .porte/regard_logique.mjs http://localhost:8765 sortie/avant-regard
       - name: Publication (main avance jusqu'à ce commit)
         run: |
           git fetch origin main
@@ -57,6 +58,7 @@ jobs:
           node .porte/porte.mjs https://acrb-asbl.github.io sortie/apres
           node .porte/retour_google.mjs https://acrb-asbl.github.io
           node .porte/code_sms.mjs https://acrb-asbl.github.io sortie/apres-sms
+          node .porte/regard_logique.mjs https://acrb-asbl.github.io sortie/apres-regard
         continue-on-error: true
       - name: Retour automatique au commit précédent
         if: steps.apres.outcome == 'failure'

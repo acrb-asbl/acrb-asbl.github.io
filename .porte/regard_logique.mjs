@@ -1,0 +1,68 @@
+// Regard logique de la porte (ordre cerveau 1721, 28/11/2026 ; contrôle regard_logique.py du cerveau, fixé : les bulles en position fixe n'étaient jamais vues).
+// Banc ordre 1721 : mode terrain connecté (session et base simulées), 3 appareils, regard logique + scénarios du fondateur.
+import { createRequire } from 'module'; const require = createRequire(process.env.PW_PACKAGE || import.meta.url);
+const { chromium, devices } = require('playwright'); import fs from 'fs'
+const BASE = process.argv[2] || 'http://localhost:8771', OUT = process.argv[3] || '/tmp/t1721'; fs.mkdirSync(OUT, { recursive: true })
+const SB = 'https://movoukcjirtjnqjgwndw.supabase.co'
+const JS = String.raw`()=>{const out=[];const T=[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.offsetParent&&e.innerText&&e.innerText.trim());
+const txt=T.map(e=>e.innerText.trim());
+txt.forEach(t=>{if(/[a-zà-ÿ][A-Z][a-zà-ÿ]|\d[A-ZÀ-Ý][a-zà-ÿ]|[a-zà-ÿ]n°/.test(t))out.push(['mots_colles',t.slice(0,80)]);
+ if(/(·|-|:|,)\s*$/.test(t))out.push(['separateur_orphelin',t.slice(0,80)]);
+ if(/autres? activités? · n°|sans nom|undefined|null|NaN|\[object/i.test(t))out.push(['nom_provisoire_ou_vide',t.slice(0,80)]);});
+const corps=document.body.innerText;if(/\b0\s*\/\s*0\b/.test(corps)&&/(entièrement validé|tout est validé|terminé)/i.test(corps))out.push(['succes_sur_vide','0/0 affiché avec un message de réussite']);
+const fixes=[...document.querySelectorAll('body *')].filter(e=>{const p=getComputedStyle(e).position;return(p==='fixed'||p==='sticky')&&e.offsetParent!==null&&e.getBoundingClientRect().width<innerWidth*0.6});
+fixes.forEach(f=>{const r=f.getBoundingClientRect();T.forEach(e=>{if(f.contains(e))return;const q=e.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)out.push(['flottant_sur_texte',(f.innerText||f.className||f.tagName).slice(0,30)+' couvre « '+e.innerText.trim().slice(0,30)+' »'])})});
+if(document.documentElement.scrollWidth>innerWidth+1)out.push(['debordement',document.documentElement.scrollWidth+'px']);
+return out}`
+const TIP = "()=>[...document.querySelectorAll('[role=tooltip],.tooltip,.tip,[class*=bulle],[class*=tooltip]')].filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.innerText.trim()).map(e=>e.innerText.trim().slice(0,90))"
+const PROF = [['iPhoneSE', devices['iPhone SE']], ['Android', devices['Pixel 7']], ['PC1920', { viewport: { width: 1920, height: 1080 } }]]
+let rouges = 0; const R = (p, m) => { rouges++; console.log('ROUGE', p, m) }
+for (const [nom, dev] of PROF) {
+  const b = await chromium.launch(); const ctx = await b.newContext({ ...dev, locale: 'fr-BE' })
+  const user = { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'robot@example.invalid', user_metadata: { full_name: 'karim E.' } }
+  const now = Math.floor(Date.now() / 1000), sess = { access_token: 'robot.' + now, expires_at: now + 3600, user }
+  await ctx.addInitScript(s => { try { localStorage.setItem('sb-movoukcjirtjnqjgwndw-auth-token', s); if (!localStorage.getItem('acrb_tr')) localStorage.setItem('acrb_tr', JSON.stringify(['RUE ROGIER', 6])) } catch (e) {} }, JSON.stringify(sess))
+  await ctx.route(SB + '/**', r => { const u = r.request().url(), j = o => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) })
+    if (/acrb_mes_roles/.test(u)) return j(['ca', 'admin']); if (/acrb_troncons_etat/.test(u)) return j({ equipe: true, troncons: [{ rue: 'RUE ROGIER', troncon: 6, attribution: { nom: 'karim E.', moi: true } }] })
+    if (/acrb_troncon_valider|acrb_valider2/.test(u)) return j({ valide_le: '2026-11-28', n: 0 }); return j([]) })
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { console.log('  dialogue:', d.message().split('\n')[0].slice(0, 120)); d.dismiss() })
+  await p.goto(BASE + '/espace/terrain.html', { waitUntil: 'load' }); await p.waitForTimeout(2500)
+  const regard = async (etat) => { const f = await p.evaluate(eval(JS)); for (const x of f) R(nom + ' ' + etat, x.join(' : ')); await p.screenshot({ path: `${OUT}/${nom}_${etat}.png` }) }
+  await regard('fiche')
+  // 13 : prénom ; 12 : champ chercher entier
+  const who = await p.textContent('#who'); if (!/^Karim E\./.test(who)) R(nom, 'prénom : ' + who)
+  const q = await p.evaluate(() => { const r = document.getElementById('q').getBoundingClientRect(); return r.right <= innerWidth && r.width >= 110 }); if (!q) R(nom, 'champ Chercher coupé')
+  // 10-11 : aucun ⚠ flottant
+  const fl = await p.evaluate(() => getComputedStyle(document.getElementById('sg_btn')).position); if (fl === 'fixed') R(nom, 'bouton ⚠ flottant')
+  const deb = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (deb > 1) R(nom, "débordement horizontal " + deb + " px")
+  const coupe = await p.evaluate(() => [...document.querySelectorAll(".top button,.top input")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) }).map(e => e.id || e.innerText).join(", ")); if (coupe) R(nom, "barre du haut coupée : " + coupe)
+  // 1-3 : bulles après des touchers / clics sur tous les boutons de la barre
+  for (const sel of ['#where', '#pk_x', '#trnext', '#trprev', '#viewbtn', '#todo', '#viewbtn']) {
+    try { const bb = await p.locator(sel).boundingBox({ timeout: 1500 }).catch(() => null); if (!bb) continue
+      if (nom === 'PC1920') await p.click(sel, { timeout: 2000 }); else { await p.tap(sel, { timeout: 2000 }); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2) } // iOS simule un survol souris après le toucher
+      await p.waitForTimeout(700); if (nom !== 'PC1920') { const v0 = await p.evaluate(eval(TIP)); if (v0.length) R(nom, `bulle affichée au toucher sur ${sel} : ${v0[0]}`); await p.tap('.wrap', { position: { x: 5, y: 5 }, timeout: 1500 }).catch(() => {}); await p.waitForTimeout(600) }
+      const vis = await p.evaluate(eval(TIP)); if (vis.length && nom !== 'PC1920') R(nom, `bulle restée après ${sel} : ${vis[0]}`)
+      if (nom === 'PC1920' && vis.length) { await p.mouse.move(5, 1000); await p.waitForTimeout(3300); const v2 = await p.evaluate(eval(TIP)); if (v2.length) R(nom, 'bulle restée après 3 s : ' + v2[0]) }
+      const w = await p.textContent('#w_t'); for (const t of vis) { const m = t.match(/(Rue|Place|Avenue) [A-ZÀ-Ý][\w'\-]+( · Tronçon \d+)?/); if (m && !w.includes(m[0].replace(/^Vous travaillez sur · /, ''))) R(nom, 'bulle contredit l’écran : ' + t) }
+    } catch (e) { }
+  }
+  await regard('liste')
+  // 5-6 : chercher un tronçon vide (hors rayon) ; s'il n'y en a pas, forcer avec une recherche vide de résultat
+  const vide = await p.evaluate(() => { for (const rk of STREETS) for (const t of (TR[rk] || [])) if (!trPool(rk, t.i).length) return [rk, t.i]; return null })
+  if (vide) { await p.evaluate(v => setTr(v[0], v[1], true), vide); await p.waitForTimeout(400); const txt = await p.innerText('#main'); const ws = await p.textContent('#w_s')
+    if (/validé/i.test(txt) || /0 \/ 0/.test(ws + txt)) R(nom, 'tronçon vide annoncé validé : ' + txt.slice(0, 80))
+    if (!/Aucun commerce recensé ici/.test(txt)) R(nom, 'tronçon vide sans le bon message'); await regard('troncon_vide') }
+  else console.log('  (aucun tronçon vide dans le rayon actuel)')
+  // 7 : validation groupée sans passage = interdite
+  await p.evaluate(() => { setTr('RUE ROGIER', 6, true); view = 'card'; render() }); await p.waitForTimeout(300)
+  const td = await p.$('#trdone'); if (td) { await td.click(); await p.waitForTimeout(400); const t = await p.textContent('#toast'); if (!/au moins un commerce/.test(t)) R(nom, 'validation groupée sans passage acceptée : ' + t) }
+  // 8-9 : nom provisoire et rubrique manquante dans la liste
+  await p.evaluate(() => { todoOnly = false; setTr('RUE DE BRABANT', 0, true); view = 'list'; render() }); await p.waitForTimeout(400)
+  const L = await p.innerText('#main'); if (/· n° \d+/.test(L.split('\n').filter(l => !/^Rue|^Place|^Avenue|^Tronçon/i.test(l)).join('\n'))) R(nom, 'nom provisoire « … · n° » encore affiché'); if (/ · \s*$/m.test(L)) R(nom, 'séparateur orphelin')
+  await regard('liste_rue')
+  // sélecteur de tronçons ouvert
+  await p.evaluate(() => openPicker()); await p.waitForTimeout(400); await regard('selecteur')
+  for (const e of errs) R(nom, 'erreur script : ' + e)
+  await b.close(); console.log('fin', nom)
+}
+console.log(rouges ? `FIN ROUGE : ${rouges} aberration(s) logique(s)` : 'FIN VERT : regard logique');process.exit(rouges ? 1 : 0)

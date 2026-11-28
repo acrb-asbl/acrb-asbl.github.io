@@ -224,10 +224,16 @@ document.getElementById("fsg").onsubmit=function(e){e.preventDefault();var f=e.t
     '.aide-bulle b{display:block;font-weight:800;margin-bottom:2px}.aide-bulle[hidden]{display:none}'+
     '.aide-sous{font-size:12.5px;color:#6f6a62;margin:4px 2px 0}';
   document.head.appendChild(st);
-  function titre(el){var t=el.getAttribute("aria-label")||el.getAttribute("placeholder")||(el.innerText||el.textContent||"").trim().replace(/\s*\n+\s*/g," · ");return t.length>60?t.slice(0,57)+"…":t;}  /* 28/11 : lignes séparées par « · » (avant : « 112Ambulance ») */
-  function montrer(el){var r=el.getBoundingClientRect();bulle.innerHTML="";var b=document.createElement("b");b.textContent=titre(el);var p=document.createElement("div");p.textContent=el.getAttribute("data-aide");if(b.textContent)bulle.appendChild(b);bulle.appendChild(p);bulle.hidden=false;
-    var w=bulle.offsetWidth,h=bulle.offsetHeight,x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-60)y=Math.max(12,r.top-h-8);bulle.style.left=x+"px";bulle.style.top=y+"px";}
-  function cacher(){if(bulle)bulle.hidden=true;}
+  /* Ordre cerveau 1721 (28/11) : le titre est lu morceau par morceau (avant, un élément caché donnait « 1Place Liedts → Rue Rubensn° 1–19 »). */
+  function morceaux(el){var parts=[];(function w(n){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3){var t=c.nodeValue.replace(/\s+/g," ").trim();if(t)parts.push(t);}else if(c.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(c.tagName)&&!c.hidden)w(c);}})(el);return parts.join(" · ");}
+  function titre(el){var t=el.getAttribute("aria-label")||el.getAttribute("placeholder")||morceaux(el);return t.length>60?t.slice(0,57)+"…":t;}  /* 28/11 : lignes séparées par « · » (avant : « 112Ambulance ») */
+  /* Ordre cerveau 1721 : une bulle ne reste jamais. Elle part au bout de 3 s, au moindre toucher ailleurs, et dès que l'élément décrit change ou disparaît
+     (avant : bulle « Fermer » restée sur le bouton retour, bulle « Rue Gallait » restée alors que l'écran montrait Rue Rogier). */
+  var tCache,suivi,obs=window.MutationObserver?new MutationObserver(function(){cacher();}):null;
+  function montrer(el,duree){if(!el||!el.isConnected||!el.getClientRects().length){cacher();return;}var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){cacher();return;}bulle.innerHTML="";var b=document.createElement("b");b.textContent=titre(el);var p=document.createElement("div");p.textContent=el.getAttribute("data-aide");if(b.textContent)bulle.appendChild(b);bulle.appendChild(p);bulle.hidden=false;
+    var w=bulle.offsetWidth,h=bulle.offsetHeight,x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-60)y=Math.max(12,r.top-h-8);bulle.style.left=x+"px";bulle.style.top=y+"px";
+    clearTimeout(tCache);tCache=setTimeout(cacher,duree||3000);suivi=el;if(obs){obs.disconnect();try{obs.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","disabled"]});if(el.parentNode)obs.observe(el.parentNode,{childList:true});}catch(e){}}}
+  function cacher(){if(bulle)bulle.hidden=true;clearTimeout(tCache);suivi=null;if(obs)obs.disconnect();}
   function basculer(v){on=v;document.body.classList.toggle("aide-on",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.title=on?TX().q:TX().t;if(!on)cacher();
     try{localStorage.setItem("acrb_aide_vue","1");}catch(e){}}
   function init(){
@@ -237,8 +243,12 @@ document.getElementById("fsg").onsubmit=function(e){e.preventDefault();var f=e.t
     btn.onclick=function(e){e.stopPropagation();basculer(!on);if(on){bulle.innerHTML=TX().m;bulle.hidden=false;var r=btn.getBoundingClientRect();bulle.style.left=Math.max(12,Math.min(r.right-bulle.offsetWidth,innerWidth-bulle.offsetWidth-12))+"px";bulle.style.top=(r.top>innerHeight/2?r.top-bulle.offsetHeight-8:r.bottom+8)+"px";}};
     var place=document.getElementById("aide-place");
     if(place){btn.classList.add("aide-dock");place.appendChild(btn);}else document.body.appendChild(btn);
-    document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el);else cacher();},true);
-    var tm;document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-aide]");clearTimeout(tm);if(!el||on){return;}tm=setTimeout(function(){montrer(el);},300);});
+    document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el,Math.min(6000,3000+40*(el.getAttribute("data-aide")||"").length));else cacher();},true);
+    /* au toucher (téléphone), pas de bulle de survol : le navigateur simule un survol après chaque toucher, et la bulle restait sur l'écran suivant */
+    var tm,toucher=0,survol=!window.matchMedia||matchMedia("(hover:hover) and (pointer:fine)").matches;
+    document.addEventListener("touchstart",function(){toucher=Date.now();clearTimeout(tm);if(!on)cacher();},{capture:true,passive:true});
+    document.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")toucher=Date.now();clearTimeout(tm);if(!on&&!(bulle&&bulle.contains(e.target)))cacher();},true);
+    document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-aide]");clearTimeout(tm);if(!el||on||!survol||Date.now()-toucher<1500){return;}tm=setTimeout(function(){if(el.isConnected&&el.matches(":hover"))montrer(el);},300);});
     document.addEventListener("mouseout",function(e){clearTimeout(tm);if(!on)cacher();});
     document.addEventListener("focusin",function(e){var el=e.target;if(!el.matches||!el.matches("input[data-aide],textarea[data-aide],select[data-aide]"))return;if(el._aideSous&&el._aideSous.parentNode)return;/* Ordre cerveau 1122 (28/11) : dans une rangée (champ + bouton côte à côte), l'explication glissée à côté écrasait le champ et masquait le mot tapé ; elle va donc sous la rangée entière, et ne s'affiche pas dans un bandeau collant (en-tête) où le texte d'exemple du champ suffit. */var ap=el,p=el.parentNode;for(var i=0;i<3&&p&&p!==document.body;i++){var cs=getComputedStyle(p);if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)||/grid/.test(cs.display)&&cs.gridTemplateColumns.split(" ").length>1){ap=p;p=p.parentNode;}else break;}for(var a=el;a&&a!==document.body;a=a.parentNode){var po=getComputedStyle(a).position;if(po==="sticky"||po==="fixed")return;}var d=document.createElement("div");d.className="aide-sous";d.textContent=el.getAttribute("data-aide");ap.insertAdjacentElement("afterend",d);el._aideSous=d;});
     /* retrait différé : sinon la page remonte entre l’appui et le relâchement, et le toucher tombe à côté du bouton visé */
@@ -290,4 +300,4 @@ document.getElementById("fsg").onsubmit=function(e){e.preventDefault();var f=e.t
   window.AIDE={basculer:basculer,montrer:montrer};
   init();
 })();
-</script><script src="signaler.js?v=4" defer></script></body></html>
+</script><script src="signaler.js?v=5" defer></script></body></html>
