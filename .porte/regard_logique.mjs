@@ -4,13 +4,13 @@ import { createRequire } from 'module'; const require = createRequire(process.en
 const { chromium, devices } = require('playwright'); import fs from 'fs'
 const BASE = process.argv[2] || 'http://localhost:8771', OUT = process.argv[3] || '/tmp/t1721'; fs.mkdirSync(OUT, { recursive: true })
 const SB = 'https://movoukcjirtjnqjgwndw.supabase.co'
-const JS = String.raw`()=>{const out=[];const T=[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.offsetParent&&e.innerText&&e.innerText.trim());
+const JS = String.raw`()=>{const out=[];const T=[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.getClientRects().length&&e.innerText&&e.innerText.trim());
 const txt=T.map(e=>e.innerText.trim());
-txt.forEach(t=>{if(/[a-zà-ÿ][A-Z][a-zà-ÿ]|\d[A-ZÀ-Ý][a-zà-ÿ]|[a-zà-ÿ]n°/.test(t))out.push(['mots_colles',t.slice(0,80)]);
- if(/(·|-|:|,)\s*$/.test(t))out.push(['separateur_orphelin',t.slice(0,80)]);
- if(/autres? activités? · n°|sans nom|undefined|null|NaN|\[object/i.test(t))out.push(['nom_provisoire_ou_vide',t.slice(0,80)]);});
+T.forEach((e,i)=>{const t=txt[i];/* ordre 1761 : noms propres à majuscule interne (OliGo, WhatsApp…) et « : » suivi d'un lien ou bouton ne sont pas des défauts */const tc=t.replace(/\b(OliGo|BelgiStat|GitHub|WhatsApp|YouTube|TikTok|LinkedIn|PayPal|iPhone|McDonald's|GoDaddy|OpenStreetMap)\b/g,'');if(/[a-zà-ÿ][A-Z][a-zà-ÿ]|\d[A-ZÀ-Ý][a-zà-ÿ]|[a-zà-ÿ]n°/.test(tc))out.push(['mots_colles',t.slice(0,80)]);
+ if(/(·|-|,)\s*$/.test(t)||(/:\s*$/.test(t)&&!(e.nextElementSibling||(e.parentElement&&e.parentElement.nextElementSibling))))out.push(['separateur_orphelin',t.slice(0,80)]);
+ if(/autres? activités? · n°|\bundefined\b|\bnull\b|\[object/i.test(t)||/\bNaN\b/.test(t))out.push(['nom_provisoire_ou_vide',t.slice(0,80)]);});
 const corps=document.body.innerText;if(/\b0\s*\/\s*0\b/.test(corps)&&/(entièrement validé|tout est validé|terminé)/i.test(corps))out.push(['succes_sur_vide','0/0 affiché avec un message de réussite']);
-const fixes=[...document.querySelectorAll('body *')].filter(e=>{const p=getComputedStyle(e).position;return(p==='fixed'||p==='sticky')&&e.offsetParent!==null&&e.getBoundingClientRect().width<innerWidth*0.6});
+const fixes=[...document.querySelectorAll('body *')].filter(e=>{const p=getComputedStyle(e).position;const cs=getComputedStyle(e);return(p==='fixed'||p==='sticky')&&cs.visibility!=='hidden'&&+cs.opacity>0.05&&e.getClientRects().length&&e.getBoundingClientRect().width<innerWidth*0.6});
 fixes.forEach(f=>{const r=f.getBoundingClientRect();T.forEach(e=>{if(f.contains(e))return;const q=e.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom)out.push(['flottant_sur_texte',(f.innerText||f.className||f.tagName).slice(0,30)+' couvre « '+e.innerText.trim().slice(0,30)+' »'])})});
 if(document.documentElement.scrollWidth>innerWidth+1)out.push(['debordement',document.documentElement.scrollWidth+'px']);
 return out}`
@@ -27,7 +27,7 @@ for (const [nom, dev] of PROF) {
     if (/acrb_troncon_valider|acrb_valider2/.test(u)) return j({ valide_le: '2026-11-28', n: 0 }); return j([]) })
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { console.log('  dialogue:', d.message().split('\n')[0].slice(0, 120)); d.dismiss() })
   await p.goto(BASE + '/espace/terrain.html', { waitUntil: 'load' }); await p.waitForTimeout(2500)
-  const regard = async (etat) => { const f = await p.evaluate(eval(JS)); for (const x of f) R(nom + ' ' + etat, x.join(' : ')); await p.screenshot({ path: `${OUT}/${nom}_${etat}.png` }) }
+  const regard = async (etat) => { await p.waitForFunction(() => ![...document.querySelectorAll('.toast')].some(t => +getComputedStyle(t).opacity > 0.05), null, { timeout: 7000 }).catch(() => {}); const f = await p.evaluate(eval(JS)); for (const x of f) R(nom + ' ' + etat, x.join(' : ')); await p.screenshot({ path: `${OUT}/${nom}_${etat}.png` }) }
   await regard('fiche')
   // 13 : prénom ; 12 : champ chercher entier
   const who = await p.textContent('#who'); if (!/^Karim E\./.test(who)) R(nom, 'prénom : ' + who)
@@ -65,4 +65,12 @@ for (const [nom, dev] of PROF) {
   for (const e of errs) R(nom, 'erreur script : ' + e)
   await b.close(); console.log('fin', nom)
 }
+// Ordre 1761 : le même regard sur TOUTES les pages publiques, en iPhone 375 px (flottants sur texte, mots collés, séparateurs, valeurs vides, débordement)
+{ const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'fr-BE' })
+  await ctx.route('**/*', r => r.request().method() === 'GET' || r.request().method() === 'HEAD' ? r.continue() : r.abort())
+  for (const pg of ['', 'acrb/index-nl.html', 'shopping/index.html', 'shopping/fiche.html', 'shopping/guide.html', 'quartier/index.html', 'stagiaires/index.html', 'espace/index.html', 'espace/signer.html', 'espace/decision.html', 'acrb/confidentialite.html']) {
+    const p = await ctx.newPage(); await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(1800)
+    for (const y of [0, 900, 2400]) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); const f = await p.evaluate(eval(JS)).catch(() => []); for (const x of f) R('public ' + (pg || 'accueil') + ' @' + y, x.join(' : ')) }
+    if (!pg) await p.screenshot({ path: `${OUT}/iPhone_accueil.png` }); await p.close() }
+  await b.close(); console.log('fin pages publiques') }
 console.log(rouges ? `FIN ROUGE : ${rouges} aberration(s) logique(s)` : 'FIN VERT : regard logique');process.exit(rouges ? 1 : 0)

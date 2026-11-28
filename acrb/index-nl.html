@@ -434,12 +434,22 @@ window.addEventListener("hashchange",go);go();})();</script>
   function cacher(){if(bulle)bulle.hidden=true;clearTimeout(tCache);suivi=null;if(obs)obs.disconnect();}
   function basculer(v){on=v;document.body.classList.toggle("aide-on",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.title=on?TX().q:TX().t;if(!on)cacher();
     try{localStorage.setItem("acrb_aide_vue","1");}catch(e){}}
+  /* Ordre cerveau 1761 (29/11) : « ? » et « ⚠ » ne flottent plus sur le contenu, sur AUCUNE page. Ils se rangent dans une place prévue
+     (#aide-place, #signaler-place) ; sinon dans la barre du haut de la page si elle est en ligne (flex) ; sinon dans une fine barre d'outils en tête de page. */
+  function acrbOutils(){var o=document.getElementById("outils-place");if(o)return o;
+    var cands=["body > .topbar .wrap","body > .topbar","body > .top .wrap","body > .top"];
+    for(var i=0;i<cands.length;i++){var c=document.querySelector(cands[i]);if(!c||!c.getClientRects().length)continue;var cs=getComputedStyle(c),r=c.getBoundingClientRect();
+      if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)&&r.top<8&&r.height<70){o=document.createElement("span");o.id="outils-place";o.className="acrb-outils";c.appendChild(o);break;}}
+    if(!o){o=document.createElement("div");o.id="outils-place";o.className="acrb-outils acrb-outils-barre";document.body.insertBefore(o,document.body.firstChild);}
+    if(!document.getElementById("acrb-outils-st")){var s=document.createElement("style");s.id="acrb-outils-st";s.textContent=".acrb-outils{display:inline-flex;gap:6px;align-items:center;margin-left:auto;flex:none}.acrb-outils-barre{display:flex;justify-content:flex-end;padding:6px 12px 0;max-width:1200px;margin:0 auto}@media print{.acrb-outils{display:none}}";document.head.appendChild(s);}
+    return o;}
+  
   function init(){
     if(!document.body)return document.addEventListener("DOMContentLoaded",init);
     bulle=document.createElement("div");bulle.className="aide-bulle";bulle.hidden=true;bulle.setAttribute("role","tooltip");document.body.appendChild(bulle);
     btn=document.createElement("button");btn.className="aide-btn";btn.type="button";btn.textContent="?";btn.setAttribute("aria-pressed","false");btn.setAttribute("aria-label",TX().a);btn.title=TX().t;try{new MutationObserver(function(){btn.setAttribute("aria-label",TX().a);btn.title=on?TX().q:TX().t;}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});}catch(e){}
     btn.onclick=function(e){e.stopPropagation();basculer(!on);if(on){bulle.innerHTML=TX().m;bulle.hidden=false;var r=btn.getBoundingClientRect();bulle.style.left=Math.max(12,Math.min(r.right-bulle.offsetWidth,innerWidth-bulle.offsetWidth-12))+"px";bulle.style.top=(r.top>innerHeight/2?r.top-bulle.offsetHeight-8:r.bottom+8)+"px";}};
-    var place=document.getElementById("aide-place");
+    var place=document.getElementById("aide-place")||acrbOutils();
     if(place){btn.classList.add("aide-dock");place.appendChild(btn);}else document.body.appendChild(btn);
     document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el,Math.min(6000,3000+40*(el.getAttribute("data-aide")||"").length));else cacher();},true);
     /* au toucher (téléphone), pas de bulle de survol : le navigateur simule un survol après chaque toucher, et la bulle restait sur l'écran suivant */
@@ -498,4 +508,4 @@ window.addEventListener("hashchange",go);go();})();</script>
   window.AIDE={basculer:basculer,montrer:montrer};
   init();
 })();
-</script><script src="signaler.js?v=5" defer></script></body></html>
+</script><script src="signaler.js?v=6" defer></script></body></html>

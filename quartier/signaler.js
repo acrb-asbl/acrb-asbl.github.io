@@ -49,6 +49,16 @@
         var q=e.getBoundingClientRect();if(q.width<2||q.height<2)return;if(q.left<r.right+6&&q.right>r.left-6&&q.top<r.bottom+6&&q.bottom>r.top-6){b.style.bottom=Math.round(innerHeight-q.top+8)+"px";bouge=true;r=b.getBoundingClientRect();}});
       if(!bouge)break;}}
   function surveiller(){if(tic)return;tic=requestAnimationFrame(function(){tic=0;libeller();placer();});}
+  /* Ordre cerveau 1761 (29/11) : « ? » et « ⚠ » ne flottent plus sur le contenu, sur AUCUNE page. Ils se rangent dans une place prévue
+     (#aide-place, #signaler-place) ; sinon dans la barre du haut de la page si elle est en ligne (flex) ; sinon dans une fine barre d'outils en tête de page. */
+  function acrbOutils(){var o=document.getElementById("outils-place");if(o)return o;
+    var cands=["body > .topbar .wrap","body > .topbar","body > .top .wrap","body > .top"];
+    for(var i=0;i<cands.length;i++){var c=document.querySelector(cands[i]);if(!c||!c.getClientRects().length)continue;var cs=getComputedStyle(c),r=c.getBoundingClientRect();
+      if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)&&r.top<8&&r.height<70){o=document.createElement("span");o.id="outils-place";o.className="acrb-outils";c.appendChild(o);break;}}
+    if(!o){o=document.createElement("div");o.id="outils-place";o.className="acrb-outils acrb-outils-barre";document.body.insertBefore(o,document.body.firstChild);}
+    if(!document.getElementById("acrb-outils-st")){var s=document.createElement("style");s.id="acrb-outils-st";s.textContent=".acrb-outils{display:inline-flex;gap:6px;align-items:center;margin-left:auto;flex:none}.acrb-outils-barre{display:flex;justify-content:flex-end;padding:6px 12px 0;max-width:1200px;margin:0 auto}@media print{.acrb-outils{display:none}}";document.head.appendChild(s);}
+    return o;}
+  
   function init(){
     if(!document.body)return document.addEventListener("DOMContentLoaded",init);
     if($("sg_btn"))return;
@@ -62,7 +72,7 @@
       (t?'':'<input id="sg_contact" type="text" autocomplete="email" data-aide="Facultatif : laissez une adresse ou un numéro si vous voulez être prévenu de la correction." placeholder="Votre adresse ou téléphone (facultatif)">')+
       '<div class="sg_r"><button type="button" id="sg_go" data-aide="Envoie le signalement. Il est vérifié automatiquement sur téléphone et sur ordinateur.">Envoyer</button><button type="button" class="o" id="sg_x" data-aide="Ferme ce cadre sans rien envoyer.">Fermer</button></div><div id="sg_ok" role="status"></div></div>');
     /* Ordre cerveau 1721 : une page qui prévoit une place (#signaler-place, ex. le mode terrain) y range le bouton, qui ne flotte plus sur le contenu */
-    var pl=$("signaler-place");if(pl){$("sg_btn").classList.add("sg_dock");pl.appendChild($("sg_btn"));}
+    var pl=$("signaler-place")||acrbOutils();if(pl){$("sg_btn").classList.add("sg_dock");pl.insertBefore($("sg_btn"),pl.querySelector(".aide-btn"));}
     libeller();placer();addEventListener("resize",surveiller);
     try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id==="sg_btn"||(t.closest&&t.closest("#sg_pan")))continue;surveiller();return;}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class","lang"]});}catch(e){}
     setTimeout(surveiller,1500);
