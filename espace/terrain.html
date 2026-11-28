@@ -113,6 +113,14 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .fxrow{display:flex;gap:8px;margin-top:6px}.fxrow button{flex:1}
 .fxrow .ghost{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-weight:800;color:var(--red)}
 .acc-ok{display:grid;gap:10px}.acc-ok .uc a{font-size:15px;padding:11px 16px}
+</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
+   fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
+.topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
+#lang a,.langs a,.top .l a,.topbar .r a[lang]{min-width:32px;justify-content:center}
+@media(max-width:640px){.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:flex-end}}
+.toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
+.kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
+.consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
 </style></head><body>
 <div id="gate" class="gate" hidden>
   <h2 style="margin:0 0 4px">Mode terrain ACRB</h2><p style="color:var(--muted);margin:0 0 14px;font-size:14px">Réservé aux membres de l'équipe et aux personnes à qui le conseil a confié un tronçon, avec leur compte Google.</p>

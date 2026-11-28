@@ -40,7 +40,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{display:
 h1{font:800 clamp(26px,3.6vw,40px)/1.1 var(--display);margin:0 0 10px;letter-spacing:-.02em}.hero p{margin:0 0 18px;color:#d8deea;max-width:70ch}
 .btn{display:inline-block;padding:11px 18px;background:var(--brick);color:#fff;text-decoration:none;font:700 15px var(--display);border:1px solid var(--brick);cursor:pointer}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.n{background:var(--navy);border-color:var(--navy)}
 section{padding:30px 0}.off{display:none!important}h2{font:800 26px var(--display);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid var(--line);border-top:3px solid var(--navy);padding:16px}.card small{font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--brick)}.card h3{font:800 17px var(--display);margin:4px 0 6px}.card p{margin:0;font-size:15px;color:#3b4150}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid var(--line);border-top:3px solid var(--navy);padding:16px}.card small{font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--brick)}.card h3{font:800 17px var(--display);margin:4px 0 6px}.card p{margin:0;font-size:15px;color:#3b4150}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}.step{background:var(--bg2);padding:16px}.step b{display:block;font:800 16px var(--display);margin-bottom:6px}.step b:before{counter-increment:s;content:counter(s) ". ";color:var(--brick)}.step p{margin:0;font-size:15px}
 .note{font-size:14px;color:var(--muted);margin-top:14px}
 .apply{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apply .card{display:flex;flex-direction:column;gap:10px}.apply .btn{align-self:flex-start}
@@ -56,6 +56,14 @@ footer{background:var(--navy-d);color:#aeb8c8;font-size:13.5px;padding:24px 0}fo
 
 .dm .dm_uc{margin-top:14px;padding-top:12px;border-top:1px solid #e3e6ec;font-size:14px;color:#5f6675}
 @media(max-width:600px){.dm .row{grid-template-columns:1fr}.dm .in{padding:18px}}
+</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
+   fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
+.topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
+#lang a,.langs a,.top .l a,.topbar .r a[lang]{min-width:32px;justify-content:center}
+@media(max-width:640px){.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:flex-end}}
+.toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
+.kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
+.consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
 </style></head><body>
 <header><div class="wrap"><a class="logo" href="../acrb/"><span class="mk">ACRB</span><b>Stagiaires &amp; bénévoles</b></a><nav class="top-links"><a href="../shopping/">Commerces</a><a href="../quartier/">Actus du quartier</a><a href="../acrb/">L'association</a><a href="../espace/">Mon espace</a></nav></div>
 <div class="band"><div class="wrap tabs" id="tabs"><a href="#missions" data-p="missions">Missions</a><a href="#deroule" data-p="deroule">Comment ça marche</a><a href="#postuler" data-p="postuler">Postuler</a><a href="../espace/terrain.html">Outil de terrain</a></div></div></header>

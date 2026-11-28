@@ -90,6 +90,19 @@ async function ecran(moteur, prof, pg) {
     if (d > 2) pb.push('debordement:' + d + ' px (#' + sid + ')')
     if (/^(acrb\/index|shopping\/(index|fiche|guide)|quartier\/|stagiaires\/)/.test(pg)) for (const t of (await p.evaluate(() => [...document.querySelectorAll('a[href],button,summary,select,input:not([type=hidden]),textarea')].filter(e => e.offsetParent !== null && e.getClientRects().length && !e.closest('[data-aide]') && !e.classList.contains('aide-btn')).map(e => (e.innerText || e.getAttribute('aria-label') || e.placeholder || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40))).catch(() => [])).slice(0, 3)) pb.push('sans explication au survol:« ' + t + ' » (#' + sid + ')')
   }
+  // ordre du cerveau 1464 (28/11, grille humaine) : liens et boutons d'au moins 32 px (hors liens dans une phrase), texte d'au moins 12 px, aucun texte coupé par « … ».
+  if (/^(acrb\/|shopping\/|quartier\/|stagiaires\/|espace\/(index|commercant)?)/.test(pg) || pg === '') {
+    const g = await p.evaluate(() => { const out = []; const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && (e.offsetParent !== null || cs.position === 'fixed') }
+      const nm = e => (e.getAttribute('aria-label') || e.innerText || e.value || e.id || '').trim().replace(/\s+/g, ' ').slice(0, 40)
+      for (const e of document.querySelectorAll('a[href],button,input:not([type=hidden]),select,[role=button]')) { if (!vis(e) || e.closest('.leaflet-container') || e.tabIndex < 0) continue; const r = e.getBoundingClientRect(); const pe = e.parentElement
+        if (/^(P|LI|SPAN|SMALL|DD|TD)$/.test(pe.tagName) && pe.innerText.trim().length > e.innerText.trim().length + 3 && !pe.closest('nav,header,.topbar,.top,footer')) continue
+        if (r.height < 32 || r.width < 32) { const l = e.closest('label'); const rr = l ? l.getBoundingClientRect() : r; if (rr.height < 32 || rr.width < 32) out.push('petit ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' « ' + nm(e) + ' »') } }
+      for (const e of document.querySelectorAll('h1,h2,h3,h4,h5,p,span,a,button,b,strong,small,li,td,th,label,div,i,em,mark,time,dd,dt')) { if (!vis(e) || e.closest('.leaflet-container,[aria-hidden=true]')) continue; if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const cs = getComputedStyle(e)
+        if (parseFloat(cs.fontSize) < 12) out.push('texte ' + cs.fontSize + ' « ' + nm(e) + ' »')
+        if (cs.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 2) out.push('coupé « ' + nm(e) + ' »') }
+      return [...new Set(out)].slice(0, 6) })
+    for (const x of g) pb.push('grille:' + x)
+  }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
   // et aucun bloc hors sujet (« À la une », vitrine) ne reste au-dessus des résultats.
   if (await p.locator('input[type=search]:visible').count().catch(() => 0)) {

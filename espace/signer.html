@@ -5,7 +5,15 @@
 .doc{background:#fff;border:1px solid var(--line);padding:10px;margin-bottom:18px}.doc canvas{display:block;width:100%;height:auto;border:1px solid var(--line);margin-bottom:8px}.doc .open{font-size:14px}.doc .open a{color:var(--navy)}
 .pad{background:#fff;border:1px solid var(--line);padding:16px}.pad b{display:block;font:800 16px "Libre Franklin",Arial,sans-serif;margin-bottom:8px}canvas#sig{width:100%;height:180px;border:2px dashed #c6ccd6;background:#fff;touch-action:none;display:block}.row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}.row button{font:700 14px "Libre Franklin",Arial,sans-serif;padding:11px 16px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}.row button.p{background:var(--navy);color:#fff}.row button:disabled{opacity:.5}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14.5px}.chk input{margin-top:4px;width:20px;height:20px}
-.msg{margin-top:12px;font-size:15px}.ok{background:#e4f3ea;color:#174d2c;padding:16px;border:1px solid #bfe3cc}.err{color:#b23a2b}</style></head><body>
+.msg{margin-top:12px;font-size:15px}.ok{background:#e4f3ea;color:#174d2c;padding:16px;border:1px solid #bfe3cc}.err{color:#b23a2b}</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
+   fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
+.topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
+#lang a,.langs a,.top .l a,.topbar .r a[lang]{min-width:32px;justify-content:center}
+@media(max-width:640px){.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:flex-end}}
+.toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
+.kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
+.consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
+</style></head><body>
 <div class="top">ACRB asbl — Association des Commerçants des rues de Brabant, Liedts et Gallait</div>
 <div class="wrap"><h1>Document à signer</h1><p class="lead" id="lead">Chargement…</p>
 <div class="doc" id="doc"></div>

@@ -6,7 +6,15 @@
 .pt{background:#fff;border:1px solid var(--line);border-left:4px solid var(--rouge);padding:14px 16px;margin:10px 0}.pt h2{font:800 16.5px "Libre Franklin",Arial,sans-serif;margin:0 0 6px}.pt .dec{background:#fbf6f7;border:1px solid #ecd6dc;padding:10px 12px;margin-top:8px;white-space:pre-wrap}.pt .ex{color:#3b4150;white-space:pre-wrap}
 .box{background:#fff;border:1px solid var(--line);padding:16px;margin-top:16px}.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:0 0 14px}.chk input{margin-top:5px;width:20px;height:20px;flex:none}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row button{font:700 16px "Libre Franklin",Arial,sans-serif;padding:13px 18px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;flex:1 1 200px}.row button.p{background:var(--green);border-color:var(--green);color:#fff}.row button:disabled{opacity:.5;cursor:default}
-.msg{margin-top:12px;font-size:15.5px;font-weight:600}.ok{background:#e4f3ea;color:#174d2c;padding:16px;border:1px solid #bfe3cc}.ko{background:#fbe9e6;color:#8f2a1e;padding:16px;border:1px solid #f0c7c0}.err{color:#b23a2b}.law{font-size:13px;color:var(--muted);margin-top:14px}</style></head><body>
+.msg{margin-top:12px;font-size:15.5px;font-weight:600}.ok{background:#e4f3ea;color:#174d2c;padding:16px;border:1px solid #bfe3cc}.ko{background:#fbe9e6;color:#8f2a1e;padding:16px;border:1px solid #f0c7c0}.err{color:#b23a2b}.law{font-size:13px;color:var(--muted);margin-top:14px}</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
+   fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
+.topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
+#lang a,.langs a,.top .l a,.topbar .r a[lang]{min-width:32px;justify-content:center}
+@media(max-width:640px){.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:flex-end}}
+.toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
+.kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
+.consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
+</style></head><body>
 <div class="hd"><img src="img/acrb-logo.png" alt="Logo de l'ACRB"><div><b>Association des Commerçants des rues de Brabant, Liedts et Gallait</b><span>Ensemble pour mieux réussir</span></div></div>
 <div class="wrap"><h1 id="titre">Décision écrite</h1><p class="lead" id="lead">Chargement…</p><div id="pts"></div><div id="zone"></div>
 <p class="law" id="law"></p></div>
