@@ -16,7 +16,7 @@
     '#sg_pan h3{margin:0 0 4px;font:800 17px "Libre Franklin","Segoe UI",Arial,sans-serif}#sg_pan p{margin:0 0 10px;font-size:14px;color:#5f5a52}'+
     '#sg_pan textarea,#sg_pan input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c6c1b8;border-radius:6px;font:16px "Source Sans 3","Segoe UI",Arial,sans-serif;margin:0 0 8px;min-height:44px}#sg_pan textarea{min-height:110px;resize:vertical}'+
     '#sg_pan .sg_r{display:flex;gap:8px;flex-wrap:wrap}#sg_pan .sg_r button{min-height:42px;padding:10px 14px;border-radius:6px;border:1px solid #1d1a16;background:#1d1a16;color:#fff;font:700 15px "Libre Franklin","Segoe UI",Arial,sans-serif;cursor:pointer}#sg_pan .sg_r button.o{background:#fff;color:#1d1a16}'+
-    '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}#sg_btn.sg_dock{position:static;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;box-shadow:none;flex:none;font-size:15px}#sg_btn.sg_dock .sg_t{display:none}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
+    '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}#sg_pan.sg_inline{position:relative;left:auto;bottom:auto;width:auto;max-width:560px;margin:10px auto;box-shadow:none;z-index:1}#sg_btn.sg_dock{position:static;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;box-shadow:none;flex:none;font-size:15px}#sg_btn.sg_dock .sg_t{display:none}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
   function $(i){return document.getElementById(i);}
   var TX={fr:["⚠ Signaler une erreur","Vous voyez quelque chose qui ne marche pas ou qui s’affiche mal sur cette page ? Dites-le ici : l’erreur est vérifiée automatiquement puis corrigée."],
     nl:["⚠ Een fout melden","Werkt er iets niet of wordt iets slecht weergegeven op deze pagina? Meld het hier: de fout wordt automatisch nagekeken en verbeterd."],
@@ -76,7 +76,10 @@
     libeller();placer();addEventListener("resize",surveiller);
     try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id==="sg_btn"||(t.closest&&t.closest("#sg_pan")))continue;surveiller();return;}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class","lang"]});}catch(e){}
     setTimeout(surveiller,1500);
-    $("sg_btn").onclick=function(){traduire();$("sg_pan").hidden=false;$("sg_btn").hidden=true;$("sg_ok").textContent="";$("sg_ok").className="";$("sg_txt").focus();};
+    $("sg_btn").onclick=function(){traduire();
+      /* Ordre 1761 : bouton rangé en haut -> le cadre s'ouvre DANS la page, sous la barre, et ne recouvre plus rien (avant : cadre flottant posé sur les boutons) */
+      var b=$("sg_btn"),pn=$("sg_pan");if(b.classList.contains("sg_dock")){var l=b.closest(".top,.topbar,header,nav")||b;while(l.parentNode&&l.parentNode!==document.body&&!/^(top|topbar)$/.test(l.className))l=l.parentNode;if(l.nextSibling!==pn)l.parentNode.insertBefore(pn,l.nextSibling);pn.classList.add("sg_inline");}
+      pn.hidden=false;try{pn.scrollIntoView({block:"nearest"});}catch(e){}$("sg_btn").hidden=true;$("sg_ok").textContent="";$("sg_ok").className="";$("sg_txt").focus();};
     $("sg_x").onclick=function(){$("sg_pan").hidden=true;$("sg_btn").hidden=false;placer();};
     $("sg_go").onclick=function(){
       var b=this,txt=$("sg_txt").value.trim(),ok=$("sg_ok");
