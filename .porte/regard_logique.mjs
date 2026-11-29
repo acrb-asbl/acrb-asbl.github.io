@@ -71,6 +71,10 @@ for (const [nom, dev] of PROF) {
   for (const pg of ['', 'acrb/index-nl.html', 'shopping/index.html', 'shopping/fiche.html', 'shopping/guide.html', 'quartier/index.html', 'stagiaires/index.html', 'espace/index.html', 'espace/signer.html', 'espace/decision.html', 'acrb/confidentialite.html']) {
     const p = await ctx.newPage(); await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 45000 }).catch(() => {}); await p.waitForTimeout(1800)
     for (const y of [0, 900, 2400]) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); const f = await p.evaluate(eval(JS)).catch(() => []); for (const x of f) R('public ' + (pg || 'accueil') + ' @' + y, x.join(' : ')) }
+    // Faute du 29/11 (ronde BOUCLE-99 de 1 h 17) : un cadre ouvert ne doit jamais recouvrir les boutons de la page
+    if (await p.$('#sg_btn')) { await p.evaluate(() => scrollTo(0, 0)); await p.click('#sg_btn', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300)
+      const cach = await p.evaluate(() => { const pn = document.getElementById('sg_pan'); if (!pn || pn.hidden) return []; return [...document.querySelectorAll('button,a[href],[role=button]')].filter(e => !pn.contains(e) && e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && pn.contains(t) }).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)) })
+      if (cach.length) R('public ' + (pg || 'accueil'), 'cadre Signaler ouvert posé sur ' + cach.length + ' bouton(s) : ' + cach.slice(0, 3).join(', ')) }
     if (!pg) await p.screenshot({ path: `${OUT}/iPhone_accueil.png` }); await p.close() }
   await b.close(); console.log('fin pages publiques') }
 console.log(rouges ? `FIN ROUGE : ${rouges} aberration(s) logique(s)` : 'FIN VERT : regard logique');process.exit(rouges ? 1 : 0)
