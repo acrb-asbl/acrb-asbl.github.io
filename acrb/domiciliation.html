@@ -13,6 +13,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{display:
 h1{font:800 clamp(26px,5vw,38px)/1.1 var(--display);margin:0 0 10px;letter-spacing:-.01em}.hero p{margin:0;color:#d6dbe5;max-width:60ch}
 main .card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);padding:22px;margin:22px 0}
 ul.av{margin:0;padding-left:20px;color:#3b4150;font-size:15.5px}ul.av li{margin:0 0 6px}
+.lg{display:flex;gap:4px;flex:none}.lg a{display:inline-grid;place-items:center;min-width:44px;min-height:44px;font:700 14px var(--display);text-decoration:none;color:var(--muted);border:1px solid var(--line)}.lg a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 footer{padding:24px 0;color:var(--muted);font-size:14px;text-align:center}
 @media(max-width:600px){.logo small{display:none}.logo b{font-size:13.5px}main .card{padding:16px}}
 </style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
@@ -24,27 +25,30 @@ footer{padding:24px 0;color:var(--muted);font-size:14px;text-align:center}
 .kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
 .consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
 </style></head><body>
-<header><div class="wrap"><a class="logo" href="./" data-aide="Ouvre le site de l’association"><span class="mk">ACRB</span><span><b>Association des Commerçants de la Rue de Brabant</b><small>asbl · Schaerbeek &amp; Saint-Josse-ten-Noode</small></span></a></div></header>
-<div class="hero"><div class="wrap"><div class="k">Cotisation</div><h1 id="titre">Me mettre en ordre, une fois pour toutes</h1><p>Activez la domiciliation en un geste : vos cotisations se paient ensuite toutes seules, sans rappel ni virement à faire.</p></div></div>
+<header><div class="wrap" style="justify-content:space-between"><a class="logo" href="./" data-aide="Ouvre le site de l’association"><span class="mk">ACRB</span><span><b>Association des Commerçants de la Rue de Brabant</b><small>asbl · Schaerbeek &amp; Sint-Joost-ten-Node</small></span></a><nav class="lg" aria-label="Langue / Taal"><a href="#" data-lg="fr" data-aide="Afficher la page en français">FR</a><a href="#" data-lg="nl" data-aide="Pagina in het Nederlands tonen">NL</a></nav></div></header>
+<div class="hero"><div class="wrap"><div class="k" data-nl="Bijdrage">Cotisation</div><h1 id="titre" data-nl="Eén keer in orde, voorgoed">Me mettre en ordre, une fois pour toutes</h1><p data-nl="Activeer de domiciliëring in één beweging: daarna worden uw bijdragen vanzelf betaald, zonder herinnering of overschrijving.">Activez la domiciliation en un geste : vos cotisations se paient ensuite toutes seules, sans rappel ni virement à faire.</p></div></div>
 <main class="wrap">
-<div class="card"><div id="dom_box"><p>Chargement…</p></div></div>
-<div class="card"><h2 style="font:800 18px var(--display);margin:0 0 8px">Pourquoi c’est sûr</h2><ul class="av">
-<li>Vous êtes prévenu sur chaque facture de la date du prélèvement, plusieurs jours à l’avance.</li>
-<li>Vous arrêtez la domiciliation à tout moment, d’un geste, sur cette page ou dans votre espace commerçant.</li>
-<li>Votre banque vous rembourse un prélèvement sur simple demande dans les 8 semaines (règles européennes SEPA).</li>
-<li>Seule l’association peut prélever, et seulement ses factures : cotisation, et si vous le choisissez, publicité et emplacements des journées commerçantes.</li>
-<li>Votre numéro de compte n’est jamais affiché en entier ; seul le trésorier de l’association y a accès.</li></ul></div>
+<div class="card"><div id="dom_box"><p data-nl="Laden…">Chargement…</p></div></div>
+<div class="card"><h2 style="font:800 18px var(--display);margin:0 0 8px" data-nl="Waarom het veilig is">Pourquoi c’est sûr</h2><ul class="av">
+<li data-nl="Op elke factuur wordt u, meerdere dagen vooraf, verwittigd van de datum van de inning.">Vous êtes prévenu sur chaque facture de la date du prélèvement, plusieurs jours à l’avance.</li>
+<li data-nl="U stopt de domiciliëring op elk moment, in één beweging, op deze pagina of in uw handelaarsruimte.">Vous arrêtez la domiciliation à tout moment, d’un geste, sur cette page ou dans votre espace commerçant.</li>
+<li data-nl="Uw bank betaalt een inning op eenvoudig verzoek terug binnen 8 weken (Europese SEPA-regels).">Votre banque vous rembourse un prélèvement sur simple demande dans les 8 semaines (règles européennes SEPA).</li>
+<li data-nl="Alleen de vereniging kan innen, en alleen haar facturen: de bijdrage, en als u dat kiest, reclame en standplaatsen op de handelaarsdagen.">Seule l’association peut prélever, et seulement ses factures : cotisation, et si vous le choisissez, publicité et emplacements des journées commerçantes.</li>
+<li data-nl="Uw rekeningnummer wordt nooit volledig getoond; alleen de penningmeester van de vereniging heeft er toegang toe.">Votre numéro de compte n’est jamais affiché en entier ; seul le trésorier de l’association y a accès.</li></ul></div>
 </main>
-<footer><div class="wrap">ACRB asbl · Association des Commerçants de la Rue de Brabant · <a href="../espace/commercant.html" data-aide="Ouvre votre espace commerçant (connexion Google)">Mon espace commerçant</a></div></footer>
+<footer><div class="wrap">ACRB asbl · Association des Commerçants de la Rue de Brabant · <a href="../espace/commercant.html" data-aide="Ouvre votre espace commerçant (connexion Google)" data-nl="Mijn handelaarsruimte">Mon espace commerçant</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="domiciliation.js?v=2"></script>
+<script src="domiciliation.js?v=3"></script>
 <script>
-(function(){var q=new URLSearchParams(location.search),j=q.get("l")||"";
+(function(){var q=new URLSearchParams(location.search),j=q.get("l")||"",lg=q.get("lang");
+if(lg!=="nl"&&lg!=="fr"){lg="fr";try{lg=localStorage.getItem("acrb_lang")||((navigator.language||"").toLowerCase().indexOf("nl")===0?"nl":"fr");}catch(e){}}
+var NL=lg==="nl";document.documentElement.lang=lg;if(NL){document.title="Eén keer in orde met mijn bijdrage — ACRB";document.querySelectorAll("[data-nl]").forEach(function(e){e.textContent=e.getAttribute("data-nl");});}
+document.querySelectorAll("[data-lg]").forEach(function(a){a.classList.toggle("on",a.dataset.lg===lg);a.onclick=function(e){e.preventDefault();try{localStorage.setItem("acrb_lang",a.dataset.lg);}catch(x){}var u=new URLSearchParams(location.search);u.set("lang",a.dataset.lg);location.search=u.toString();};});
 var sb=window.MOCKSB||supabase.createClient("https://movoukcjirtjnqjgwndw.supabase.co","sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6",{auth:{persistSession:false}});
 var box=document.getElementById("dom_box");
-if(!j){box.innerHTML='<p>Ouvrez le lien personnel reçu de l’association, ou connectez-vous à <a href="../espace/commercant.html#fac">votre espace commerçant</a> : la domiciliation s’active dans l’onglet « Cotisations et factures ».</p>';return;}
-try{history.replaceState(null,"",location.pathname+"?l="+encodeURIComponent(j));}catch(e){}
-DOMI.membre(box,sb,{jeton:j,retour:q.get("retour")==="1"});})();
+if(!j){box.innerHTML=NL?'<p>Open de persoonlijke link die u van de vereniging ontving, of meld u aan in <a href="../espace/commercant.html#fac">uw handelaarsruimte</a>: de domiciliëring activeert u in het tabblad « Bijdragen en facturen ».</p>':'<p>Ouvrez le lien personnel reçu de l’association, ou connectez-vous à <a href="../espace/commercant.html#fac">votre espace commerçant</a> : la domiciliation s’active dans l’onglet « Cotisations et factures ».</p>';return;}
+try{history.replaceState(null,"",location.pathname+"?l="+encodeURIComponent(j)+(q.get("lang")?"&lang="+lg:""));}catch(e){}
+DOMI.membre(box,sb,{jeton:j,retour:q.get("retour")==="1",langue:lg});})();
 </script>
 <script>/* Aide des portails publics (demande 18, 28/11/2026) : chaque lien, bouton, volet et champ du site reçoit une explication
    en langage simple, en français, en néerlandais ou en anglais selon la page, puis aide.js (le même que Gestion) l'affiche au survol,
