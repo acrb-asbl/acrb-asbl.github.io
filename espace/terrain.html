@@ -328,6 +328,8 @@ function fxDraw(s){var el=document.getElementById("fx");if(!el||!FX[s.id])return
   o.push('<details'+(Lk.length?' open':'')+'><summary data-aide="Si le gérant a aussi un autre magasin ou une autre société, reliez-les : il les retrouvera dans un seul espace.">Autre magasin ou autre société de cette personne'+(Lk.length?' ('+Lk.length+')':'')+'</summary>'+
     (Lk.length?'<div class="lks">'+Lk.map(function(l){var me=String(l.ue_lie||"").replace(/\D/g,"")===String(s.id);var t=me?"Relié depuis un autre magasin":(l.enseigne?l.enseigne:(l.denomination_lie||l.a_completer||""));return '<div class="lk"><span><b>'+esc(t)+'</b><small>'+(l.rue&&!me?esc(streetLabel(l.rue))+' '+esc(l.numero):'')+(l.bce_lie?' N° '+esc(bceFmt(l.bce_lie)):'')+(l.a_completer?' · fiche à compléter':'')+(l.personne?' · '+esc(l.personne):'')+(l.propose?' · à confirmer':'')+'</small></span></div>';}).join("")+'</div>':'')+
     '<div class="mini"><button data-fx="lien" data-aide="Chercher l’autre magasin ou la société par enseigne, nom, adresse ou numéro d’entreprise, et la relier d’un toucher.">+ Relier un magasin ou une société</button></div></details>');
+  /* 4. Cotisation : domiciliation sur place (demande 82) */
+  o.push('<div><h4>Cotisation</h4><div class="mini"><button class="p" data-fx="dom" data-aide="Montre au commerçant le code QR de sa page personnelle : il le scanne, paie dans son appli bancaire ou signe le mandat, et sa cotisation se paie ensuite toute seule.">Montrer le QR « Me mettre en ordre »</button></div></div>');
   el.innerHTML=o.join("");
   el.onclick=function(e){var bt=e.target.closest("[data-fx]");if(!bt)return;var k=bt.getAttribute("data-fx");
     if(k==="soc-ok")rattacher(s,{p_source:"bce",p_statut:"valide",p_bce:fi.b||null,p_denomination:s.soc},"✓ Société validée");
@@ -335,7 +337,8 @@ function fxDraw(s){var el=document.getElementById("fx");if(!el||!FX[s.id])return
     else if(k==="sug"){var d=sug[+bt.dataset.i];persSheet(s,{nom:d[0],role:d[1],source:"bce"});}
     else if(k==="pers")persSheet(s,P.filter(function(p){return String(p.id)===bt.dataset.id;})[0]||null);
     else if(k==="acces")acces(s,P.filter(function(p){return String(p.id)===bt.dataset.id;})[0]);
-    else if(k==="lien")lienSheet(s);};
+    else if(k==="lien")lienSheet(s);
+    else if(k==="dom")domQR(s);};
 }
 function rattacher(s,b,msg){b.p_ue=s.id;b.p_par=nom;return rpc("acrb_terrain_rattacher",b).then(function(f){fxSet(s,f,msg);if(f.bce_ok===false)toast("Société enregistrée. Le numéro d’entreprise semble faux : à revérifier.",true);}).catch(function(e){toast("Échec : "+e.message,true);});}
 function socAutre(s){fxSheet("Autre société",'<div class="ff"><input id="fx_q" placeholder="Nom ou numéro d’entreprise…" autocomplete="off"><div class="res" id="fx_res"></div><button class="chip" id="fx_man" type="button">Pas dans la liste ? Saisie manuelle</button></div>',function(inn,close){
@@ -382,6 +385,13 @@ function lienSheet(s){var P=(FX[s.id].personnes||[]),pers=(P[0]&&P[0].nom)||"";
   q.addEventListener("input",go);q.focus();
   inn.querySelector("#fx_acok").onclick=function(){var a=inn.querySelector("#fx_ac").value.trim();if(!a)return toast("Décrivez l’autre magasin",true);close();
     rpc("acrb_terrain_lier",{p_ue:s.id,p_a_completer:a,p_personne:pers,p_par:nom}).then(function(f){fxSet(s,f,"✓ Fiche à compléter créée");}).catch(function(e2){toast("Échec : "+e2.message,true);});};});}
+function domQR(s){rpc("acrb_dom_lien_terrain",{p_ue:s.id}).then(function(r){
+  if(!r.ok)return fxSheet("Cotisation",'<div class="hintt">Ce commerce n’a pas encore d’espace commerçant : ouvrez d’abord l’accès du gérant (bouton « Accès » ci-dessus). Sa page de cotisation sera alors prête.</div>',function(){});
+  if(r.deja)return fxSheet("Cotisation",'<div class="hintt">✓ Domiciliation déjà active (mandat '+esc(r.reference||"")+', compte ····'+esc(r.iban_fin||"")+'). Rien à faire : les cotisations se paient toutes seules.</div>',function(){});
+  fxSheet("Cotisation : me mettre en ordre",'<div style="text-align:center"><canvas id="fx_qr" width="280" height="280" style="width:280px;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #dfe3ea;background:#fff"></canvas><p style="font-size:15px;margin:10px 0 4px">Le commerçant scanne ce code avec l’appareil photo de son téléphone.</p><p class="hintt">'+(r.ouvert?(r.a_payer>0?'À régler : '+String(r.a_payer).replace(".",",")+' €. Il paie dans son appli bancaire ou signe le mandat : ses cotisations se paient ensuite toutes seules.':'Il active la domiciliation : ses prochaines cotisations se paieront toutes seules.'):'La domiciliation n’est pas encore ouverte par le trésorier : la page l’annonce et le commerçant pourra l’activer dès l’ouverture.')+'</p></div>',function(inn){
+    function dessiner(){var q=window.qrcode(0,"M");q.addData(r.url);q.make();var c=inn.querySelector("#fx_qr"),n=q.getModuleCount(),m=4,t=Math.floor(c.width/(n+2*m)),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";var o=Math.floor((c.width-t*n)/2);for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(o+j*t,o+i*t,t,t);}
+    if(window.qrcode)dessiner();else{var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";sc.onload=dessiner;document.head.appendChild(sc);}});
+}).catch(function(e){toast(e.message||"Erreur",true);});}
 
 var pendingCat=null;
 function openSheet(s){var g=document.getElementById("catgrid");g.innerHTML=Object.keys(CATS).map(function(k){return '<button data-k="'+k+'"><i style="background:'+COLORS[k]+'"></i>'+esc(CATS[k])+'</button>';}).join("");g.onclick=function(e){var b=e.target.closest("button");if(!b)return;pendingCat=b.dataset.k;var cb=document.getElementById("catbtn");cb.innerHTML='<i style="background:'+COLORS[pendingCat]+'"></i>'+esc(CATS[pendingCat])+' ▾';cb.dataset.changed="1";document.getElementById("sheet").classList.remove("on");};document.getElementById("sheet").classList.add("on");}
