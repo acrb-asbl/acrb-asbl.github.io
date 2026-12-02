@@ -2,7 +2,6 @@
    procurations, lettres, actes, décisions de vote) sortent avec la même identité : logo de l'association, rouge institutionnel,
    en-tête et pied de page officiels, pagination. Moteur PDF : pdf-lib (vectoriel, texte sélectionnable, A4).
    Expose window.DOCACRB = { AS, pdf(blocs, titre), actions(conteneur, blob, nom, options), propre(texte) }.
-   Blocs : h, h2, h3, p, pb, pi, li, kv, table, encadre, r, r2, sig, saut, sp, grand (titre centré), pc (paragraphe centré), qr (code QR).
    Option opt.emetteur = { nom, sous, ligne, pied } : document d'une autre organisation (commerçant, société) préparé sur la
    plateforme ; même mise en page, sans le logo ni l'identité de l'ACRB. Sans cette option, rien ne change. */
 (function(){
@@ -78,16 +77,6 @@ async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=windo
   function encadre(b){var ls=wrap(b.encadre,F,9.5,W-2*M-20),h=ls.length*9.5*1.45+16;place(h);
     page.drawRectangle({x:M,y:y-h,width:W-2*M,height:h,color:L.rgb(.985,.965,.97),borderColor:c(ROUGE),borderWidth:.6});
     var yy=y-8-9.5;ls.forEach(function(l){page.drawText(l,{x:M+10,y:yy,size:9.5,font:F,color:c(NOIR)});yy-=9.5*1.45;});y-=h+10;}
-  /* Code QR vectoriel (bloc {qr:"texte ou lien", taille:points, legende:"…"}), dessiné avec qrcode-generator si la page l'a chargé ;
-     sinon le lien est écrit en clair (le document reste juste). Ajout du 02/12/2026 (demande 84) : les autres blocs ne changent pas. */
-  function qr(b){var tq=String(b.qr),tl=b.taille||160;
-    if(window.qrcode){var q=window.qrcode(0,"M");q.addData(tq);q.make();var n=q.getModuleCount(),mm=tl/(n+8);place(tl+(b.legende?34:12));
-      var x0=M+((W-2*M)-tl)/2,y0=y;page.drawRectangle({x:x0,y:y0-tl,width:tl,height:tl,color:L.rgb(1,1,1),borderColor:c(FILET),borderWidth:.5});
-      for(var r=0;r<n;r++){var k=0;while(k<n){if(!q.isDark(r,k)){k++;continue;}var k2=k;while(k2<n&&q.isDark(r,k2))k2++;
-        page.drawRectangle({x:x0+(k+4)*mm,y:y0-(r+5)*mm,width:(k2-k)*mm,height:mm+0.05,color:c(NOIR)});k=k2;}}
-      y-=tl+8;}
-    else txt(tq,B,12,{centre:true,gap:6});
-    if(b.legende)txt(b.legende,F,9.5,{centre:true,couleur:GRIS,gap:8});}
   entete();
   if(opt.reference||opt.date){var r=[opt.reference?"Réf. "+opt.reference:"",opt.date||""].filter(Boolean).join(" · ");txt(r,F,8.5,{droite:true,couleur:GRIS,gap:4});}
   blocs.forEach(function(b){
@@ -106,9 +95,6 @@ async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=windo
     else if(b.sig){signatures(b.sig);}
     else if(b.saut){entete();}
     else if(b.sp){y-=b.sp;}
-    else if(b.grand!=null){y-=4;txt(b.grand,B,b.taille||26,{centre:true,couleur:ROUGE,lh:1.2,gap:8});}
-    else if(b.pc!=null){txt(b.pc,F,b.taille||12,{centre:true,gap:8});}
-    else if(b.qr!=null){qr(b);}
   });
   var pied=(blocs.filter(function(b){return b.f;})[0]||{}).f;
   var pages=doc.getPages();pages.forEach(function(pg,i){
