@@ -15,7 +15,7 @@ const DIR = path.dirname(new URL(import.meta.url).pathname)
 fs.mkdirSync(OUT, { recursive: true })
 const SB = 'https://movoukcjirtjnqjgwndw.supabase.co', CLE = 'sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6'
 const PAGES = ['index.html', 'acrb/index.html', 'acrb/index-nl.html', 'acrb/annuaire.html', 'acrb/fiche.html', 'acrb/valider.html', 'acrb/confidentialite.html', 'espace/ca.html',
-  'shopping/index.html', 'shopping/fiche.html', 'shopping/guide.html', 'quartier/index.html', 'stagiaires/index.html', 'espace/index.html', 'espace/commercant.html', 'espace/terrain.html', 'espace/signer.html', 'acrb/emplacements.html', 'acrb/domiciliation.html', 'shopping/c/2004445216.html']
+  'shopping/index.html', 'shopping/fiche.html', 'shopping/guide.html', 'quartier/index.html', 'stagiaires/index.html', 'espace/index.html', 'espace/commercant.html', 'espace/terrain.html', 'espace/signer.html', 'acrb/emplacements.html', 'acrb/domiciliation.html', 'shopping/c/2004445216.html', 'acrb/newsletter.html']
 // faute du 25/11 : le bouton « Prix de l'aide de l'IA » coupé sur ordinateur et les rubriques suivantes inaccessibles ; la porte teste aussi l'écran d'ordinateur
 const PROFILS = { iphone13: [webkit, devices['iPhone 13']], android: [chromium, devices['Pixel 7']], bureau: [chromium, { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 }] }
 const DANGER = /envoyer|supprim|retir|valider|signer|payer|publier|enregistr|émettre|emettre|confirmer|google|déconnect|deconnect|inscri|ajouter|créer|creer|adhérer|adherer|commander|voter|demander|ouvrir le vote|relier|déposer|deposer|annuler|lien de connexion|invitation/i

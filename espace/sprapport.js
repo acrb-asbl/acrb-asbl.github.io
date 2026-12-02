@@ -2,7 +2,7 @@
    (acrb_sponsoring_rapport : au sponsor lui-même ou au conseil). Expose window.SPRAPPORT.bouton(sb, reservation) → élément
    à poser à côté d'une réservation ; un choix du mois, puis le PDF avec Aperçu / Télécharger / Imprimer / Partager. */
 (function(){
-var EMPL={bandeau:"Bandeau du haut",une:"À la une d’une rubrique",saison:"Coup de cœur saisonnier",decouverte:"Carte Découverte"};
+var EMPL={bandeau:"Bandeau du haut",une:"À la une d’une rubrique",saison:"Coup de cœur saisonnier",decouverte:"Carte Découverte",newsletter:"Annonce dans la newsletter mensuelle"};
 var MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function fd(s){if(!s)return "";var p=String(s).slice(0,10).split("-");return p[2]+"/"+p[1]+"/"+p[0];}
 function nb(x){return Number(x||0).toLocaleString("fr-BE");}
