@@ -8,7 +8,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function eur(n){return (Math.round(+n*100)/100).toFixed(2).replace(".",",")+" €";}
 function fd(s){if(!s)return "";var p=String(s).slice(0,10).split("-");return p[2]+"/"+p[1]+"/"+p[0];}
 function n(x){return Number(x||0).toLocaleString("fr-BE");}
-var EMPL={bandeau:"Bandeau du haut",une:"À la une",saison:"Coup de cœur saisonnier",decouverte:"Carte Découverte"};
+var EMPL={bandeau:"Bandeau du haut",une:"À la une",saison:"Coup de cœur saisonnier",decouverte:"Carte Découverte",newsletter:"Newsletter mensuelle"};
 var ST={candidature:"candidature",attente_paiement:"attente du virement",payee:"payée",non_retenue:"non retenue",expiree:"48 h dépassées",annulee:"annulée",refusee:"refusée"};
 var ERR={reserve_fondateur_ca:"Seuls le fondateur et le conseil d’administration peuvent activer le pilote.",reserve_tresorier:"Le rapprochement des virements est réservé au trésorier.",reserve_comite:"Seuls les membres du comité de publicité valident les visuels.",conflit_interet:"Vous ne pouvez pas valider votre propre réservation.",motif_requis:"Indiquez le motif du refus.",creneau_repris:"Le créneau a été repris entre-temps : contactez le commerçant pour un autre créneau ou un remboursement.",acces_refuse:"Accès refusé."};
 var CSS='.sp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.sp-k div{background:#f4f5f8;padding:12px}.sp-k b{display:block;font:800 22px "Libre Franklin",Arial,sans-serif;color:#14233c}.sp-k span{font-size:13px;color:#5f6675}'+
