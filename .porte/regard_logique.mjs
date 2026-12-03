@@ -74,10 +74,7 @@ for (const [nom, dev] of PROF) {
     // Faute du 29/11 (ronde BOUCLE-99 de 1 h 17) : un cadre ouvert ne doit jamais recouvrir les boutons de la page
     if (await p.$('#sg_btn')) { await p.evaluate(() => scrollTo(0, 0)); await p.click('#sg_btn', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300)
       const cach = await p.evaluate(() => { const pn = document.getElementById('sg_pan'); if (!pn || pn.hidden) return []; return [...document.querySelectorAll('button,a[href],[role=button]')].filter(e => !pn.contains(e) && e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && pn.contains(t) }).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)) })
-      // 03/12 (Karim) : le cadre fixe en bas est permis s'il prend moins de la moitié de l'écran et si la page reçoit une marge égale (tout reste atteignable)
-      const bas = await p.evaluate(() => { const pn = document.getElementById('sg_pan'); if (!pn || pn.hidden || getComputedStyle(pn).position !== 'fixed') return null; const h = pn.getBoundingClientRect().height; return { part: h / innerHeight, marge: parseFloat(getComputedStyle(document.body).paddingBottom) >= h - 4 } })
-      if (bas) { if (bas.part > 0.5 || !bas.marge) R('public ' + (pg || 'accueil'), 'cadre Signaler : plus de la moitié de l\'écran ou contenu inatteignable (' + Math.round(bas.part * 100) + ' %)') }
-      else if (cach.length) R('public ' + (pg || 'accueil'), 'cadre Signaler ouvert posé sur ' + cach.length + ' bouton(s) : ' + cach.slice(0, 3).join(', ')) }
+      if (cach.length) R('public ' + (pg || 'accueil'), 'cadre Signaler ouvert posé sur ' + cach.length + ' bouton(s) : ' + cach.slice(0, 3).join(', ')) }
     if (!pg) await p.screenshot({ path: `${OUT}/iPhone_accueil.png` }); await p.close() }
   await b.close(); console.log('fin pages publiques') }
 console.log(rouges ? `FIN ROUGE : ${rouges} aberration(s) logique(s)` : 'FIN VERT : regard logique');process.exit(rouges ? 1 : 0)

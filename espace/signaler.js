@@ -13,7 +13,7 @@
     '@media(max-width:720px){#sg_btn{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}#sg_btn .sg_t{display:none}}'+
     '#sg_btn:hover{background:#fff6e5}#sg_btn[hidden],#sg_pan[hidden]{display:none}'+
     '#sg_pan{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:62;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;border:1px solid #ddd;border-top:4px solid #c99a3a;border-radius:10px;padding:14px;box-shadow:0 10px 32px rgba(0,0,0,.25);font:15px/1.4 "Source Sans 3","Segoe UI",Arial,sans-serif;color:#1d1a16;box-sizing:border-box}'+
-    'html.sg_ouvert body{padding-bottom:var(--sg-h,45vh)!important}@media (max-width:600px){#sg_pan{left:8px;right:8px;width:auto;max-height:46vh}#sg_pan p{display:none}#sg_pan textarea{min-height:64px;height:64px}}#sg_pan h3{margin:0 0 4px;font:800 17px "Libre Franklin","Segoe UI",Arial,sans-serif}#sg_pan p{margin:0 0 10px;font-size:14px;color:#5f5a52}'+
+    '@media (max-width:600px){#sg_pan{left:8px;right:8px;width:auto;max-height:55vh}}#sg_pan h3{margin:0 0 4px;font:800 17px "Libre Franklin","Segoe UI",Arial,sans-serif}#sg_pan p{margin:0 0 10px;font-size:14px;color:#5f5a52}'+
     '#sg_pan textarea,#sg_pan input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c6c1b8;border-radius:6px;font:16px "Source Sans 3","Segoe UI",Arial,sans-serif;margin:0 0 8px;min-height:44px}#sg_pan textarea{min-height:110px;resize:vertical}'+
     '#sg_pan .sg_r{display:flex;gap:8px;flex-wrap:wrap}#sg_pan .sg_r button{min-height:42px;padding:10px 14px;border-radius:6px;border:1px solid #1d1a16;background:#1d1a16;color:#fff;font:700 15px "Libre Franklin","Segoe UI",Arial,sans-serif;cursor:pointer}#sg_pan .sg_r button.o{background:#fff;color:#1d1a16}'+
     '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}#sg_pan.sg_inline{position:relative;left:auto;bottom:auto;width:auto;max-width:560px;margin:10px auto;box-shadow:none;z-index:1}#sg_btn.sg_dock{position:static;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;box-shadow:none;flex:none;font-size:15px}#sg_btn.sg_dock .sg_t{display:none}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
@@ -77,12 +77,10 @@
     try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.id==="sg_btn"||(t.closest&&t.closest("#sg_pan")))continue;surveiller();return;}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style","class","lang"]});}catch(e){}
     setTimeout(surveiller,1500);
     $("sg_btn").onclick=function(){traduire();
-      /* 03/12 (Karim) : le cadre ne déplace pas la page. Il s'ouvre en bas de l'écran (moins de la moitié), et la page reçoit
-         une marge du même montant : ce que l'utilisateur veut signaler reste sous ses yeux et tout bouton reste atteignable. */
+      /* 03/12 (Karim) : le cadre ne déplace plus la page. Il s'ouvre en bas de l'écran, au-dessus du contenu, pour que l'utilisateur garde sous les yeux ce qu'il veut signaler. */
       var pn=$("sg_pan");pn.classList.remove("sg_inline");if(pn.parentNode!==document.body)document.body.appendChild(pn);
-      var y0=scrollY;pn.hidden=false;document.documentElement.style.setProperty("--sg-h",(pn.offsetHeight+16)+"px");document.documentElement.classList.add("sg_ouvert");if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:"instant"});
-      $("sg_btn").hidden=true;$("sg_ok").textContent="";$("sg_ok").className="";try{$("sg_txt").focus({preventScroll:true});}catch(e){$("sg_txt").focus();}};
-    $("sg_x").onclick=function(){$("sg_pan").hidden=true;document.documentElement.classList.remove("sg_ouvert");$("sg_btn").hidden=false;placer();};
+      var y0=scrollY;pn.hidden=false;if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:"instant"});$("sg_btn").hidden=true;$("sg_ok").textContent="";$("sg_ok").className="";try{$("sg_txt").focus({preventScroll:true});}catch(e){$("sg_txt").focus();}if(Math.abs(scrollY-y0)>2)scrollTo({top:y0,behavior:"instant"});};
+    $("sg_x").onclick=function(){$("sg_pan").hidden=true;$("sg_btn").hidden=false;placer();};
     $("sg_go").onclick=function(){
       var b=this,txt=$("sg_txt").value.trim(),ok=$("sg_ok");
       if(txt.length<5){ok.className="bad";ok.textContent=T(6);return;}
