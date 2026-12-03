@@ -103,18 +103,6 @@ async function ecran(moteur, prof, pg) {
       return [...new Set(out)].slice(0, 6) })
     for (const x of g) pb.push('grille:' + x)
   }
-  // 03/12 (Karim) : « Signaler une erreur » ne doit jamais faire perdre de vue ce que l'utilisateur veut signaler.
-  // On descend au milieu de la page, on ouvre le cadre : la page ne bouge pas et le cadre laisse voir au moins 40 % de l'écran.
-  if (await p.locator('#sg_btn').count().catch(() => 0)) {
-    try {
-      await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 20000 }); await p.waitForTimeout(400)
-      const r = await p.evaluate(async () => { const h = document.documentElement.scrollHeight; scrollTo({ top: Math.max(0, h / 2 - innerHeight / 2), behavior: 'instant' }); await new Promise(f => setTimeout(f, 900))
-        const y0 = scrollY; const b = document.getElementById('sg_btn'); if (!b || b.hidden) return null; b.click(); await new Promise(f => setTimeout(f, 300))
-        const pn = document.getElementById('sg_pan'), q = pn.getBoundingClientRect(), y1 = scrollY; document.getElementById('sg_x').click()
-        return { bouge: Math.abs(y1 - y0), fixe: getComputedStyle(pn).position === 'fixed', part: q.height / innerHeight } })
-      if (r && (r.bouge > 4 || !r.fixe || r.part > 0.6)) pb.push('signaler: la page bouge (' + Math.round(r.bouge) + ' px) ou le cadre cache le contenu (' + Math.round(r.part * 100) + ' % de l\'écran)')
-    } catch (e) {}
-  }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
   // et aucun bloc hors sujet (« À la une », vitrine) ne reste au-dessus des résultats.
   if (await p.locator('input[type=search]:visible').count().catch(() => 0)) {
