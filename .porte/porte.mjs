@@ -103,6 +103,28 @@ async function ecran(moteur, prof, pg) {
       return [...new Set(out)].slice(0, 6) })
     for (const x of g) pb.push('grille:' + x)
   }
+  // 03/12 (Karim) : « Signaler une erreur » ne doit jamais faire perdre de vue ce que l'utilisateur veut signaler.
+  // On descend au milieu de la page, on note le bloc regardé, on ouvre le cadre : la page ne bouge pas et ce bloc reste visible au-dessus du cadre.
+  if (await p.locator('#sg_btn').count().catch(() => 0)) {
+    try {
+      await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 20000 }); await p.waitForTimeout(400)
+      // 03/12 soir : une page qui se recharge en continu (annuaire en ligne) faussait la mesure -> 3 essais ; rouge seulement si les 3 échouent (un vrai défaut échoue à chaque fois).
+      let r = null, ok = false
+      for (let essai = 0; essai < 3 && !ok; essai++) {
+        r = await p.evaluate(async () => { const h = document.documentElement.scrollHeight; scrollTo({ top: Math.max(0, h / 2 - innerHeight / 2), behavior: 'instant' }); await new Promise(f => setTimeout(f, 900))
+          const b = document.getElementById('sg_btn'); if (!b || b.hidden || scrollY < 50) return null
+          const vu = document.elementFromPoint(innerWidth / 2, innerHeight * 0.3); if (!vu) return null; const t0 = vu.getBoundingClientRect().top
+          await new Promise(f => setTimeout(f, 300)); if (!vu.isConnected || Math.abs(vu.getBoundingClientRect().top - t0) > 4) return { instable: true }
+          b.click(); await new Promise(f => setTimeout(f, 400))
+          if (!vu.isConnected) { document.getElementById('sg_x').click(); return { instable: true } }
+          const q = vu.getBoundingClientRect(), pn = document.getElementById('sg_pan').getBoundingClientRect(), bouge = Math.abs(q.top - t0); document.getElementById('sg_x').click()
+          return { bouge, visible: q.top < pn.top - 10 && q.bottom > 0 } })
+        ok = !r || (!r.instable && r.bouge <= 60 && r.visible)
+        if (!ok) await p.waitForTimeout(700)
+      }
+      if (!ok && r && !r.instable) pb.push('signaler: le contenu regardé disparaît de l\'écran à l\'ouverture du cadre')
+    } catch (e) {}
+  }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
   // et aucun bloc hors sujet (« À la une », vitrine) ne reste au-dessus des résultats.
   if (await p.locator('input[type=search]:visible').count().catch(() => 0)) {
