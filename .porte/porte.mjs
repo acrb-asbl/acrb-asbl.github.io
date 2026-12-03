@@ -125,6 +125,15 @@ async function ecran(moteur, prof, pg) {
       if (!ok && r && !r.instable) pb.push('signaler: le contenu regardé disparaît de l\'écran à l\'ouverture du cadre')
     } catch (e) {}
   }
+  // LOI 26 (Karim 03/12, ordre bus 5018) : toute liste de lieux propose « Autour de moi », du plus proche au plus loin.
+  if (/^(acrb\/|shopping\/|quartier\/|stagiaires\/)/.test(pg) || pg === '') {
+    const l26 = await p.evaluate(() => { const rx = /^(Rue|Place|Avenue|Av\.|Boulevard|Bd|Chaussée|Quai|Square|Galerie|Impasse|[A-Z][a-zé]+(straat|laan|plein))\b[^,]{0,60}\d/
+      const cartes = new Set(); document.querySelectorAll('body *').forEach(e => { if (e.children.length === 0 && rx.test((e.textContent || '').trim())) { const c = e.closest('article,li,.card,[class*=card],[class*=shop],tr'); if (c) cartes.add(c) } })
+      const iti = document.querySelectorAll('a[href*="google.com/maps"],a[href*="maps.apple"],a[href^="geo:"]').length
+      const bouton = [...document.querySelectorAll('button,a,[role=button]')].some(e => /autour de moi|près de moi|pres de moi|rond mij|in de buurt|near me/i.test((e.innerText || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.title || '')))
+      return { n: Math.max(cartes.size, iti), bouton } }).catch(() => null)
+    if (l26 && l26.n >= 3 && !l26.bouton) pb.push('loi26: ' + l26.n + ' lieux listés sans bouton « Autour de moi »')
+  }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
   // et aucun bloc hors sujet (« À la une », vitrine) ne reste au-dessus des résultats.
   if (await p.locator('input[type=search]:visible').count().catch(() => 0)) {
