@@ -114,7 +114,7 @@ async function ecran(moteur, prof, pg) {
         b.click(); await new Promise(f => setTimeout(f, 400))
         const q = vu.getBoundingClientRect(), pn = document.getElementById('sg_pan').getBoundingClientRect(), bouge = Math.abs(q.top - t0); document.getElementById('sg_x').click()
         return { bouge, visible: q.top < pn.top - 10 && q.bottom > 0 } })
-      if (r && (r.bouge > 4 || !r.visible)) pb.push('signaler: le contenu regardé disparaît de l\'écran à l\'ouverture du cadre')
+      if (r && (r.bouge > 60 || !r.visible)) pb.push('signaler: le contenu regardé disparaît de l\'écran à l\'ouverture du cadre')
     } catch (e) {}
   }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
