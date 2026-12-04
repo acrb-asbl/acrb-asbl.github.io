@@ -134,6 +134,17 @@ async function ecran(moteur, prof, pg) {
       return { n: Math.max(cartes.size, iti), bouton } }).catch(() => null)
     if (l26 && l26.n >= 3 && !l26.bouton) pb.push('loi26: ' + l26.n + ' lieux listés sans bouton « Autour de moi »')
   }
+  // Demande 101 (Karim 04/12) : anonymat des administrateurs sur toute page publique. Les noms ne sont jamais écrits ici : seulement leurs empreintes.
+  if (!/^espace\//.test(pg)) {
+    const ANON = new Set(["b6b242be52bc901d","b6f008d6e8080a64","307fe0c51ba21fb5","0df4086dab199d95","e8eb7ca1369dbcd2","14deee0352f069b4","1e62bf418f95e9e8","76713d747de6bbd1","5fdeaf017176c790","b599bea547428ae1","67ba72fea24a6dc2","f046cae6090e73c9","f8bca1d7f19c5fbe","3553a650fc4e169b","f0c433a7322143c8","cdf71c4adfeaa380","aed32c53fbebedfc","d871714a4fb0b9e6","6f8f6695bc1dba44","0ae40de329b7ffc4","aa893e6368b99289"])
+    const txt = await p.evaluate(() => document.body.textContent + ' ' + document.title).catch(() => '')
+    const mots = txt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ')
+    const { createHash } = await import('node:crypto')
+    const h = t => createHash('sha256').update(t).digest('hex').slice(0, 16)
+    let trouve = 0
+    for (let i = 0; i < mots.length; i++) for (let k = 1; k <= 3 && i + k <= mots.length; k++) if (ANON.has(h(mots.slice(i, i + k).join(' ')))) trouve++
+    if (trouve) pb.push('anonymat: ' + trouve + ' nom(s) d\'administrateur visible(s) sur une page publique')
+  }
   // ordre du cerveau 1122 (28/11, test humain) : après Entrée dans une recherche, le mot tapé reste lisible (champ ni écrasé ni recouvert)
   // et aucun bloc hors sujet (« À la une », vitrine) ne reste au-dessus des résultats.
   if (await p.locator('input[type=search]:visible').count().catch(() => 0)) {
