@@ -39,17 +39,37 @@ function form(){var z=$("mb_form");if(!z)return;if(!D.peut_ecrire){z.innerHTML="
     if(d.sortie_le&&!d.sortie_motif){msg("Indiquez le motif de la sortie.","bad");return;}
     var b=f.querySelector("button[type=submit]");b.disabled=true;sb.rpc("acrb_membre_enregistrer",{p_id:edit,p_data:d}).then(function(x){b.disabled=false;if(x.error){msg("Non enregistré : "+x.error.message,"bad");return;}var nom=x.data.nom;edit=null;charger().then(function(){msg(nom+" : registre à jour. Rappel : toute admission, démission ou exclusion s’inscrit dans les huit jours (CSA, art. 9:3).","ok");});});};
   var nb=$("mb_new");if(nb)nb.onclick=function(){edit=null;form();};}
-function importer(file){var r=new FileReader();r.onload=function(){var t=String(r.result).replace(/^﻿/,""),l=t.split(/\r?\n/).filter(function(x){return x.trim();});if(l.length<2){msg("Fichier vide.","bad");return;}
-  var sep=(l[0].match(/;/g)||[]).length>=(l[0].match(/,/g)||[]).length?";":",",h=l[0].split(sep).map(function(x){return x.trim().toLowerCase().replace(/^"|"$/g,"");});
-  var idx=function(n){for(var i=0;i<n.length;i++){var k=h.indexOf(n[i]);if(k>=0)return k;}return -1;},iN=idx(["nom","name","client","partenaire","partner"]),iE=idx(["email","courriel","e-mail"]),iT=idx(["telephone","téléphone","phone","gsm"]),iC=idx(["commerce","enseigne","societe","société","company"]),iA=idx(["adresse","address"]),iP=idx(["statut","paiement","payment_state","état du paiement"]);
-  if(iN<0){msg("Colonne « nom » introuvable dans le fichier.","bad");return;}
-  var exist=(D.membres||[]).map(function(m){return m.nom.toLowerCase();}),todo=[];
-  l.slice(1).forEach(function(line){var c=line.split(sep).map(function(x){return x.trim().replace(/^"|"$/g,"");}),nom=c[iN];if(!nom||exist.indexOf(nom.toLowerCase())>=0)return;exist.push(nom.toLowerCase());
-    var p=iP>=0?c[iP].toLowerCase():"",cs={};if(p)cs[AN]=/pay|réglé|regle|paid/.test(p)?"payee":"due";
-    todo.push({nom:nom,qualite:"effectif",email:iE>=0?c[iE]:"",telephone:iT>=0?c[iT]:"",commerce:iC>=0?c[iC]:"",adresse:iA>=0?c[iA]:"",cotisations:cs,note:"importé de la liste des cotisants"});});
-  if(!todo.length){msg("Aucun nouveau membre dans ce fichier.","");return;}
-  msg("Import de "+todo.length+" membre(s)…");var i=0;(function suite(){if(i>=todo.length){charger().then(function(){msg(todo.length+" membre(s) importé(s). Vérifiez pour chacun la date d’admission par le conseil (art. 8).","ok");});return;}
-    sb.rpc("acrb_membre_enregistrer",{p_id:null,p_data:todo[i++]}).then(function(x){if(x.error){msg("Arrêt à la ligne "+i+" : "+x.error.message,"bad");return;}suite();});})();};r.readAsText(file);}
+/* Import de la liste des cotisants : CSV (virgule, point-virgule ou tabulation, guillemets, UTF-8 ou Windows) ou Excel (.xlsx, export Odoo par défaut).
+   Les en-têtes sont reconnus sans accents ni majuscules, même partiels (« Nom affiché », « Partenaire/Nom », « E-mail », « Mobile »…). Signalement n° 3 du 04/12/2026. */
+function norm(x){return String(x==null?"":x).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/^"|"$/g,"");}
+function lireCsv(t){var sep=[";",",","\t"].map(function(c){return [c,(t.split(/\r?\n/)[0].split(c).length)];}).sort(function(x,y){return y[1]-x[1];})[0][0];
+  var rows=[],row=[],f="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;continue;}
+    if(ch==='"'){q=true;continue;}if(ch===sep){row.push(f);f="";continue;}
+    if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(function(v){return v.trim();}))rows.push(row);row=[];continue;}f+=ch;}
+  row.push(f);if(row.some(function(v){return v.trim();}))rows.push(row);return rows;}
+function chargerXlsx(){return window.XLSX?Promise.resolve(window.XLSX):new Promise(function(ok,ko){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=function(){ok(window.XLSX);};s.onerror=function(){ko(new Error("lecteur Excel indisponible : enregistrez le fichier en CSV et réessayez"));};document.head.appendChild(s);});}
+function lignes(file){var nom=(file.name||"").toLowerCase();
+  if(/\.xlsx?$/.test(nom))return chargerXlsx().then(function(X){return file.arrayBuffer().then(function(b){var w=X.read(b,{type:"array"}),f=w.Sheets[w.SheetNames[0]];return X.utils.sheet_to_json(f,{header:1,raw:false,defval:""}).filter(function(r){return r.some(function(v){return String(v).trim();});});});});
+  return file.arrayBuffer().then(function(b){var t=new TextDecoder("utf-8").decode(b);if(t.indexOf("�")>=0)t=new TextDecoder("windows-1252").decode(b);return lireCsv(t.replace(/^﻿/,""));});}
+function colonne(h,motsExacts,motsPartiels,exclus){for(var i=0;i<h.length;i++)if(motsExacts.indexOf(h[i])>=0)return i;
+  for(i=0;i<h.length;i++){var x=h[i];if((exclus||[]).some(function(e){return x.indexOf(e)>=0;}))continue;if(motsPartiels.some(function(m){return x.indexOf(m)>=0;}))return i;}return -1;}
+function importer(file){msg("Lecture du fichier…");lignes(file).then(function(l){
+  if(l.length<2){msg("Le fichier ne contient aucune ligne de membre.","bad");return;}
+  var h=l[0].map(norm);
+  var iN=colonne(h,["nom","name","nom affiche","display name","partenaire","partner","client","contact","membre"],["nom","name","partenaire","partner","client","contact","membre","raison sociale"],["societe","company","entreprise","prenom","utilisateur","vendeur","salesperson","commercial"]),
+      iE=colonne(h,["email","e-mail","courriel"],["mail","courriel"]),iT=colonne(h,["telephone","phone","gsm","mobile"],["telephone","phone","gsm","mobile","tel"]),
+      iC=colonne(h,["commerce","enseigne","societe","company"],["enseigne","commerce","societe","company","entreprise"]),
+      iA=colonne(h,["adresse","address","rue","street"],["adresse","address","rue","street"]),iP=colonne(h,["statut","paiement","payment_state","etat du paiement"],["paiement","payment","statut"]);
+  if(iN<0){msg("Je ne trouve pas la colonne du nom. Colonnes lues : « "+l[0].join(" », « ")+" ». Renommez la colonne des noms en « Nom » et réessayez.","bad");return;}
+  var exist=(D.membres||[]).map(function(m){return norm(m.nom);}),todo=[],deja=0;
+  l.slice(1).forEach(function(c){var g=function(k){return k>=0&&c[k]!=null?String(c[k]).trim():"";},nom=g(iN);if(!nom)return;if(exist.indexOf(norm(nom))>=0){deja++;return;}exist.push(norm(nom));
+    var p=norm(g(iP)),cs={};if(p)cs[AN]=/pay|regle|paid|solde/.test(p)&&!/non|not|partiel/.test(p)?"payee":"due";
+    todo.push({nom:nom,qualite:"effectif",email:g(iE),telephone:g(iT),commerce:g(iC),adresse:g(iA),cotisations:cs,note:"importé de la liste des cotisants"});});
+  if(!todo.length){msg(deja?"Les "+deja+" personne(s) de ce fichier sont déjà au registre.":"Aucun nom trouvé dans la colonne « "+l[0][iN]+" ».","");return;}
+  msg("Import de "+todo.length+" membre(s)…");var i=0,ko=[];(function suite(){if(i>=todo.length){charger().then(function(){msg((todo.length-ko.length)+" membre(s) importé(s)"+(deja?", "+deja+" déjà présent(s)":"")+(ko.length?", "+ko.length+" refusé(s) ("+ko.slice(0,3).join(" ; ")+")":"")+". Vérifiez pour chacun la date d’admission par le conseil (art. 8).",ko.length?"bad":"ok");});return;}
+    var m=todo[i++];sb.rpc("acrb_membre_enregistrer",{p_id:null,p_data:m}).then(function(x){if(x.error)ko.push(m.nom+" : "+x.error.message);msg("Import… "+i+" / "+todo.length);suite();});})();
+}).catch(function(e){msg("Fichier illisible : "+(e.message||e),"bad");});}
 function exporter(){var L=D.membres||[],rows=[["nom","qualite","activite","commerce","adresse","email","telephone","admis_le","cotisation_"+AN,"sortie_le","sortie_motif"]].concat(L.map(function(m){return [m.nom,m.qualite,m.activite||"",m.commerce||"",m.adresse||"",m.email||"",m.telephone||"",m.admis_le||"",cot(m,AN),m.sortie_le||"",m.sortie_motif||""];}));
   var csv=rows.map(function(r){return r.map(function(v){v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(";");}).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="registre-membres-ACRB-"+new Date().toISOString().slice(0,10)+".csv";a.click();}
 function charger(){return sb.rpc("acrb_membres_liste").then(function(x){if(x.error){$("mb_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}D=x.data;rendre();});}
