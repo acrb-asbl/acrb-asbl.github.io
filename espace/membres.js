@@ -60,16 +60,39 @@ function importer(file){msg("Lecture du fichier…");lignes(file).then(function(
   var iN=colonne(h,["nom","name","nom affiche","display name","partenaire","partner","client","contact","membre"],["nom","name","partenaire","partner","client","contact","membre","raison sociale"],["societe","company","entreprise","prenom","utilisateur","vendeur","salesperson","commercial"]),
       iE=colonne(h,["email","e-mail","courriel"],["mail","courriel"]),iT=colonne(h,["telephone","phone","gsm","mobile"],["telephone","phone","gsm","mobile","tel"]),
       iC=colonne(h,["commerce","enseigne","societe","company"],["enseigne","commerce","societe","company","entreprise"]),
-      iA=colonne(h,["adresse","address","rue","street"],["adresse","address","rue","street"]),iP=colonne(h,["statut","paiement","payment_state","etat du paiement"],["paiement","payment","statut"]);
+      iA=colonne(h,["adresse","address","rue","street"],["adresse","address","rue","street"]),iP=colonne(h,["statut","paiement","payment_state","etat du paiement","cotisation"],["paiement","payment","statut","cotisation"]),
+      iQ=colonne(h,["qualite"],["qualite"]),iV=colonne(h,["activite"],["activite","secteur"]),iD=colonne(h,["admis_le","admission","date d'admission"],["admis","admission"]),iO=colonne(h,["note","remarque"],["note","remarque"]);
   if(iN<0){msg("Je ne trouve pas la colonne du nom. Colonnes lues : « "+l[0].join(" », « ")+" ». Renommez la colonne des noms en « Nom » et réessayez.","bad");return;}
   var exist=(D.membres||[]).map(function(m){return norm(m.nom);}),todo=[],deja=0;
   l.slice(1).forEach(function(c){var g=function(k){return k>=0&&c[k]!=null?String(c[k]).trim():"";},nom=g(iN);if(!nom)return;if(exist.indexOf(norm(nom))>=0){deja++;return;}exist.push(norm(nom));
     var p=norm(g(iP)),cs={};if(p)cs[AN]=/pay|regle|paid|solde/.test(p)&&!/non|not|partiel/.test(p)?"payee":"due";
-    todo.push({nom:nom,qualite:"effectif",email:g(iE),telephone:g(iT),commerce:g(iC),adresse:g(iA),cotisations:cs,note:"importé de la liste des cotisants"});});
+    var q=norm(g(iQ)),d=g(iD),dm=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/.exec(d);if(dm)d=dm[3]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[1]).slice(-2);else if(!/^\d{4}-\d{2}-\d{2}/.test(d))d="";
+    var m={nom:nom,qualite:/adher/.test(q)?"adherent":"effectif",activite:g(iV),email:g(iE),telephone:g(iT),commerce:g(iC),adresse:g(iA),cotisations:cs,note:g(iO)||"importé de la liste des cotisants"};if(d)m.admis_le=d.slice(0,10);todo.push(m);});
   if(!todo.length){msg(deja?"Les "+deja+" personne(s) de ce fichier sont déjà au registre.":"Aucun nom trouvé dans la colonne « "+l[0][iN]+" ».","");return;}
   msg("Import de "+todo.length+" membre(s)…");var i=0,ko=[];(function suite(){if(i>=todo.length){charger().then(function(){msg((todo.length-ko.length)+" membre(s) importé(s)"+(deja?", "+deja+" déjà présent(s)":"")+(ko.length?", "+ko.length+" refusé(s) ("+ko.slice(0,3).join(" ; ")+")":"")+". Vérifiez pour chacun la date d’admission par le conseil (art. 8).",ko.length?"bad":"ok");});return;}
     var m=todo[i++];sb.rpc("acrb_membre_enregistrer",{p_id:null,p_data:m}).then(function(x){if(x.error)ko.push(m.nom+" : "+x.error.message);msg("Import… "+i+" / "+todo.length);suite();});})();
 }).catch(function(e){msg("Fichier illisible : "+(e.message||e),"bad");});}
+/* Lecture des factures d'Odoo ou d'un autre logiciel (bus 5684) : mêmes règles de lecture que les membres ; le montant et les dates partent tels quels,
+   la base les lit (« 1.234,56 € », « 04/12/2026 » = 4 décembre). */
+var MAPF={ref:[["ref","reference","number","numero de facture","invoice","name"],["reference","numero","number"]],numero:[["numero","number","name"],[]],
+  email:[["email","e-mail","courriel","partner_email","partner/email","partenaire/email","partenaire/courriel"],["mail","courriel"]],
+  nom:[["nom","partenaire","partner","client","nom affiche","partenaire/nom","partner/name","display name"],["partenaire","partner","client"]],
+  bce:[["bce","tva","vat","partner_vat","numero d'entreprise","numero de tva"],["tva","vat","bce"]],objet:[["objet","libelle","description","label"],["objet","libelle"]],
+  montant:[["montant","amount","amount_total","total","montant ttc","montant total","total signe","montant total signe","total ttc"],["montant","amount","total"]],
+  date:[["date","invoice_date","date de facture","date facture","date de facturation"],["date de fact","invoice_date"]],
+  echeance:[["echeance","due","invoice_date_due","date d'echeance","date d’echeance"],["echeance","due"]],
+  statut:[["statut","status","payment_state","etat","state","statut du paiement","etat du paiement"],["paiement","payment","statut"]],
+  paye_le:[["paye_le","paye le","payment_date","date de paiement"],["date de paiement","payment_date"]],
+  communication:[["communication","payment_reference","ogm","structured","reference du paiement","reference de paiement"],["communication","reference du paiement","ogm"]]};
+function objetsFactures(rows){var h=rows[0].map(norm),idx={},pris={};
+  Object.keys(MAPF).forEach(function(k){for(var j=0;j<h.length;j++)if(!pris[j]&&MAPF[k][0].indexOf(h[j])>=0){idx[k]=j;pris[j]=1;break;}});
+  Object.keys(MAPF).forEach(function(k){if(idx[k]!=null)return;for(var j=0;j<h.length;j++)if(!pris[j]&&MAPF[k][1].some(function(m){return h[j].indexOf(m)>=0;})){idx[k]=j;pris[j]=1;break;}});
+  return {colonnes:rows[0],trouvees:idx,lignes:rows.slice(1).map(function(r){var o={};Object.keys(idx).forEach(function(k){o[k]=String(r[idx[k]]==null?"":r[idx[k]]).trim();});if(!o.ref)o.ref=o.numero;return o;}).filter(function(o){return o.montant||o.ref;})};}
+var MODELES={membres:[["nom","qualite","activite","commerce","adresse","email","telephone","admis_le","cotisation","note"],["Boulangerie Exemple","effectif","boulangerie","Boulangerie Exemple","Rue de Brabant 1, 1030 Schaerbeek","contact@exemple.be","+32 2 000 00 00","15/01/2026","payée",""]],
+  factures:[["numero","nom","email","objet","montant","date","echeance","statut","paye_le","communication"],["2026/0001","Boulangerie Exemple","contact@exemple.be","Cotisation 2026","150,00","15/01/2026","15/02/2026","payée","20/01/2026","+++000/0000/00097+++"]]};
+function modele(n){var r=MODELES[n],csv=r.map(function(l){return l.map(function(v){return /[;"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(";");}).join("\r\n"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));a.download="modele-"+n+"-ACRB.csv";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);}
+window.ACRB_IMPORT={lignes:lignes,objetsFactures:objetsFactures,modele:modele};
 function exporter(){var L=D.membres||[],rows=[["nom","qualite","activite","commerce","adresse","email","telephone","admis_le","cotisation_"+AN,"sortie_le","sortie_motif"]].concat(L.map(function(m){return [m.nom,m.qualite,m.activite||"",m.commerce||"",m.adresse||"",m.email||"",m.telephone||"",m.admis_le||"",cot(m,AN),m.sortie_le||"",m.sortie_motif||""];}));
   var csv=rows.map(function(r){return r.map(function(v){v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(";");}).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="registre-membres-ACRB-"+new Date().toISOString().slice(0,10)+".csv";a.click();}
 function charger(){return sb.rpc("acrb_membres_liste").then(function(x){if(x.error){$("mb_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}D=x.data;rendre();});}
