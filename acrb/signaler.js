@@ -89,7 +89,7 @@
       b.disabled=true;b.textContent=T(9);ok.className="";ok.textContent="";
       var s=jeton(),h={"apikey":CLE,"Content-Type":"application/json","Authorization":"Bearer "+(s?s.access_token:CLE)};
       var ctx={largeur:innerWidth,hauteur:innerHeight,ratio:window.devicePixelRatio||1,navigateur:navigator.userAgent.slice(0,300),langue:navigator.language,ecran:ecran(),titre:document.title.slice(0,150),erreurs_js:JS.slice()};
-      fetch(SB+"/rest/v1/rpc/acrb_erreur_signaler",{method:"POST",headers:h,body:JSON.stringify({p_url:location.href,p_texte:txt,p_contexte:ctx,p_contact:$("sg_contact")?$("sg_contact").value:null})})
+      fetch(SB+"/rest/v1/rpc/acrb_erreur_signaler",{method:"POST",headers:h,body:JSON.stringify({p_url:(location.origin+location.pathname+location.search+(/token|code=|error/i.test(location.hash)?"":location.hash)).replace(/([?&])(access_token|refresh_token|code|token)=[^&#]*/gi,"$1$2=retire").slice(0,500),p_texte:txt,p_contexte:ctx,p_contact:$("sg_contact")?$("sg_contact").value:null})})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
         .then(function(x){b.disabled=false;b.textContent=T(4);
           if(!x.ok){ok.className="bad";ok.textContent=T(8)+((x.j&&x.j.message)||"…");return;}

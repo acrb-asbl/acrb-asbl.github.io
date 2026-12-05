@@ -130,6 +130,9 @@ input,select,textarea{max-width:100%}
 /* Ma fiche */
 body.mf-wait #f,body.mf-on #f,body.mf-on header>h1,body.mf-on header>p:not(.latin),body.mf-on #loginhint{display:none}
 body.mf-on.mf-add #f{display:block}
+/* demande 110, lot 2 : ouverte dans le panneau de l'espace commerçant (?cadre=1) — sans en-tête ni sélecteur, l'espace s'en charge */
+body.cadre .wrap{padding-top:10px}body.cadre header,body.cadre .mfacts,body.cadre #mf_selc{display:none!important}body.cadre .mfhead{margin-top:0}
+.mfret{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;padding:10px 14px;border-radius:10px;background:#e9f6ee;color:#1f5f3a;font-size:15px}.mfret a{color:#1f5f3a;font-weight:700}
 .mfwait{display:none;margin-top:18px;color:var(--muted)}body.mf-wait .mfwait{display:block}
 .mfhead{display:flex;gap:16px;align-items:center;margin-top:6px}
 .mfhead .av{flex:none;width:72px;height:72px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font:800 30px var(--display);color:var(--accent);overflow:hidden;border:1px solid var(--line)}
@@ -876,7 +879,7 @@ fr:{login:"Déjà un compte ? Connectez-vous pour modifier votre fiche",st1:"Vou
  adresse:"Adresse du magasin",rubrique:"Rubrique",nace:"Activité officielle (NACE)",dirigeants:"Dirigeants",email_cx:"Adresse de connexion",signal:"Une donnée officielle est fausse ? Signalez-la :",
  sect_ident:"Votre commerce",sect_contact:"Contact",sect_photos:"Logo et photo",sect_vis:"Visibilité sur le site",
  contact_gsm:"Votre GSM (pour l'ACRB, jamais publié)",afficher_nom:"Afficher mon nom sur la fiche publique",consent:"Publier ma fiche sur Shopping Brabant",remplacer:"Remplacer l'image",
- save:"Enregistrer les modifications",saving:"Enregistrement…",saved:"Modifications enregistrées.",nochange:"Aucune modification à enregistrer.",err:"Enregistrement impossible. Réessayez dans un instant.",err_ens:"L'enseigne ne peut pas être vide."},
+ ret_go:"Retour à votre espace commerçant…",ret_now:"Revenir maintenant",deleg_note:"Accès confié par le titulaire : ses coordonnées et le responsable restent les siens.",save:"Enregistrer les modifications",saving:"Enregistrement…",saved:"Modifications enregistrées.",nochange:"Aucune modification à enregistrer.",err:"Enregistrement impossible. Réessayez dans un instant.",err_ens:"L'enseigne ne peut pas être vide."},
 nl:{login:"Al een account? Meld u aan om uw fiche te wijzigen",st1:"U",st2:"Bedrijf",st3:"Winkel",st4:"Uren en foto's",prog:"Fiche ingevuld voor",
  draft:"Concept teruggevonden: u gaat verder waar u was.",draft_x:"Opnieuw beginnen",missing:"Officiële gegevens overgenomen. Vul nog de gemarkeerde velden in.",
  w_gsm:"Dit lijkt geen Belgisch gsm-nummer (04xx xx xx xx). U kunt toch verzenden.",w_email:"E-mailadres nakijken.",w_bce:"Ondernemingsnummer nakijken (10 cijfers, controlecijfer klopt niet).",w_num:"Huisnummer nakijken (bv. 12, 12A, 12-14).",
@@ -1049,7 +1052,7 @@ function render(i){CUR=DATA[i];var m=CUR.modifiable||{},v=CUR.verrouille||{},hj=
   var h='<div class="mfhead"><div class="av">'+(m.logo_url?'<img src="'+esc(m.logo_url)+'" alt="">':esc((ens||"?").trim().charAt(0).toUpperCase()))+'</div><div style="min-width:0"><div class="eyebrow" data-t="mf_eyebrow"></div><h1 id="mf_title">'+esc(ens)+'</h1><p class="mfban" id="mf_ban"></p></div></div>'+
    '<div class="mfacts">'+(CUR["public"]?'<a class="btn2" id="mf_pub" href="./'+(dg(CUR.ue)?"#c-"+dg(CUR.ue):"")+'"><span data-t="pub"></span> →</a>':'<span class="btn2 off" id="mf_pub"><span data-t="nonpub"></span></span>')+
    '<button type="button" class="lnk" id="mf_add" data-t="add_other"></button></div>'+
-   (DATA.length>1?'<section class="card"><label for="mf_sel" data-t="choose_mag"></label><select id="mf_sel">'+DATA.map(function(x,j){var mm=x.modifiable||{},vv=x.verrouille||{};return '<option value="'+j+'"'+(j===i?" selected":"")+'>'+esc((mm.enseigne||vv.denomination||"?")+" · "+[vv.rue,vv.numero].filter(Boolean).join(" "))+'</option>';}).join("")+'</select></section>':"")+
+   (DATA.length>1?'<section class="card" id="mf_selc"><label for="mf_sel" data-t="choose_mag"></label><select id="mf_sel">'+DATA.map(function(x,j){var mm=x.modifiable||{},vv=x.verrouille||{};return '<option value="'+j+'"'+(j===i?" selected":"")+'>'+esc((mm.enseigne||vv.denomination||"?")+" · "+[vv.rue,vv.numero].filter(Boolean).join(" "))+'</option>';}).join("")+'</select></section>':"")+
    '<section class="card lock" id="mf_lock"><h2><span class="pad" aria-hidden="true">🔒</span> <span data-t="lock_t"></span></h2><p class="hint" data-t="lock_h"></p><div class="grid">'+
      ro("denomination","denomination",v.denomination,true)+ro("bce","bce",fmtBce(v.bce))+ro("forme","forme",v.forme)+ro("adresse","adresse",ad,true)+
      (v.siege?ro("siege","siege",v.siege,true):"")+ro("rubrique","rubrique",v.rubrique)+ro("nace","nace",v.activite)+(dir?ro("dirigeants","dirigeants",dir,true):"")+ro("email_cx","email_cx",v.email_connexion,true)+
@@ -1061,7 +1064,7 @@ function render(i){CUR=DATA[i];var m=CUR.modifiable||{},v=CUR.verrouille||{},hj=
      '<div class="full"><label id="mf_lg_l" data-t="langues"></label><div class="chips" role="group" aria-labelledby="mf_lg_l">'+LANGS.map(function(x,j){return '<label><input type="checkbox" data-ml value="'+esc(x)+'"'+((m.langues||[]).indexOf(x)>=0?" checked":"")+'><span data-t="L'+(j+1)+'"></span></label>';}).join("")+'</div></div>'+
    '</div></section>'+
    '<section class="card"><h2 data-t="sect_contact"></h2><div class="grid">'+inp("tel","tel_mag",{v:m.tel,type:"tel"})+inp("email","email_mag",{v:m.email,type:"email"})+
-     inp("contact_gsm","contact_gsm",{v:m.contact_gsm,type:"tel",full:true,attrs:' data-chk="gsm" autocomplete="tel"'})+'</div></section>'+
+     (CUR.delegue?'':inp("contact_gsm","contact_gsm",{v:m.contact_gsm,type:"tel",full:true,attrs:' data-chk="gsm" autocomplete="tel"'}))+'</div></section>'+
    '<section class="card" id="mf_hours"><h2 data-t="horaires"></h2><div class="grid">'+
      '<div class="full"><label id="mf_j_l" data-t="jours_ouv"></label><div class="chips" role="group" aria-labelledby="mf_j_l">'+DAYS.map(function(d,j){return '<label><input type="checkbox" data-md="'+d+'"'+(jo.indexOf(d)>=0?" checked":"")+'><span data-t="d'+(j+1)+'"></span></label>';}).join("")+'</div></div>'+
      '<div class="full"><div class="times"><div><label for="mf_go" data-t="ouverture"></label><input type="time" id="mf_go" value="'+esc(hm(co))+'"></div><div><label for="mf_gc" data-t="fermeture"></label><input type="time" id="mf_gc" value="'+esc(hm(cc))+'"></div></div>'+
@@ -1076,8 +1079,8 @@ function render(i){CUR=DATA[i];var m=CUR.modifiable||{},v=CUR.verrouille||{},hj=
    '<section class="card"><h2 data-t="sect_photos"></h2><div class="grid">'+ph("logo","logo",m.logo_url,"logos")+ph("photo","photo",m.photo_url,"facades")+'</div></section>'+
    '<section class="card"><h2 data-t="online"></h2><div class="grid">'+inp("site_web","site",{v:m.site_web,type:"url",attrs:' placeholder="https://"'})+inp("instagram","Instagram",{v:m.instagram,attrs:' placeholder="@…"'})+
      inp("facebook","Facebook",{v:m.facebook})+inp("tiktok","TikTok",{v:m.tiktok,attrs:' placeholder="@…"'})+inp("google_maps","maps",{v:m.google_maps,type:"url",full:true})+'</div></section>'+
-   '<section class="card"><h2 data-t="resp_sum"></h2><div class="grid">'+inp("responsable_nom","resp",{v:m.responsable_nom,full:true})+inp("responsable_tel","tel",{v:m.responsable_tel,type:"tel"})+inp("responsable_email","email",{v:m.responsable_email,type:"email"})+'</div></section>'+
-   '<section class="card"><h2 data-t="sect_vis"></h2>'+chk("consent_site","consent",!!m.consent_site)+chk("afficher_nom","afficher_nom",!!m.afficher_nom)+'</section>'+
+   (CUR.delegue?'<p class="note" data-t="deleg_note"></p>':'<section class="card"><h2 data-t="resp_sum"></h2><div class="grid">'+inp("responsable_nom","resp",{v:m.responsable_nom,full:true})+inp("responsable_tel","tel",{v:m.responsable_tel,type:"tel"})+inp("responsable_email","email",{v:m.responsable_email,type:"email"})+'</div></section>')+
+   (CUR.delegue?'':'<section class="card"><h2 data-t="sect_vis"></h2>'+chk("consent_site","consent",!!m.consent_site)+chk("afficher_nom","afficher_nom",!!m.afficher_nom)+'</section>')+
    '<button class="submit" id="mf_save" type="submit" data-t="save"></button><div class="msg" id="mf_msg" role="status" aria-live="polite"></div></form>';
   mf.innerHTML=h;tr(mf);banner();wire();ORIG=collect();
   signaler(ens,v,0);
@@ -1118,12 +1121,18 @@ function onSave(ev){ev.preventDefault();var F=ev.target,b=document.getElementByI
    .then(function(j){Object.keys(p).forEach(function(k){CUR.modifiable[k]=p[k];});if(j&&j.maj_le)CUR.maj_le=j.maj_le;
       files.forEach(function(x){x.value="";});ORIG=collect();banner();var t=document.getElementById("mf_title");if(t&&p.enseigne)t.textContent=p.enseigne;
       if("consent_site" in p&&!p.consent_site){var pb=document.getElementById("mf_pub");if(pb){pb.className="btn2 off";pb.removeAttribute("href");pb.innerHTML='<span data-t="nonpub"></span>';tr(pb);}}
-      say(L("saved"),true);})
+      say(L("saved"),true);apresEnregistrement();})
    .catch(function(e){say(L("err")+(e&&e.message?" ("+e.message+")":""));})
    .then(function(){b.disabled=false;b.textContent=L("save");});}
-function start(){document.body.classList.remove("mf-wait");document.body.classList.add("mf-on");mf.hidden=false;
-  var want="";try{want=dg(new URLSearchParams(location.search).get("ue")||"");}catch(e){}
-  var i=0;if(want)DATA.forEach(function(x,j){if(dg(x.ue)===want)i=j;});render(i);}
+var QS=(function(){try{return new URLSearchParams(location.search);}catch(e){return {get:function(){return null;}};}})(),CADRE=QS.get("cadre")==="1"&&window.parent!==window,RETOUR=/^c\/[A-Za-z0-9_-]{1,64}$/.test(QS.get("retour")||"")?QS.get("retour"):"";
+function apresEnregistrement(){if(CADRE){try{window.parent.postMessage({acrb:"fiche_enregistree",id:CUR.id,ue:CUR.ue},location.origin);}catch(e){}return;}
+  if(!RETOUR)return;var u="../espace/commercant.html?enregistre=1#/"+RETOUR+"/com",m=document.getElementById("mf_msg"),d=document.createElement("div");d.className="mfret";d.setAttribute("role","status");
+  d.innerHTML='<span>'+esc(L("ret_go"))+'</span><a href="'+u+'">'+esc(L("ret_now"))+' →</a>';if(m&&m.parentNode)m.parentNode.insertBefore(d,m.nextSibling);setTimeout(function(){location.href=u;},1600);}
+function start(){document.body.classList.remove("mf-wait");document.body.classList.add("mf-on");mf.hidden=false;if(CADRE)document.body.classList.add("cadre");
+  var want="",wid=QS.get("id")||"";try{want=dg(QS.get("ue")||"");}catch(e){}
+  var i=0;if(want)DATA.forEach(function(x,j){if(dg(x.ue)===want)i=j;});else if(wid)DATA.forEach(function(x,j){if(String(x.id)===wid)i=j;});render(i);
+  /* « Ajouter un commerce » depuis l'espace : le formulaire de nouvel établissement s'ouvre tout de suite */
+  if(QS.get("ajouter")==="1"&&!CADRE){document.body.classList.add("mf-add");setTimeout(function(){f.scrollIntoView({behavior:"smooth"});},60);}}
 if(mf){sess().then(function(s){if(!s){if(login)login.hidden=false;return;}S=s;document.body.classList.add("mf-wait");
   return api("acrb_ma_fiche",{}).then(function(j){DATA=(j&&j.magasins)||[];if(!DATA.length){document.body.classList.remove("mf-wait");return;}start();});})
  .catch(function(){document.body.classList.remove("mf-wait");if(login)login.hidden=false;});}

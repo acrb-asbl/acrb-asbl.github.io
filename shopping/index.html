@@ -579,6 +579,11 @@ function loadPhotos(){
 }
 function cover(s){var ps=PHOTOS[s.id];return ps&&ps.length?phu(ps[0].chemin):null;}
 var LB;function lightbox(src,cap){if(!LB){LB=document.createElement("div");LB.className="lb";LB.innerHTML='<button class="x" aria-label="Fermer">×</button><img alt=""><div class="cap"></div>';document.body.appendChild(LB);LB.addEventListener("click",function(){LB.classList.remove("open");});}LB.querySelector("img").src=src;LB.querySelector(".cap").textContent=cap||"";LB.classList.add("open");}
+/* demande 110, lot 2 : chiffres de la fiche pour le commerçant — vues, appels, itinéraires. Sans cookie ni identifiant :
+   le serveur compte une fois par jour et par visiteur. Rien n'est compté en aperçu (?apercu=1, depuis l'espace commerçant). */
+var CPT=1,APERCU=/[?&]apercu=1/.test(location.search),CPTV={},FXID=null;
+function cpt(ue,t){if(!CPT||APERCU||!ue||navigator.webdriver)return;/* robots pilotés (bancs, porte de publication) : jamais comptés */if(t==="vue"){if(CPTV[ue])return;CPTV[ue]=1;}
+  try{fetch(SB+"/rest/v1/rpc/acrb_fiche_compter",{method:"POST",keepalive:true,headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_ue:String(ue),p_type:t})}).catch(function(){});}catch(e){}}
 var TRAD={},TRADV=1;/* demande 89 : traductions des textes des commerçants, faites une seule fois à l'enregistrement (acrb-ia, action traduire) */
 function trd(f,c){var x=f&&TRAD[f.id];return (x&&x[c]&&x[c][L_])||(f&&f[c])||"";}
 function trl(f,c){var x=f&&TRAD[f.id];return (x&&x[c]&&x[c][L_])?' lang="'+L_+'"':(x&&x[c]&&x[c]._src?' lang="'+x[c]._src+'" dir="auto"':' dir="auto"');}
@@ -863,7 +868,7 @@ function fiche(id){
   if(wa)A.push(['wa',"WhatsApp","https://wa.me/"+String(wa).replace(/\D/g,"")]);
   if(web)A.push(['web',T.website,/^https?:/.test(web)?web:"https://"+web,1]);
   var fv=favs().indexOf(s.id)>=0;
-  o.push('<div class="fx-act" role="toolbar" aria-label="Actions">'+A.map(function(a){return '<a href="'+esc(a[2])+'"'+(a[3]?' target="_blank" rel="noopener"':'')+'>'+ico(a[0])+'<span>'+esc(a[1])+'</span></a>';}).join("")+
+  o.push('<div class="fx-act" role="toolbar" aria-label="Actions">'+A.map(function(a){return '<a href="'+esc(a[2])+'"'+(a[3]?' target="_blank" rel="noopener"':'')+(a[0]==="call"?' data-cpt="appel"':a[0]==="route"?' data-cpt="itineraire"':'')+'>'+ico(a[0])+'<span>'+esc(a[1])+'</span></a>';}).join("")+
     '<button type="button" id="fx_share">'+ico('share')+'<span>'+T.share+'</span></button><button type="button" id="fx_fav" aria-pressed="'+fv+'">'+ico('save')+'<span>'+(fv?T.saved:T.save)+'</span></button></div>');
   o.push('<div class="fx-body">');
   /* badges de confiance, courts */
@@ -884,7 +889,7 @@ function fiche(id){
   /* 4 bis. articles de sa boutique en ligne connectée (demande 83) : vide tant que le commerçant n'a pas validé, ou interrupteur éteint */
   o.push('<section class="fx-card" id="fx_cat" hidden></section>');
   /* 5. carte et adresse */
-  o.push('<section class="fx-card"><h2>'+T.address+'</h2><p class="fx-addr">'+esc(addr)+'</p>'+(s.ll?'<div id="fmap"></div>':'')+'<a class="fx-btn" href="'+esc(maps)+'" target="_blank" rel="noopener">'+ico('route')+T.route+'</a>'+
+  o.push('<section class="fx-card"><h2>'+T.address+'</h2><p class="fx-addr">'+esc(addr)+'</p>'+(s.ll?'<div id="fmap"></div>':'')+'<a class="fx-btn" href="'+esc(maps)+'" target="_blank" rel="noopener" data-cpt="itineraire">'+ico('route')+T.route+'</a>'+
     (em||(f&&(f.instagram||f.facebook||f.tiktok))?'<div class="fx-links">'+(em?'<a href="mailto:'+esc(em)+'">'+esc(em)+'</a>':'')+(f&&f.instagram?'<a href="https://instagram.com/'+esc(f.instagram.replace(/^@/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//,""))+'" target="_blank" rel="noopener">Instagram</a>':'')+(f&&f.facebook&&/^https?:/.test(f.facebook)?'<a href="'+esc(f.facebook)+'" target="_blank" rel="noopener">Facebook</a>':'')+(f&&f.tiktok?'<span>TikTok '+esc(f.tiktok)+'</span>':'')+'</div>':'')+'</section>');
   /* 6. confiance, 7. responsables */
   var tr='<div class="kv">'+(s.soc?'<span>'+T.name+'</span><span>'+esc(s.soc)+'</span>':'')+(s.forme?'<span>'+T.form+'</span><span>'+esc(s.forme)+'</span>':'')+(s.bce?'<span>N° BCE</span><span>'+esc(s.bce)+'</span>':'')+(s.ye&&!(f&&f.masquer_depuis)?'<span>'+T.created+'</span><span>'+s.ye+'</span>':'')+'</div>';
@@ -901,6 +906,7 @@ function fiche(id){
     '<button type="button" class="fx-lnk" id="repbtn">'+T.report+'</button><form class="rep" id="rep"><select id="motif" aria-label="'+esc(T.report_what)+'"><option value="">'+T.report_what+'</option><option>'+T.r1+'</option><option>'+T.r2+'</option><option>'+T.r3+'</option><option>'+T.r4+'</option><option>'+T.r5+'</option></select><textarea id="comm" aria-label="'+esc(T.r_comment)+'" placeholder="'+esc(T.r_comment)+'"></textarea><input type="text" id="contact" aria-label="'+esc(T.r_contact)+'" placeholder="'+esc(T.r_contact)+'"><button type="submit" class="fx-btn">'+T.send+'</button><div id="repmsg" class="note"></div></form></div></details>');
   o.push('</div>');
   v.innerHTML='<article class="fx" style="--c:'+c+'">'+o.join("")+'</article>';
+  FXID=s.id;cpt(s.id,"vue");if(!v.dataset.cpt){v.dataset.cpt="1";v.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-cpt]");if(a&&FXID)cpt(FXID,a.getAttribute("data-cpt"));});}
   if(window.CATFICHE)CATFICHE.charger(document.getElementById("fx_cat"),s.id,{sb:SB,cle:KEY,langue:L_});
   var fu=document.getElementById("fuc");if(fu&&window.UNCLIC){var ctx=[["Commerce",s.n],["Adresse",addr],["N° BCE",s.bce]];fu.innerHTML='<div id="fuc_e"></div><div id="fuc_c"></div>';
     UNCLIC.rendre(document.getElementById("fuc_e"),{sujet:"Erreur sur la fiche "+s.n+" — Shopping Brabant",label:"Signaler une erreur en un toucher :",intro:"Une information est fausse ou manque sur cette fiche.",champs:ctx.concat([["Ce qui est faux",""],["La bonne information",""]])});

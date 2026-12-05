@@ -10,3 +10,6 @@ var de=document.querySelector('[data-i="desc"]');if(de){if(tr.description){de.te
 var ar=document.querySelector('[data-i="art"]');if(ar){if(tr.articles){ar.textContent=tr.articles;ar.lang=L;}else ar.dir="auto";}
 var lg=document.querySelector('[data-i="lg"]');if(lg&&P.lg)lg.textContent=P.lg.map(function(x){return D.noms[x]||x;}).join(", ");
 document.title=P.nom+" — "+cat+", "+P.num+" | Shopping Brabant";var c=document.querySelector('link[rel=canonical]');if(c)c.href=c.href.split("?")[0]+"?lang="+L;})();
+(function(){if(/[?&]apercu=1/.test(location.search)||navigator.webdriver)return;var m=/\/c\/(\d+)\.html/.exec(location.pathname);if(!m)return;var ue=m[1];
+function c(t){try{fetch("https://movoukcjirtjnqjgwndw.supabase.co/rest/v1/rpc/acrb_fiche_compter",{method:"POST",keepalive:true,headers:{"apikey":"sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6","Authorization":"Bearer sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6","Content-Type":"application/json"},body:JSON.stringify({p_ue:ue,p_type:t})}).catch(function(){});}catch(e){}}
+c("vue");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";if(/^tel:/.test(h))c("appel");else if(a.getAttribute("data-i")==="route")c("itineraire");});})();
