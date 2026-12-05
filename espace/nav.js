@@ -50,10 +50,10 @@ var P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 
  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',
  news:'<rect x="3" y="4" width="15" height="16" rx="1"/><path d="M18 8h3v10a2 2 0 01-2 2M7 8h7M7 12h7M7 16h4"/>',book:'<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 007 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.5 14H3a2 2 0 110-4h.1A1.6 1.6 0 004.6 7a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 009 3.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/>',
- key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mega:'<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15 9a4 4 0 010 6M18 6a8 8 0 010 12"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mega:'<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15 9a4 4 0 010 6M18 6a8 8 0 010 12"/>',
  inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',pin:'<path d="M12 21s-7-6.3-7-12a7 7 0 0114 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/>',folder:'<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'};
 var ICK={reunions:"cal","plan-action":"list",votes:"vote",saisons:"star",administrateurs:"users",actes:"doc",statuts:"book",membres:"users",fiches:"store",signalements:"alert",avis:"chat",terrain:"pin","journal-terrain":"edit",revendications:"key",
- cotisations:"euro",subsides:"award",courrier:"mail","quartier-nord":"news",guide:"map",inscrits:"mega",obligations:"clock",reglages:"gear",acces:"key",permissions:"key",travail:"clock",sponsoring:"mega",demandes:"inbox",journal:"edit"};
+ cotisations:"euro",factures:"doc","tableau-de-bord":"chart",clients:"users",relances:"clock","reglages-facturation":"gear",subsides:"award",courrier:"mail","quartier-nord":"news",guide:"map",inscrits:"mega",obligations:"clock",reglages:"gear",acces:"key",permissions:"key",travail:"clock",sponsoring:"mega",demandes:"inbox",journal:"edit"};
 function icone(k){var d=P[ICK[k]]||P[Object.keys(ICK).filter(function(x){return k.indexOf(x)===0;}).map(function(x){return ICK[x];})[0]]||P.folder;return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
 function dc(s){var p=String(s||"").slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]:"";}
 function auj(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -102,6 +102,8 @@ function rendre(){
     home.addEventListener("click",function(e){var a=e.target.closest("a[href^='#/']");if(!a)return;e.preventDefault();aller(a.getAttribute("href"),true);});}
   bar.hidden=false;
   var h=location.hash||"",m=/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?/.exec(h),sk=m?m[1]:"accueil",rk=m&&m[2]||"";
+  /* ancienne adresse d'une rubrique renommée ou découpée (ex. #/finances/cotisations → #/finances/factures) : le lien partagé reste bon */
+  var al=C.alias&&C.alias[sk+"/"+rk];if(al){sk=al.split("/")[0];rk=al.split("/")[1]||"";try{history.replaceState(null,"",location.pathname+location.search+"#/"+al+h.replace(/^#\/[a-z0-9-]+(?:\/[a-z0-9-]+)?/,""));}catch(e){}}
   var S=ss.filter(function(s){return s.k===sk;})[0];if(!S){sk="accueil";rk="";}
   var R=S?(S.rs.filter(function(r){return r.k===rk;})[0]||S.rs[0]):null;if(R)rk=R.k;
   cur={s:sk,r:rk};

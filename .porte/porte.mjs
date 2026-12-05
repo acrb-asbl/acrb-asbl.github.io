@@ -206,7 +206,7 @@ async function tresorier(moteur, prof) {
   }
   const v = await p.evaluate(() => ({ acces: (document.getElementById('who_s') || {}).innerText || '', treso: document.body.classList.contains('treso'), menu: !!document.querySelector('.nv:not([hidden]) .r1 a') })).catch(() => ({}))
   if (!v.menu) pb.push('menu:absent')
-  v.cotisations = await ouvrir('c_fac'); v.facturer = await vis('facadd')
+  v.cotisations = await ouvrir('c_fac'); v.facturer = (await vis('fac_nouv')) || (await vis('facadd'))  // 05/12 : « Facture rapide » repliée sous l'unique bouton « Nouvelle facture » (demande 110)
   v.votes = await ouvrir('c_votes')
   // faute du 18/11 : un bouton qui agit sans rien montrer près de lui passe pour mort. Chaque bouton d'enregistrement doit afficher sa confirmation à côté de lui.
   try { await p.fill('#vo_nt_1', 'note de la porte'); await p.click('[data-note="1"]', { timeout: 4000 })

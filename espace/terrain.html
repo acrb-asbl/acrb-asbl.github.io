@@ -121,7 +121,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
 .kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
 .consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
-</style></head><body>
+</style></head><body><script src="espaces.js?v=2"></script><!-- demande 110 : bandeau « Voir l'écran » commun aux espaces -->
 <div id="gate" class="gate" hidden>
   <h2 style="margin:0 0 4px">Mode terrain ACRB</h2><p style="color:var(--muted);margin:0 0 14px;font-size:14px">Réservé aux membres de l'équipe et aux personnes à qui le conseil a confié un tronçon, avec leur compte Google.</p>
   <button id="g_btn">Se connecter avec Google</button><p id="g_msg" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
@@ -468,7 +468,7 @@ function start(){
   var g=document.getElementById("gate");g.hidden=false;code="";
   try{var raw=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k))raw=localStorage.getItem(k);}
     if(raw){var sess=JSON.parse(raw);if(sess&&sess.access_token&&sess.expires_at*1000>Date.now()){JWT=sess.access_token;var u=sess.user||{};
-      fetch(SB+"/rest/v1/rpc/acrb_mes_roles",{method:"POST",headers:H(),body:"{}"}).then(function(r){return r.json();}).then(function(roles){if(roles&&(roles.indexOf("ca")>=0||roles.indexOf("admin")>=0||roles.indexOf("benevole_terrain")>=0||roles.indexOf("benevole_admin")>=0||roles.indexOf("fondateur")>=0||roles.indexOf("terrain_troncon")>=0)){nom=propre((u.user_metadata&&u.user_metadata.full_name)||u.email||"");start();}else{document.getElementById("g_msg").textContent="Compte "+(u.email||"")+" reconnu, mais sans accès au mode terrain. Demandez-le au conseil d'administration.";document.getElementById("g_btn").textContent="Changer de compte";}});}}}catch(e){}
+      fetch(SB+"/rest/v1/rpc/acrb_mes_roles",{method:"POST",headers:H(),body:"{}"}).then(function(r){return r.json();}).then(function(roles){if(roles&&(roles.indexOf("ca")>=0||roles.indexOf("admin")>=0||roles.indexOf("benevole_terrain")>=0||roles.indexOf("benevole_admin")>=0||roles.indexOf("fondateur")>=0||roles.indexOf("terrain_troncon")>=0)){nom=propre((u.user_metadata&&u.user_metadata.full_name)||u.email||"");start();if(window.ESPACES){var rb=ESPACES.bandeau(roles,{ici:"terrain",fin:document.getElementById("app")||document.body});if(rb)rb.style.margin="18px 12px 90px";/* en bas : sur le terrain, le haut de l’écran reste au travail et rien ne se décale */}}else{document.getElementById("g_msg").textContent="Compte "+(u.email||"")+" reconnu, mais sans accès au mode terrain. Demandez-le au conseil d'administration.";document.getElementById("g_btn").textContent="Changer de compte";}});}}}catch(e){}
   document.getElementById("g_btn").addEventListener("click",function(){location.href="./?suite=terrain";});
 })();
 </script><script>/* Liens « un clic » ACRB (demande de Karim du 23/11/2026) : sur chaque écran où quelqu'un doit agir,
