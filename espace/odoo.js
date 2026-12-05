@@ -48,8 +48,12 @@
     if (go) go.onclick = function () {
       go.disabled = true; var r = document.getElementById("od_r"); r.textContent = "Enregistrement…";
       T.sb.rpc("acrb_odoo_appliquer", { p_sync: sync }).then(function (x) {
-        if (x.error) { r.textContent = "Échec : " + x.error.message; go.disabled = false; return; }
+        var ir = document.getElementById("import_res"), RES = function (o) { if (window.IMPORT_RESULTAT && ir) { o.sb = T.sb; o.source = "odoo"; o.lues = a.documents || 0; IMPORT_RESULTAT.montrer(ir, o); } };
+        if (x.error) { r.textContent = "Échec : " + x.error.message; go.disabled = false; RES({ crees: 0, mises_a_jour: 0, refus: [], erreur: x.error.message }); return; }
         var d = x.data; go.remove();
+        /* parade du 05/12 : le résultat réel en grand ; 0 enregistrée part en signalement (bce/import_resultat.js) */
+        RES({ crees: +d.factures_creees || 0, mises_a_jour: +d.factures_mises_a_jour || 0, profils: +d.contacts_crees || 0,
+          refus: [] });   // les « problèmes » de l'aperçu restent affichés au-dessus ; ils ne sont pas des refus
         r.innerHTML = esc(pl(d.factures_creees, "facture") + " ajoutée" + (d.factures_creees > 1 ? "s" : "") + ", " + pl(d.factures_mises_a_jour, "mise à jour", "mises à jour") + ", " + pl(d.avoirs, "avoir") + ", " + pl(d.contacts_crees, "profil provisoire", "profils provisoires") + ".")
           + ' <button class="btn o" type="button" id="od_undo" style="margin:0 0 0 6px;padding:6px 10px">Défaire cet import</button>';
         document.getElementById("od_undo").onclick = function () {

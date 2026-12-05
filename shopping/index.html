@@ -1141,7 +1141,7 @@ if(!I18N[l0])l0="fr";L_=l0;T=I18N[L_];/* ordre 1276 : les appels à la base part
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||"erreur");return j;});});}
   function fini(r){var t=L();try{localStorage.removeItem(ATTENTE);}catch(x){}
     if(r&&r.statut==="appliquee"&&st.type==="retirer_nom"&&st.s){var k=st.k;(st.s.p||[]).forEach(function(p,i){if(p===((st.s.p||[]).filter(function(q){return q.i!=null||q.n;})[k]))p.n="";});if(typeof render==="function")render();if(typeof route==="function")route();}
-    cadre(0,'<div class="rv-done"><div style="font-size:40px" aria-hidden="true">'+(r.statut==="contestation"?"⚖️":"✓")+'</div><p>'+e(r.message||"")+'</p>'+(r.espace?'<a class="rv-go" style="display:block;text-decoration:none" href="../espace/commercant.html">'+e(t.ouvrir)+'</a>':'')+'<button class="rv-lk" type="button" onclick="REVEND.fermer()">'+e(t.fermer)+'</button></div>');}
+    cadre(0,'<div class="rv-done"><div style="font-size:40px" aria-hidden="true">'+(r.statut==="contestation"?"⚖️":r.statut==="a_verifier"?"⏳":"✓")+'</div><p>'+e(r.message||"")+'</p>'+(r.espace?'<a class="rv-go" style="display:block;text-decoration:none" href="../espace/commercant.html">'+e(t.ouvrir)+'</a>':'')+'<button class="rv-lk" type="button" onclick="REVEND.fermer()">'+e(t.fermer)+'</button></div>');}
   /* retour par le lien du courriel, si la messagerie a montré un lien au lieu du code */
   function retourLien(){var h=location.hash||"";if(h.indexOf("access_token=")<0)return;var q={};h.slice(1).split("&").forEach(function(kv){var p=kv.split("=");q[p[0]]=decodeURIComponent(p[1]||"");});
     var a=null;try{a=JSON.parse(localStorage.getItem(ATTENTE)||"null");}catch(x){}
