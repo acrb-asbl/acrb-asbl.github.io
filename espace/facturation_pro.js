@@ -11,7 +11,9 @@
    actions Paiement reçu · Envoyer · Rappeler · Note de crédit · PDF · Peppol (window.FACTURIER).
    Droits : la base décide (acrb_tresorier_ok). L'écran ne montre les gestes d'argent qu'au trésorier (body.treso) ; les autres lisent.
    Tout se calcule dans le navigateur à partir de la liste déjà chargée (acrb_factures_liste) : aucune requête de plus pour les chiffres.
-   Expose window.FACTPRO = { init(sb, ctx), donnees(FS), ouvrir(id), etat() }. */
+   Lot 2 (bce/facturation_lot2.js) : fiche client, articles, relances automatiques, export comptable ; ici, le bouton « Fiche du client »
+   de la rubrique Clients et le PDF dans l'autre langue (français / néerlandais) depuis la fiche d'une facture.
+   Expose window.FACTPRO = { init(sb, ctx), donnees(FS), ouvrir(id), etat(), liste() }. */
 (function(){
 var sb=null,X={},FS=[],REL=null,HIST={},OUV=null,PRET={};
 var E={onglet:"",an:"",q:"",tri:"recent",extra:null,sel:{}};
@@ -93,7 +95,7 @@ var CSS=
 '.fp_fr time{display:block;font:700 13px "Libre Franklin",Arial,sans-serif;color:var(--muted)}.fp_fr span{display:block;font-size:14.5px;overflow-wrap:anywhere}.fp_fr button{margin-top:4px;font:700 13px "Libre Franklin",Arial,sans-serif;padding:0 10px;min-height:34px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}'+
 '.fp_note{font-size:13px;color:var(--muted);margin-top:6px}.fp_form .caadd{margin-top:8px}html.fp_lock,html.fp_lock body{overflow:hidden}'+
 /* clients, relances, réglages */
-'.fp_cli .fp_cr,.fp_clh{display:grid;grid-template-columns:minmax(0,1.6fr) 80px 130px 130px 140px auto;gap:10px;align-items:center}.fp_clh{font:700 12.5px "Libre Franklin",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--navy);padding:8px 0}'+
+'.fp_cb{display:flex;flex-direction:column;gap:6px;align-items:stretch}.fp_cli .fp_cr,.fp_clh{display:grid;grid-template-columns:minmax(0,1.6fr) 80px 130px 130px 140px auto;gap:10px;align-items:center}.fp_clh{font:700 12.5px "Libre Franklin",Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--navy);padding:8px 0}'+
 '.fp_cr{padding:10px 0;border-bottom:1px solid var(--line)}.fp_cr .r,.fp_clh .r{text-align:right}.fp_cr b{display:block;font:800 15px "Libre Franklin",Arial,sans-serif;color:var(--navy);overflow-wrap:anywhere}.fp_cr small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.fp_cr .du{font:800 15px "Libre Franklin",Arial,sans-serif}.fp_cr .du.out{color:var(--brick)}'+
 '.fp_q{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c6ccd6;font:16px "Source Sans 3",sans-serif;margin:6px 0 4px;min-height:44px}'+
 '.fp_rel h3{margin:18px 0 6px;font:800 15px "Libre Franklin",Arial,sans-serif;color:var(--navy)}.fp_rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}'+
@@ -106,7 +108,7 @@ var CSS=
 ' .carow.fp_r,body:not(.treso) .carow.fp_r{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ck id id" "ck mt pa" "ck dt dt" "ac ac ac";gap:6px 10px;border:1px solid var(--line);border-left:4px solid var(--navy);background:#fff;padding:10px 12px;margin:8px 0}'+
 ' body:not(.treso) .carow.fp_r{grid-template-areas:"id id id" "mt mt pa" "dt dt dt" "ac ac ac"}.carow.fp_r .fp_mt{text-align:left;font-size:18px}.fp_dt span{display:inline}.fp_dt span+span::before{content:" · "}'+
 ' .carow.fp_r .fp_ck{grid-area:ck;align-self:start}.carow.fp_r .fp_id{grid-area:id}.carow.fp_r .fp_mt{grid-area:mt}.carow.fp_r .fp_dt{grid-area:dt}.carow.fp_r .fp_st{grid-area:pa;justify-self:end}.carow.fp_r .fp_act{grid-area:ac;justify-content:flex-start}'+
-' .carow.fp_r .fp_act button{flex:1 1 auto;min-height:42px}.fp_cli .fp_clh{display:none}.fp_cli .fp_cr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.fp_cli .fp_cr>*:nth-child(2),.fp_cli .fp_cr>*:nth-child(3),.fp_cli .fp_cr>*:nth-child(4){display:none}.fp_cli .fp_cr>button{grid-column:1/-1;min-height:40px}'+
+' .carow.fp_r .fp_act button{flex:1 1 auto;min-height:42px}.fp_cli .fp_clh{display:none}.fp_cli .fp_cr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.fp_cli .fp_cr>*:nth-child(2),.fp_cli .fp_cr>*:nth-child(3),.fp_cli .fp_cr>*:nth-child(4){display:none}.fp_cli .fp_cr>button,.fp_cli .fp_cr>.fp_cb{grid-column:1/-1;min-height:40px}.fp_cli .fp_cb{flex-direction:row;flex-wrap:wrap}.fp_cli .fp_cb button{flex:1 1 auto;min-height:40px}'+
 ' .fp_rr{grid-template-columns:minmax(0,1fr) auto}.fp_rr .fp_rb{grid-column:1/-1;display:flex;gap:6px}.fp_rr .fp_rb button{flex:1 1 auto;min-height:42px}}'+
 '@media(max-width:560px){.fp_tu_g{gap:8px}.fp_tu{padding:12px;min-height:100px}.fp_tu b{font-size:21px}.fp_age button{grid-template-columns:96px minmax(0,1fr) auto}.fp_pan{width:100vw}.fp_ph{padding:12px 14px 10px}.fp_pb{padding:12px 14px 24px}'+
 ' .fp_pan .fp_ac button{flex:1 1 calc(50% - 6px);min-height:42px}.fp_lot b{flex:1 1 100%}.fp_lot button{flex:1 1 calc(50% - 8px)}.fp_bar{grid-template-columns:minmax(0,1fr)}.fp_bar>*{grid-column:1/-1}}';
@@ -281,7 +283,8 @@ function actions(f){var N=nc(f),S=f.statut,T=treso(),F=window.FACTURIER,h="",bt=
     if(ouverte(f))h+=bt("rappel","","Rappeler","Prépare un courriel de rappel au client (pas deux fois la même semaine) ; un second toucher confirme. Il part à la prochaine confirmation de la file d’envoi.");
     if(!N&&((S==="payee"&&reste(f)>0)||(ouverte(f)&&envoyee(f))))h+=bt("nc","",'Note de crédit',S==="payee"?"Émet une note de crédit liée pour rembourser tout ou partie du montant payé. Rien n’est supprimé.":"La facture est déjà partie : la note de crédit l’annule en entier ; émettez ensuite une facture corrigée.");
     if(ouverte(f)&&!envoyee(f))h+=bt("corriger","","Corriger","Corrige l’objet, le montant ou l’échéance tant que la facture n’est ni payée ni envoyée. L’ancienne version reste au journal.")+bt("annuler","d","Annuler","Annule une facture émise par erreur et jamais envoyée ; un second toucher confirme. Elle reste dans la liste, barrée.");}
-  if(F&&S!=="annulee"){h+=bt("pdf","","PDF","Télécharge cette pièce en PDF officiel, avec le logo et le QR de paiement.")+bt("ubl","","Peppol (fichier)","Télécharge le fichier électronique Peppol (UBL) de cette pièce, pour le logiciel comptable du client.");
+  if(F&&S!=="annulee"){var lg=F.langueDe?F.langueDe(f):"fr";h+=bt("pdf","","PDF"+(lg==="nl"?" (NL)":""),"Télécharge cette pièce en PDF officiel, avec le logo et le QR de paiement"+(lg==="nl"?", en néerlandais (langue du client).":"."))+
+    bt("pdfl","",lg==="nl"?"PDF en français":"PDF en néerlandais","Télécharge la même pièce en PDF "+(lg==="nl"?"français":"néerlandais")+" : mêmes montants, même numéro, libellés traduits.")+bt("ubl","","Peppol (fichier)","Télécharge le fichier électronique Peppol (UBL) de cette pièce, pour le logiciel comptable du client.");
     if(T&&F.peppolActif&&F.peppolActif()&&f.client&&f.client.bce&&!(f.peppol&&f.peppol.envoi&&f.peppol.envoi.statut!=="echec"))h+=bt("peppol","","Envoyer par Peppol","Transmet cette pièce au logiciel comptable du client par le réseau Peppol.");}
   return h;}
 function fiche(f){var N=nc(f),c=f.client||{},L=Array.isArray(f.lignes)&&f.lignes.length?f.lignes:[{designation:f.objet,quantite:1,prix:+f.montant,total:+f.montant}];
@@ -320,7 +323,7 @@ function clicFiche(e){var b=e.target.closest("button");if(!b)return;var f=trouve
   if(k==="payee")return statut(f,"payee",b);if(k==="rouvrir"||k==="retablir")return statut(f,"ouverte",b);if(k==="annuler")return statut(f,"annulee",b);
   if(k==="mail"){F.lier(sb);F.envoyer(f,b,dire).then(function(r){if(r){delete HIST[f.id];X.rendre();}});return;}
   if(k==="rappel"){if(!confirme(b,"Confirmer le rappel à "+(((f.client||{}).email)||f.email||"l’adresse connue")))return;b.disabled=true;rappeler([+f.id],false).then(function(){b.disabled=false;});return;}
-  if(k==="pdf"){F.pdf(f);return;}if(k==="ubl"){F.ubl(f);delete HIST[f.id];return;}
+  if(k==="pdf"){F.pdf(f);return;}if(k==="pdfl"){F.pdf(f,{langue:(F.langueDe&&F.langueDe(f)==="nl")?"fr":"nl"});return;}if(k==="ubl"){F.ubl(f);delete HIST[f.id];return;}
   if(k==="peppol"){b.disabled=true;F.peppolEnvoyer(f).then(function(){b.disabled=false;delete HIST[f.id];});return;}
   if(k==="corriger")return corriger(f);if(k==="nc")return crediter(f);}
 function num(s){s=String(s==null?"":s).replace(/[ € ]/g,"").replace(",",".");return s===""?NaN:+s;}
@@ -342,8 +345,10 @@ function crediter(f){var z=$("fp_form");if(!z||z.querySelector(".fa_ed"))return;
 
 /* ---------- clients ---------- */
 /* un client = une adresse de courriel ; sans adresse, sa fiche membre ou commerçant ; sinon son nom */
-function clients(){var M={};FS.forEach(function(f){var k=f.email?"e"+norm(f.email):f.membre_id?"m"+f.membre_id:f.personne_id?"p"+f.personne_id:"n"+norm(f.nom);
-    var c=M[k]||(M[k]={nom:f.nom||"Client inconnu",email:f.email||"",n:0,fact:0,enc:0,du:0,ret:0,der:""});
+/* même clé que la base (acrb_client_cle) et que la fiche client du lot 2 */
+function cleCl(f){var e=String(f.email||"").trim();return e?"e"+e.toLowerCase():f.membre_id!=null?"m"+f.membre_id:f.personne_id?"p"+f.personne_id:"n"+String(f.nom||"").trim().toLowerCase();}
+function clients(){var M={};FS.forEach(function(f){var k=cleCl(f);
+    var c=M[k]||(M[k]={cle:k,nom:f.nom||"Client inconnu",email:f.email||"",n:0,fact:0,enc:0,du:0,ret:0,der:""});
     c.n++;if(!c.email&&f.email)c.email=f.email;if(String(f.date_emission||"")>c.der){c.der=String(f.date_emission||"");c.nom=f.nom||c.nom;}
     if(nc(f)){if(f.statut==="ouverte")c.du+=+f.montant;return;}if(f.statut==="annulee")return;c.fact+=+f.montant;if(f.statut==="payee")c.enc+=+f.montant;if(ouverte(f)){c.du+=reste(f);if(retard(f))c.ret++;}});
   return Object.keys(M).map(function(k){return M[k];});}
@@ -352,7 +357,7 @@ function dessinerClients(){var z=$("fp_cl");if(!z)return;var q=norm(($("fp_cq")|
   z.innerHTML='<p class="fp_note">'+pl(C.length,"client")+' · solde dû au total : <b>'+esc(eur(du))+'</b>. Les clients se reconnaissent par leur fiche membre ou commerçant, sinon par leur adresse de courriel.</p>'+
     (C.length?'<div class="fp_cli"><div class="fp_clh"><span>Client</span><span class="r">Pièces</span><span class="r">Facturé</span><span class="r">Encaissé</span><span class="r">Solde dû</span><span></span></div>'+C.map(function(c){
       return '<div class="fp_cr"><div><b>'+esc(c.nom)+'</b><small>'+esc(c.email||"sans courriel")+(c.der?' · dernière pièce le '+fmt(c.der):'')+'</small></div><span class="r">'+c.n+'</span><span class="r">'+esc(eur(c.fact))+'</span><span class="r">'+esc(eur(c.enc))+'</span>'+
-        '<span class="r du'+(c.ret?' out':'')+'">'+esc(eur(c.du))+(c.ret?'<small>'+pl(c.ret,"en retard","en retard")+'</small>':'')+'</span><button type="button" class="o" data-cli="'+esc(c.nom)+'" data-aide="Ouvre la liste des factures de ce client.">Voir ses factures</button></div>';}).join("")+'</div>':'<p class="fp_vide">Aucun client ne correspond.</p>');}
+        '<span class="r du'+(c.ret?' out':'')+'">'+esc(eur(c.du))+(c.ret?'<small>'+pl(c.ret,"en retard","en retard")+'</small>':'')+'</span><span class="fp_cb">'+(window.FACTLOT2?'<button type="button" class="o" data-fcli="'+esc(c.cle)+'" data-aide="Ouvre la fiche du client : coordonnées, n° d’entreprise, Peppol, domiciliation, solde, toutes ses factures et « Nouvelle facture pour ce client ».">Fiche du client</button>':'')+'<button type="button" class="o" data-cli="'+esc(c.nom)+'" data-aide="Ouvre la liste des factures de ce client.">Voir ses factures</button></span></div>';}).join("")+'</div>':'<p class="fp_vide">Aucun client ne correspond.</p>');}
 
 /* ---------- relances ---------- */
 function chargerRelances(){if(!$("fp_rel"))return;sb.rpc("acrb_factures_relances").then(function(x){if(x.error||!x.data||!x.data.a_partir){REL={local:true,erreur:x.error&&!absent(x.error)?x.error.message:""};}else REL=x.data;dessinerRelances();},function(){REL={local:true};dessinerRelances();});}
@@ -392,8 +397,8 @@ function dessinerNumeros(){var z=$("fp_num");if(!z)return;var G={},autres=0,y=St
     '<p class="fp_note">La base attribue les numéros elle-même, à l’émission, une suite par année et par type ; personne ne peut en choisir ni en effacer un. Une erreur se corrige par une note de crédit.</p>';}
 
 /* ---------- entrée ---------- */
-function toutDessiner(){dessinerTableau();dessinerListe();dessinerClients();dessinerNumeros();if(REL)dessinerRelances();chargerRelances();if(OUV){if(trouve(OUV))montrer(OUV);else fermer(true);}}
+function toutDessiner(){dessinerTableau();dessinerListe();dessinerClients();dessinerNumeros();if(REL)dessinerRelances();chargerRelances();if(OUV){if(trouve(OUV))montrer(OUV);else fermer(true);}if(window.FACTLOT2)FACTLOT2.donnees(FS);}
 window.FACTPRO={init:function(s,ctx){sb=s;X=ctx||{};poser();suivreAdresse();},
   donnees:function(L){FS=L||[];poser();Object.keys(E.sel).forEach(function(k){if(!trouve(k))delete E.sel[k];});toutDessiner();suivreAdresse();},
-  ouvrir:ouvrir,trouve:trouve,etat:function(){return E;},dire:dire};
+  ouvrir:ouvrir,trouve:trouve,etat:function(){return E;},dire:dire,liste:function(){return FS;}};
 })();

@@ -4,7 +4,8 @@
    Expose window.DOCACRB = { AS, pdf(blocs, titre), actions(conteneur, blob, nom, options), propre(texte) }.
    Blocs : h, h2, h3, p, pb, pi, li, kv, table, encadre, r, r2, sig, saut, sp, grand (titre centré), pc (paragraphe centré), qr (code QR).
    Option opt.emetteur = { nom, sous, ligne, pied } : document d'une autre organisation (commerçant, société) préparé sur la
-   plateforme ; même mise en page, sans le logo ni l'identité de l'ACRB. Sans cette option, rien ne change. */
+   plateforme ; même mise en page, sans le logo ni l'identité de l'ACRB. Sans cette option, rien ne change.
+   Option opt.langue = "nl" (demande 110, lot 2) : en-tête, pied et pagination en néerlandais (le nom légal de l'association reste en français). */
 (function(){
 var AS={
   nom:"Association des Commerçants des rues de Brabant, Liedts et Gallait",
@@ -36,8 +37,8 @@ function chargerPolices(){if(POL.p)return POL.p;var b=(AS.logo||"").replace(/img
 function propre(t){return String(t==null?"":t).replace(/\r/g,"").replace(/« /g,"«\u00a0").replace(/ »/g,"\u00a0»").replace(/ ([:;!?])/g,"\u00a0$1").replace(/./gu,function(c){if(REMPL[c]!=null)return REMPL[c];var k=c.charCodeAt(0);if(UNI&&UNI.has(c.codePointAt(0)))return c;if(c.length>1)return "";if(k===10||(k>=32&&k<=126)||(k>=160&&k<=255)||WIN.has(k))return c;
   var n=c.normalize("NFD").replace(/[̀-ͯ]/g,"");return /^[\x20-\x7e]$/.test(n)?n:"";});}
 
-async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=window.PDFLib,doc=await L.PDFDocument.create();
-  doc.setTitle(propre(titre));doc.setAuthor(E?propre(E.nom):AS.abr);doc.setCreator("Plateforme de gestion de l'ACRB");doc.setProducer("ACRB");doc.setLanguage("fr-BE");
+async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,NL=opt.langue==="nl",L=window.PDFLib,doc=await L.PDFDocument.create();
+  doc.setTitle(propre(titre));doc.setAuthor(E?propre(E.nom):AS.abr);doc.setCreator("Plateforme de gestion de l'ACRB");doc.setProducer("ACRB");doc.setLanguage(NL?"nl-BE":"fr-BE");
   var F,B,I;UNI=null;
   try{var pb=await chargerPolices();doc.registerFontkit(window.fontkit);F=await doc.embedFont(pb[0],{subset:true});B=await doc.embedFont(pb[1],{subset:true});I=await doc.embedFont(pb[2],{subset:true});UNI=new Set(F.getCharacterSet());}
   catch(e){UNI=null;F=await doc.embedFont(L.StandardFonts.Helvetica);B=await doc.embedFont(L.StandardFonts.HelveticaBold);I=await doc.embedFont(L.StandardFonts.HelveticaOblique);}
@@ -52,9 +53,9 @@ async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=windo
       var le=num===1?H-HAUT:H-74;page.drawRectangle({x:M,y:le,width:W-2*M,height:1.6,color:c(ROUGE)});y=le-26;return;}
     var nom=num===1?wrap(AS.nom,B,11.5,W-M-x):[AS.nom];
     nom.forEach(function(l){page.drawText(propre(l),{x:x,y:yy,size:num===1?11.5:8.5,font:B,color:c(ROUGE)});yy-=num===1?14:11;});
-    if(num===1){page.drawText(propre(AS.abr+" · "+AS.forme),{x:x,y:yy,size:8.5,font:F,color:c(GRIS)});yy-=11;
+    if(num===1){page.drawText(propre(AS.abr+" · "+(NL?"vereniging zonder winstoogmerk":AS.forme)),{x:x,y:yy,size:8.5,font:F,color:c(GRIS)});yy-=11;
       page.drawText(propre(AS.devise),{x:x,y:yy,size:8.5,font:I,color:c(ROUGE)});yy-=11;
-      page.drawText(propre("N° d'entreprise "+AS.num+" · Siège : "+AS.siege),{x:x,y:yy,size:7.6,font:F,color:c(GRIS)});}
+      page.drawText(propre((NL?"Ondernemingsnummer ":"N° d'entreprise ")+AS.num+(NL?" · Zetel: ":" · Siège : ")+AS.siege),{x:x,y:yy,size:7.6,font:F,color:c(GRIS)});}
     var ligne=num===1?H-HAUT:H-74;
     page.drawRectangle({x:M,y:ligne,width:W-2*M,height:1.6,color:c(ROUGE)});
     y=ligne-26;}
@@ -89,7 +90,7 @@ async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=windo
     else txt(tq,B,12,{centre:true,gap:6});
     if(b.legende)txt(b.legende,F,9.5,{centre:true,couleur:GRIS,gap:8});}
   entete();
-  if(opt.reference||opt.date){var r=[opt.reference?"Réf. "+opt.reference:"",opt.date||""].filter(Boolean).join(" · ");txt(r,F,8.5,{droite:true,couleur:GRIS,gap:4});}
+  if(opt.reference||opt.date){var r=[opt.reference?(NL?"Ref. ":"Réf. ")+opt.reference:"",opt.date||""].filter(Boolean).join(" · ");txt(r,F,8.5,{droite:true,couleur:GRIS,gap:4});}
   blocs.forEach(function(b){
     if(b.h){y-=4;txt(b.h,B,14,{couleur:ROUGE,gap:10});}
     else if(b.h2){y-=6;place(80);txt(b.h2,B,11,{couleur:ROUGE,gap:5});}
@@ -113,9 +114,9 @@ async function pdf(blocs,titre,opt){opt=opt||{};var E=opt.emetteur||null,L=windo
   var pied=(blocs.filter(function(b){return b.f;})[0]||{}).f;
   var pages=doc.getPages();pages.forEach(function(pg,i){
     pg.drawLine({start:{x:M,y:BAS-18},end:{x:W-M,y:BAS-18},thickness:.5,color:c(FILET)});
-    pg.drawText(E?propre(E.pied||E.nom).slice(0,150):propre(AS.abr+" · N° d'entreprise "+AS.num+" · "+AS.siege+" · "+AS.rpm),{x:M,y:BAS-30,size:6.8,font:F,color:c(GRIS)});
+    pg.drawText(E?propre(E.pied||E.nom).slice(0,150):propre(AS.abr+(NL?" · Ondernemingsnummer ":" · N° d'entreprise ")+AS.num+" · "+AS.siege+" · "+(NL?"RPR Brussel, Franstalige ondernemingsrechtbank":AS.rpm)),{x:M,y:BAS-30,size:6.8,font:F,color:c(GRIS)});
     if(pied){var pl=wrap(pied,F,6.8,W-2*M-50);pl.slice(0,2).forEach(function(l,k){pg.drawText(l,{x:M,y:BAS-40-k*8.5,size:6.8,font:F,color:c(GRIS)});});}
-    var pn="Page "+(i+1)+" / "+pages.length;pg.drawText(pn,{x:W-M-F.widthOfTextAtSize(pn,7.5),y:BAS-30,size:7.5,font:B,color:c(ROUGE)});});
+    var pn=(NL?"Pagina ":"Page ")+(i+1)+" / "+pages.length;pg.drawText(pn,{x:W-M-F.widthOfTextAtSize(pn,7.5),y:BAS-30,size:7.5,font:B,color:c(ROUGE)});});
   return new Blob([await doc.save()],{type:"application/pdf"});}
 
 /* Barre d'actions commune : aperçu, télécharger, imprimer, partager, enregistrer au registre. Chaque bouton confirme ce qu'il a fait, à côté de lui. */
