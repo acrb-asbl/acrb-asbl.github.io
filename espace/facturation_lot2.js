@@ -4,7 +4,8 @@
      #/finances/articles         catalogue des prestations : cotisations (Paramètres), journée commerçante, articles libres (réglage facture_articles)
      #/finances/relances         + scénario de relances automatiques (J+7 aimable, J+21 ferme, J+45 lettre), « ce qui part demain », pause par client,
                                    lettres à préparer (le battement quotidien est un script sans IA : serveur/acrb-relances/relances.py)
-     #/finances/export-comptable journal des ventes et encaissements d'une période (CSV) et archive ZIP des PDF, faite dans le navigateur
+     #/finances/export-comptable journal des ventes et encaissements d'une période (CSV), archive ZIP des PDF faite dans le navigateur,
+                                   et journal des achats reçus par Peppol (bce/achats.js, demande 115)
    Droits : la base décide. Gestes d'argent et de relance : trésorier seul (body.treso) ; le catalogue : conseil et trésorier ; le reste se lit.
    Sans les fonctions de bce/facturation_lot2.sql, l'écran se replie sur ce que la liste des factures contient déjà.
    Expose window.FACTLOT2 = { init(sb, {roles}), donnees(FS), ficheClient(cle), zip(fichiers) }. */
@@ -185,11 +186,12 @@ function poserExport(){var z=$("fl_exp"),d=new Date(),y=d.getFullYear(),mo=[],tr
     '<div id="fl_ers"></div>'+
     '<div class="fl_act"><button type="button" class="btn" data-x="journal" data-aide="Télécharge le journal des ventes de la période en CSV (Excel) : une ligne par facture et note de crédit, avec numéro, date, client, n° d’entreprise, montant, état et date de paiement.">Journal des ventes (CSV)</button>'+
     '<button type="button" class="btn o" data-x="enc" data-aide="Télécharge en CSV les paiements reçus pendant la période (date de paiement dans la période), quelle que soit la date de la facture.">Encaissements (CSV)</button>'+
+    '<button type="button" class="btn o" data-x="achats" data-aide="Télécharge en CSV le journal des achats de la période : les factures et notes de crédit reçues des fournisseurs par Peppol (date de facture dans la période), avec fournisseur, n° de TVA, hors TVA, TVA, total et état. Réservé au trésorier, à l’administrateur et au conseil.">Journal des achats (CSV)</button>'+
     '<button type="button" class="btn o" data-x="zip" data-aide="Fabrique dans le navigateur une archive ZIP avec le PDF officiel de chaque pièce de la période et le journal des ventes. Rien n’est envoyé.">Archive des PDF (ZIP)</button></div>'+
     '<div class="fl_prog" id="fl_prog" role="status"></div>';
   $("fl_per").onchange=function(){EXP.per=this.value;z.querySelectorAll("[data-p]").forEach(function(l){l.hidden=l.dataset.p!==EXP.per;});resumeExport();};
   ["fl_mois","fl_tri","fl_an","fl_du","fl_au"].forEach(function(i){$(i).addEventListener("change",resumeExport);});
-  z.addEventListener("click",function(e){var b=e.target.closest("button[data-x]");if(!b)return;var k=b.dataset.x;if(k==="journal")csvJournal();else if(k==="enc")csvEnc();else if(k==="zip")archive(b);});}
+  z.addEventListener("click",function(e){var b=e.target.closest("button[data-x]");if(!b)return;var k=b.dataset.x;if(k==="journal")csvJournal();else if(k==="enc")csvEnc();else if(k==="zip")archive(b);else if(k==="achats"){if(!window.ACHATS){prog("Le journal des achats Peppol n’est pas chargé.",1);return;}window.ACHATS.journal(bornes()).then(function(r){prog(r.t,r.bad);});}});}
 function bornes(){var p=EXP.per,du,au,lib;if(p==="mois"){var m=$("fl_mois").value,y=+m.slice(0,4),mm=+m.slice(5,7);du=m+"-01";au=iso(new Date(y,mm,0));lib=m;}
   else if(p==="tri"){var t=$("fl_tri").value,ya=+t.slice(0,4),q=+t.slice(-1);du=iso(new Date(ya,(q-1)*3,1));au=iso(new Date(ya,q*3,0));lib=t;}
   else if(p==="an"){var a=$("fl_an").value;du=a+"-01-01";au=a+"-12-31";lib=a;}else{du=$("fl_du").value;au=$("fl_au").value;lib=du+"_"+au;}
