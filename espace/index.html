@@ -561,10 +561,13 @@ function loadCA(user){var who=user.user_metadata&&user.user_metadata.full_name||
   render();}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var INV=(location.search.match(/[?&]invit=([0-9a-f]{32})/)||[])[1]||null,INVERR=null;try{if(INV)localStorage.setItem("acrb_invit",INV);else INV=localStorage.getItem("acrb_invit");}catch(e){}
-function refresh(){sb.auth.getSession().then(function(r){var sess=r.data.session;
-  if(!sess){show(null,[]);if(INV){document.getElementById("who_b").textContent="Vous avez reçu une invitation de l’ACRB";document.getElementById("who_s").textContent="Connectez-vous avec votre compte Google, quel qu’il soit : votre accès s’ouvre aussitôt.";}return;}
+/* La connexion déclenche plusieurs événements à l'ouverture (session initiale, connexion, jeton renouvelé) : sans garde, toute la page se réinitialisait trois fois et lançait trois fois chaque lecture, ce qui ralentissait la base jusqu'à 30 s (06/12/2026). Désormais : un seul rafraîchissement à la fois, et on ne redessine que si la personne ou ses rôles changent. */
+var R_EN_COURS=false,R_ENCORE=false,R_CLE=null;
+function refreshFin(){R_EN_COURS=false;if(R_ENCORE){R_ENCORE=false;refresh();}}
+function refresh(){if(R_EN_COURS){R_ENCORE=true;return;}R_EN_COURS=true;sb.auth.getSession().then(function(r){var sess=r.data.session;
+  if(!sess){R_CLE=null;refreshFin();show(null,[]);if(INV){document.getElementById("who_b").textContent="Vous avez reçu une invitation de l’ACRB";document.getElementById("who_s").textContent="Connectez-vous avec votre compte Google, quel qu’il soit : votre accès s’ouvre aussitôt.";}return;}
   var p=INV?sb.rpc("acrb_invitation_utiliser",{p_token:INV}).then(function(x){if(x.error)INVERR=x.error.message;INV=null;try{localStorage.removeItem("acrb_invit");}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}):Promise.resolve();
-  p.then(function(){return sb.rpc("acrb_mes_roles");}).then(function(x){var tr=x.data||[];window.TOUS_ROLES=tr;var vu=vueRole(tr);show(sess.user,vu?[vu]:tr);bandeauRoles(tr,vu);if(INVERR)document.getElementById("who_s").textContent="Invitation non valide : "+INVERR;});});}
+  p.then(function(){return sb.rpc("acrb_mes_roles");}).then(function(x){var tr=x.data||[];window.TOUS_ROLES=tr;var vu=vueRole(tr),cle=sess.user.id+"|"+tr.join(",")+"|"+(vu||"");refreshFin();if(cle===R_CLE&&!INVERR)return;R_CLE=cle;show(sess.user,vu?[vu]:tr);bandeauRoles(tr,vu);if(INVERR)document.getElementById("who_s").textContent="Invitation non valide : "+INVERR;}).catch(function(e){refreshFin();console.error(e);});},function(e){refreshFin();console.error(e);});}
 document.getElementById("gbtn").addEventListener("click",function(){sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:acrbBase()}});});
 document.getElementById("out").addEventListener("click",function(){sb.auth.signOut().then(refresh);});
 sb.auth.onAuthStateChange(function(ev,sess){acrbClean();if(ev==="SIGNED_IN"||ev==="INITIAL_SESSION"||ev==="SIGNED_OUT"||ev==="TOKEN_REFRESHED")refresh();});refresh();
