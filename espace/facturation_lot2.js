@@ -34,7 +34,7 @@ function aller(h){if(window.ESPNAV&&location.hash!==h){try{history.pushState(nul
 function confirme(b,txt){if(b.dataset.pret){delete b.dataset.pret;return true;}b.dataset.pret="1";b.dataset.lib=b.textContent;b.textContent=txt;setTimeout(function(){if(b.dataset.pret){delete b.dataset.pret;b.textContent=b.dataset.lib;}},8000);return false;}
 
 var STYLE=
-'.fl_g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 6px}.fl_k{border:1px solid var(--line);border-top:3px solid var(--navy);background:#fff;padding:10px 12px;min-width:0}.fl_k span{display:block;font:700 12.5px "Libre Franklin",Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}'+
+'.fl_ok{margin:4px 0;padding:8px 12px;background:#eaf6ee;border-left:4px solid #1d7a3e;font-size:15px}.fl_ko{margin:4px 0;padding:8px 12px;background:#fdecec;border-left:4px solid #af2b2b;font-size:15px;overflow-wrap:anywhere}.fl_g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 6px}.fl_k{border:1px solid var(--line);border-top:3px solid var(--navy);background:#fff;padding:10px 12px;min-width:0}.fl_k span{display:block;font:700 12.5px "Libre Franklin",Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}'+
 '.fl_k b{display:block;font:800 19px/1.2 "Libre Franklin",Arial,sans-serif;color:var(--navy);overflow-wrap:anywhere}.fl_k.out{border-top-color:var(--brick)}.fl_k.out b{color:var(--brick)}.fl_k.ok{border-top-color:var(--green)}'+
 '.fl_fl{display:grid;gap:6px}.fl_fl button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);padding:9px 10px;cursor:pointer;font:inherit;color:inherit;min-height:44px}'+
 '.fl_fl button:hover{background:#fafbfc}.fl_fl b{font:800 14.5px "Libre Franklin",Arial,sans-serif;color:var(--navy);display:block;overflow-wrap:anywhere}.fl_fl small{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.fl_fl .m{font:800 15px "Libre Franklin",Arial,sans-serif;white-space:nowrap}'+
@@ -235,12 +235,47 @@ function zip(fichiers){var parts=[],cd=[],off=0,enc=new TextEncoder(),d=new Date
   var cdl=cd.reduce(function(s,a){return s+a.length;},0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(4,0,true);z.setUint16(6,0,true);z.setUint16(8,fichiers.length,true);z.setUint16(10,fichiers.length,true);z.setUint32(12,cdl,true);z.setUint32(16,off,true);z.setUint16(20,0,true);
   return new Blob(parts.concat(cd,[new Uint8Array(z.buffer)]),{type:"application/zip"});}
 
+/* ======================= Peppol : état et essai (demande 117, 06/12) ======================= */
+/* Le trésorier voit si la plateforme est reliée au point d'accès (Recommand), si l'envoi est allumé, et peut faire un essai :
+   une pièce fictive « ESSAI-… » produite par le vrai facturier part à l'ACRB elle-même par le réseau Peppol, puis revient dans
+   Finances › Achats reçus par Peppol. Aucune facture réelle n'est touchée, aucun client ne reçoit rien. */
+var PP={diag:null,essai:null,en:false};
+function ppPeutVoir(){return ROLES.indexOf("tresorier")>=0||ROLES.indexOf("admin")>=0||ROLES.indexOf("fondateur")>=0;}
+function dessinerPeppol(){var z=$("fl_peppol");if(!z)return;if(!ppPeutVoir()){z.innerHTML='<p class="soon">Réservé au trésorier et à l’administrateur.</p>';return;}
+  var d=PP.diag,act=!!(window.FACTURIER&&FACTURIER.peppolActif&&FACTURIER.peppolActif()),etat;
+  if(!d)etat='<p class="soon">Vérification de la connexion…</p>';
+  else if(d.ok)etat='<p class="fl_ok">Relié au point d’accès Peppol : <b>'+esc(d.nom||"ACRB")+'</b>'+(d.numero?' (n° '+esc(d.numero)+')':'')+'. Boîte de réception joignable'+(d.non_lus!=null?' — '+d.non_lus+' document(s) en attente':'')+'.</p>';
+  else etat='<p class="fl_ko">Pas encore relié : '+esc(d.erreur||("réponse "+(d.statut_societe||"inconnue")))+'.</p>';
+  var e=PP.essai,re="";
+  if(e)re=e.ok?'<p class="fl_ok">Essai réussi le '+esc(e.le)+' : la pièce '+esc(e.numero)+' est partie par le réseau Peppol'+(e.retour?' et elle est revenue dans « Achats reçus par Peppol » ('+esc(e.retour)+')':'')+'.</p>'
+    :'<p class="fl_ko">Essai refusé : '+esc((e.erreurs||[]).join(" ; ")||e.erreur||"raison inconnue")+'</p>';
+  z.innerHTML=etat+'<p style="margin:6px 0 10px;font-size:14.5px">Envoi des factures aux clients par Peppol : <b>'+(act?"allumé":"éteint")+'</b>. '+(act?"Le bouton « Envoyer par Peppol » apparaît sur chaque facture d’un client qui a un numéro d’entreprise.":"Il s’allume quand le compte réel est prêt ; d’ici là, les factures partent en PDF par courriel.")+'</p>'+
+    '<div class="docs"><button type="button" class="btn o" id="fl_pp_diag" data-aide="Vérifie la connexion au point d’accès Peppol, sans rien envoyer.">Vérifier la connexion</button> '+
+    '<button type="button" class="btn" id="fl_pp_essai"'+(PP.en?' disabled':'')+' data-aide="Envoie une facture fictive « ESSAI » de 1 € à l’ACRB elle-même par le réseau Peppol, puis la relève. Aucun client ne reçoit rien.">'+(PP.en?"Essai en cours…":"Faire un essai d’envoi")+'</button></div>'+re;
+  $("fl_pp_diag").onclick=ppDiag;$("fl_pp_essai").onclick=ppEssai;}
+function ppAppel(corps){return sb.functions.invoke("acrb-peppol-envoi",{body:corps}).then(function(x){if(x.error){var c=x.error.context;return c&&c.json?c.json().catch(function(){return{ok:false,erreur:String(x.error.message||x.error)};}):{ok:false,erreur:String(x.error.message||x.error)};}return x.data||{};},function(e){return{ok:false,erreur:String(e&&e.message||e)};});}
+function ppDiag(){PP.diag=null;dessinerPeppol();return ppAppel({action:"diag"}).then(function(d){PP.diag=d||{ok:false};dessinerPeppol();});}
+function ppEssai(){if(PP.en)return;PP.en=true;dessinerPeppol();var j=new Date(),n="ESSAI-"+j.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(j.getHours()).padStart(2,"0")+String(j.getMinutes()).padStart(2,"0");
+  var f={id:0,numero:n,type:"facture",montant:1,statut:"ouverte",date_emission:j.toISOString().slice(0,10),echeance:new Date(Date.now()+30*864e5).toISOString().slice(0,10),communication:"",
+    client:{nom:"ACRB asbl (essai)",bce:"0468701030",peppol_ok:true},lignes:[{designation:"Essai d’envoi Peppol depuis le facturier — ne pas payer",quantite:1,prix:1,total:1}]};
+  var xml;try{xml=FACTURIER.ublXml(f);}catch(e){PP.en=false;PP.essai={ok:false,erreur:"le facturier n’a pas pu fabriquer le fichier ("+(e.message||e)+")"};dessinerPeppol();return;}
+  ppAppel({action:"essai",xml:xml}).then(function(r){var le=new Date().toLocaleString("fr-BE");PP.essai={ok:!!r.ok,numero:n,le:le,erreurs:r.erreurs,erreur:r.erreur};
+    if(!r.ok){PP.en=false;dessinerPeppol();return;}
+    /* la pièce revient par la relève : on la relève tout de suite, puis on la marque « contestée — essai » pour qu'elle ne soit jamais payée */
+    return new Promise(function(ok){setTimeout(ok,6000);}).then(function(){return sb.functions.invoke("acrb-peppol-recu",{body:{action:"relever"}});}).then(function(x){var d=(x&&x.data)||{},t=(d.resultats||[]).filter(function(y){return y.numero===n;})[0];
+      if(!t){PP.essai.retour="pas encore revenue, la relève automatique la prendra dans l’heure";return;}PP.essai.retour="reçue";
+      return sb.rpc("acrb_achats_liste").then(function(l){var L=(l.data&&(l.data.achats||l.data))||[],a=(Array.isArray(L)?L:[]).filter(function(y){return y.numero===n;})[0];
+        if(a)return sb.rpc("acrb_achat_statut",{p_id:a.id,p_statut:"contestee",p_note:"Facture d’essai Peppol — ne pas payer"}).then(function(){PP.essai.retour="reçue et marquée « contestée — essai »";});});})
+      .catch(function(){PP.essai.retour=PP.essai.retour||"relève à vérifier";}).then(function(){PP.en=false;dessinerPeppol();});});}
+function suivrePeppol(){if(/^#\/finances\/reglages-facturation/.test(location.hash)&&$("fl_peppol")&&!PP.diag&&ppPeutVoir())ppDiag();else dessinerPeppol();}
+window.addEventListener("hashchange",suivrePeppol);
+
 /* ======================= entrée ======================= */
 function chargerReg(){return sb.rpc("acrb_facturation_reglages").then(function(x){if(x.error||!x.data)throw x.error||new Error("vide");REG=x.data;},function(){
     return sb.from("acrb_reglages").select("cle,valeur").in("cle",["cotisations","journees_tirage","facture_articles","relances_auto"]).then(function(y){var r={cotisations:{},articles:[],relances:null};((y&&y.data)||[]).forEach(function(z){if(z.cle==="cotisations")r.cotisations=z.valeur||{};if(z.cle==="journees_tirage"&&z.valeur)r.journee_externe=z.valeur.droit_externe_eur;if(z.cle==="facture_articles")r.articles=(z.valeur||{}).articles||[];if(z.cle==="relances_auto")r.relances=z.valeur;});
       r.relances=Object.assign({actif:false,niveaux:[{jours:7,ton:"aimable"},{jours:21,ton:"ferme"},{jours:45,ton:"lettre"}],pauses:{}},r.relances||{});REG=r;},function(){REG={cotisations:{},articles:[],relances:{actif:false,niveaux:niveaux(),pauses:{}}};});})
   .then(function(){dessinerArticles();dessinerRelances();});}
-window.FACTLOT2={init:function(s,o){sb=s;ROLES=(o&&o.roles)||window.MES_ROLES||[];poser();chargerReg().then(chargerPrev);suivre();},
+window.FACTLOT2={init:function(s,o){sb=s;ROLES=(o&&o.roles)||window.MES_ROLES||[];poser();chargerReg().then(chargerPrev);suivre();suivrePeppol();},
   donnees:function(L){FS=L||[];poser();resumeExport();if(REG){dessinerArticles();chargerPrev();}if(OUVC){if(piecesDe(OUVC).length)montrer(OUVC);else fermer(true);}suivre();},
   ficheClient:ficheClient,cleClient:cleClient,zip:zip};
 })();
