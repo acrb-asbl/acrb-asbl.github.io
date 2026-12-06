@@ -103,9 +103,10 @@ function depot(){var d=$("bq_depot");if(!d||d.dataset.t===String(TRESO))return;d
 function lire(essai){return sb.rpc("acrb_banque_liste").then(function(x){
     if(x.error&&essai<2&&(x.error.code==="42501"||/permission denied/i.test(x.error.message||"")))return new Promise(function(r){setTimeout(r,essai?2000:800);}).then(function(){return lire(essai+1);});return x;});}
 var TOUR=0;/* une réponse plus ancienne que la dernière demande est ignorée (la page peut s’initialiser plusieurs fois) */
+function TYPE_LIB(t){return t==="achat"?"Facture d’achat ":t==="note_credit"?"Note de crédit ":"Facture ";}
 function charger(){var moi=++TOUR;return lire(0).then(function(x){if(moi!==TOUR)return;
     if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le rapprochement bancaire n’est pas encore installé dans la base : il manque bce/banque.sql.":"Liste des mouvements indisponible : "+x.error.message);return;}
-    var d=x.data||{};ABS=false;L=d.mouvements||[];IMP=d.imports||[];PART=d.partiels||[];OUV=d.ouvertes||{factures:[],achats:[]};TRESO=!!d.tresorier;depot();dessiner();},
+    var d=x.data||{};ABS=false;L=d.mouvements||[];IMP=d.imports||[];PART=d.partiels||[];OUV=d.ouvertes||{factures:[],achats:[],notes_credit:[]};TRESO=!!d.tresorier;depot();dessiner();},
   function(e){if(moi!==TOUR)return;dessiner("Liste des mouvements indisponible : "+(e&&e.message||e));});}
 function filtre(m){if(!E.q)return true;var q=E.q.toLowerCase().trim(),c=m.cible||{};
   var t=[m.contrepartie_nom,m.contrepartie_iban,m.communication,m.communication_structuree,m.reference,c.numero,c.nom,catLib(m.categorie),String(m.montant).replace(".",","),m.montant,fmt(m.date)].join(" ").toLowerCase();
@@ -131,7 +132,7 @@ function dessiner(erreur){var z=$("bq_list");if(!z)return;
   var t=$("bq_tabs");if(t)t.innerHTML=ONGLETS.map(function(o){var n=o[0]==="tous"?L.length:L.filter(function(m){return m.statut===o[0];}).length;return '<button type="button" role="tab" data-o="'+o[0]+'" aria-selected="'+(!E.conf&&E.imp==null&&E.onglet===o[0])+'" data-aide="'+esc(o[2])+'">'+esc(o[1])+' <span class="n">'+n+'</span></button>';}).join("");
   var fl=$("bq_filtre");if(fl){var lib=E.conf?"Correspondances certaines à valider":E.imp!=null?"Mouvements de l’extrait « "+((IMP.filter(function(i){return String(i.id)===String(E.imp);})[0]||{}).nom_fichier||"?")+" »":"";
     fl.innerHTML=lib?'<div class="bq_filtre"><span>'+esc(lib)+'</span><button type="button" data-aide="Retire le filtre du cadran et revient aux onglets.">Tout voir</button></div>':"";}
-  var pa=$("bq_part");if(pa)pa.innerHTML=PART.length?'<div class="bq_part"><b>Payées en partie ('+PART.length+')</b>'+PART.map(function(p){return '<div>'+(p.cible==="achat"?"Facture d’achat ":"Facture ")+esc(p.numero||"?")+' · '+esc(p.nom||"")+' : '+esc(eur(p.deja))+' payés sur '+esc(eur(p.montant))+' — reste '+esc(eur((+p.montant||0)-(+p.deja||0)))+'</div>';}).join("")+'</div>':"";
+  var pa=$("bq_part");if(pa)pa.innerHTML=PART.length?'<div class="bq_part"><b>Payées en partie ('+PART.length+')</b>'+PART.map(function(p){return '<div>'+TYPE_LIB(p.cible)+esc(p.numero||"?")+' · '+esc(p.nom||"")+' : '+esc(eur(p.deja))+' payés sur '+esc(eur(p.montant))+' — reste '+esc(eur((+p.montant||0)-(+p.deja||0)))+'</div>';}).join("")+'</div>':"";
   if(window.ESPNAV&&ESPNAV.badge)ESPNAV.badge("c_fbq",V.length+K.length);
   if(erreur){z.innerHTML='<div class="bq_vide">'+esc(erreur)+'</div>';return;}
   var T=vue();
@@ -140,7 +141,7 @@ function dessiner(erreur){var z=$("bq_list");if(!z)return;
   if(OUVERT){var o=document.querySelector('.bq_m[data-id="'+OUVERT.id+'"]');if(o)ouvrirForm(o,OUVERT.k);else OUVERT=null;}}
 
 function cibleTxt(m){var c=m.cible;if(!c)return "";var reste=(+c.montant||0)-(+c.deja||0),part=c.statut!=="payee"&&(+c.deja||0)>0;
-  return (m.propose_type==="achat"?"Facture d’achat ":"Facture ")+esc(c.numero||"?")+(c.nom?" · "+esc(c.nom):"")+" · "+esc(eur(c.montant))+
+  return TYPE_LIB(m.propose_type)+esc(c.numero||"?")+(c.nom?" · "+esc(c.nom):"")+" · "+esc(eur(c.montant))+
     (part?' <span class="bq_tag part">payée en partie : '+esc(eur(c.deja))+' sur '+esc(eur(c.montant))+'</span>':c.statut==="payee"&&m.statut==="rapproche"?' <span class="bq_tag rapproche">payée</span>':(m.statut==="a_valider"&&(+c.deja||0)>0?" · reste dû "+esc(eur(reste)):""));}
 function ligne(m){var mt=+m.montant||0,c=m.cible,h='<div class="bq_m '+esc(m.statut)+(m.confiance?" "+esc(m.confiance):"")+'" data-id="'+esc(m.id)+'">';
   h+='<div class="bq_h"><span class="d">'+esc(fmt(m.date))+'</span><span class="q"><b>'+esc(m.contrepartie_nom||(mt<0?"Sortie":"Entrée")+" sans contrepartie")+'</b><small>'+
@@ -166,11 +167,11 @@ function ouvrirForm(el,k){var m=trouve(el.dataset.id),x=el.querySelector(".bq_x"
   if(k==="classer"){x.className="bq_x";x.innerHTML='<label>Catégorie<select data-f="cat" data-aide="La nature de ce mouvement sans facture : elle sert au comptable.">'+CAT.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===(m.categorie_suggeree||(+m.montant>0?"cotisation":"frais_bancaires"))?" selected":"")+'>'+esc(c[1])+'</option>';}).join("")+'</select></label>'+
       '<label>Note (facultative, obligatoire pour « Autre »)<input data-f="note" maxlength="300" placeholder="ex. subside journée commerçante" data-aide="Quelques mots pour le comptable : de quoi s’agit-il ?"></label>'+
       '<button type="button" class="p" data-k="classer_ok" data-aide="Enregistre la catégorie : le mouvement passe dans « Classés ».">Enregistrer</button><button type="button" data-k="fermer" data-aide="Referme sans rien changer.">Fermer</button>';}
-  else{var src=+m.montant>0?(OUV.factures||[]):(OUV.achats||[]),mt=Math.abs(+m.montant||0);
+  else{var src=+m.montant>0?(OUV.factures||[]).map(function(f){return Object.assign({t:"facture"},f);}):(OUV.achats||[]).map(function(f){return Object.assign({t:"achat"},f);}).concat((OUV.notes_credit||[]).map(function(f){return Object.assign({t:"note_credit"},f);})),mt=Math.abs(+m.montant||0);
     src=src.slice().sort(function(a,b){return Math.abs((+a.reste||0)-mt)-Math.abs((+b.reste||0)-mt);}).slice(0,60);
-    x.className="bq_x un";x.innerHTML=src.length?'<label>'+(+m.montant>0?"Facture à encaisser":"Facture d’achat à payer")+'<select data-f="cible" data-aide="Les factures encore ouvertes, de la plus proche du montant à la plus éloignée.">'+src.map(function(f){return '<option value="'+esc(f.id)+'">'+esc((f.numero||"?")+" · "+(f.nom||"")+" · reste "+eur(f.reste)+(Math.abs((+f.reste||0)-mt)<0.005?" (montant exact)":""))+'</option>';}).join("")+'</select></label>'+
+    x.className="bq_x un";x.innerHTML=src.length?'<label>'+(+m.montant>0?"Facture à encaisser":"Facture d’achat à payer ou note de crédit à rembourser")+'<select data-f="cible" data-aide="Les factures encore ouvertes, de la plus proche du montant à la plus éloignée.">'+src.map(function(f){return '<option value="'+esc(f.t+":"+f.id)+'">'+esc((f.t==="note_credit"?"Note de crédit ":"")+(f.numero||"?")+" · "+(f.nom||"")+" · reste "+eur(f.reste)+(Math.abs((+f.reste||0)-mt)<0.005?" (montant exact)":""))+'</option>';}).join("")+'</select></label>'+
       '<button type="button" class="p" data-k="autre_ok" data-aide="Relie ce mouvement à la facture choisie : elle passe payée (ou payée en partie) à la date du mouvement. Annulable.">Rapprocher</button><button type="button" data-k="fermer" data-aide="Referme sans rien changer.">Fermer</button>'
-      :'<p class="bq_note" style="margin:0">Aucune facture '+(+m.montant>0?"à encaisser":"d’achat à payer")+' en ce moment.</p><button type="button" data-k="fermer" data-aide="Referme.">Fermer</button>';}
+      :'<p class="bq_note" style="margin:0">Aucune pièce '+(+m.montant>0?"à encaisser":"à payer ni note de crédit à rembourser")+' en ce moment.</p><button type="button" data-k="fermer" data-aide="Referme.">Fermer</button>';}
   var s=x.querySelector("select,input");if(s)s.focus();}
 function apres(el,promesse,ok){var bs=el.querySelectorAll("button");bs.forEach(function(b){b.disabled=true;});fdire(el,"Enregistrement…");
   return promesse.then(function(x){if(x.error){bs.forEach(function(b){b.disabled=false;});fdire(el,"Refusé : "+x.error.message,1);return;}OUVERT=null;dire(ok(x.data||{}));return charger();},
@@ -183,7 +184,7 @@ function clic(e){var b=e.target.closest("button[data-k]");if(!b||!TRESO)return;v
     if(cat==="autre"&&note.length<3){fdire(el,"Pour « Autre », écrivez en quelques mots de quoi il s’agit.",1);el.querySelector('[data-f="note"]').focus();return;}
     apres(el,sb.rpc("acrb_banque_classer",{p_id:m.id,p_categorie:cat,p_note:note||null}),function(){return "Classé : "+catLib(cat)+".";});}
   else if(k==="autre_ok"){var s=el.querySelector('[data-f="cible"]');if(!s)return;
-    apres(el,sb.rpc("acrb_banque_rapprocher",{p_id:m.id,p_cible:+m.montant>0?"facture":"achat",p_cible_id:+s.value}),function(d){return "Rapproché : "+(d.numero||"facture")+(d.payee?" payée.":" payée en partie.");});}
+    apres(el,sb.rpc("acrb_banque_rapprocher",{p_id:m.id,p_cible:s.value.split(":")[0],p_cible_id:+s.value.split(":")[1]}),function(d){var nc=d.cible==="note_credit";return "Rapproché : "+(d.numero||"facture")+(d.payee?(nc?" remboursée.":" payée."):(nc?" remboursée en partie.":" payée en partie."));});}
   else if(k==="annuler"){if(!confirme(b,m.statut==="rapproche"?"Confirmer l’annulation":"Confirmer"))return;
     apres(el,sb.rpc("acrb_banque_annuler",{p_id:m.id}),function(d){return m.statut==="rapproche"?"Rapprochement annulé"+(d.facture_rouverte?" : la facture est rouverte.":"."):"Classement annulé.";});}}
 function validerCertains(b){if(PRET)return;var n=L.filter(function(m){return m.statut==="a_valider"&&m.confiance==="certain";}).length;if(!n)return;
@@ -228,7 +229,7 @@ function texteJournal(T){var imp={};IMP.forEach(function(i){imp[i.id]=i.nom_fich
   var t=[["Journal","Date","Date valeur","Montant","Devise","Contrepartie","IBAN contrepartie","Communication","Référence bancaire","Compte ACRB","État","Pièce","N° de pièce","Tiers de la pièce","Catégorie","Note","Validé par","Validé le","Extrait importé"].join(";")];
   T.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))||a.id-b.id;}).forEach(function(m){var c=m.cible||{},lie=m.statut==="rapproche";
     t.push(["BQ",fmt(m.date),fmt(m.date_valeur),m2(m.montant),m.devise||"EUR",m.contrepartie_nom,m.contrepartie_iban,m.communication_structuree||m.communication,m.reference,m.compte,ETAT[m.statut]||m.statut,
-      lie?(m.propose_type==="achat"?"Facture d'achat":"Facture"):"",lie?c.numero:"",lie?c.nom:"",m.statut==="classe"?catLib(m.categorie):"",m.note,m.traite_par,m.traite_le?fmtH(m.traite_le):"",imp[m.import_id]||""].map(cellule).join(";"));});
+      lie?TYPE_LIB(m.propose_type).trim().replace(/’/g,"'"):"",lie?c.numero:"",lie?c.nom:"",m.statut==="classe"?catLib(m.categorie):"",m.note,m.traite_par,m.traite_le?fmtH(m.traite_le):"",imp[m.import_id]||""].map(cellule).join(";"));});
   return "﻿"+t.join("\r\n");}
 function journalCsv(){if(!L.length){dire("Aucun mouvement à exporter : importez d’abord un extrait.",1);return;}
   var u=URL.createObjectURL(new Blob([texteJournal(L)],{type:"text/csv;charset=utf-8"})),x=document.createElement("a"),d=new Date();
