@@ -14,7 +14,7 @@ var CSS='.nv{position:sticky;top:0;z-index:30;background:#fff;border:1px solid v
 '.nv .r1,.nv .r2{display:flex;flex-wrap:wrap;gap:2px}'+
 '.nv .r1 a{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;text-decoration:none;color:#222;font:700 15px "Libre Franklin",Arial,sans-serif;border-bottom:3px solid transparent;white-space:nowrap}'+
 '.nv .r1 a.on{border-bottom-color:var(--brick,#b23a2b);color:var(--navy,#14233c)}.nv .r1 a .n{font:600 12px "Source Sans 3",sans-serif;color:var(--muted,#5f6675)}'+
-'.nv .r2{border-top:1px solid var(--line,#dfe3ea);background:#f7f8fa;padding:6px 8px;gap:6px}.nv .r2[hidden]{display:none}'+
+'.nv .r2{border-top:1px solid var(--line,#dfe3ea);background:#f7f8fa;padding:6px 8px;gap:6px;flex-wrap:wrap}.nv .r2[hidden]{display:none}'+'.nv{box-shadow:0 6px 14px -6px rgba(20,35,60,.28)}'+
 '.nv .r2 a{flex:0 0 auto;min-height:38px;display:flex;align-items:center;padding:0 12px;border:1px solid #c6ccd6;background:#fff;color:#222;text-decoration:none;font:600 14px "Source Sans 3",sans-serif;white-space:nowrap}'+
 '.nv .r2 a.on{background:var(--navy,#14233c);border-color:var(--navy,#14233c);color:#fff}'+
 '.nv .bd,.nvh .tl .bd{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--brick,#b23a2b);color:#fff;font:700 12px/18px "Libre Franklin",Arial,sans-serif;text-align:center;margin-left:6px}.nv .r2 a.on .bd{background:#fff;color:var(--brick,#b23a2b)}'+
@@ -37,8 +37,8 @@ var CSS='.nv{position:sticky;top:0;z-index:30;background:#fff;border:1px solid v
 '.nvl-t b{font:800 15px/1.2 "Libre Franklin",Arial,sans-serif;color:var(--navy,#14233c)}.nvl-t small{font-size:13px;line-height:1.3;color:var(--muted,#5f6675)}.nvl-t small.u{color:var(--brick,#b23a2b);font-weight:700}.nvl-t small.d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'+
 '.nvl-t .bd{position:absolute;top:10px;right:10px;margin:0;min-width:24px;padding:0 7px;border-radius:12px;background:var(--brick,#b23a2b);color:#fff;font:700 13px/22px "Libre Franklin",Arial,sans-serif;text-align:center}'+
 '@media(max-width:700px){.nvl-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nvl-t{min-height:120px;padding:12px}.nvl-hi{font-size:19px}}'+
-'.nvh .vide{color:var(--muted,#5f6675);font-size:15px}'+
-'@media(max-width:700px){.nv .r1{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.nv .r1 a{justify-content:center;padding:0 4px;font-size:14px;min-height:44px}.nv .r1 a .n{display:none}.nv .r2{flex-wrap:wrap;overflow-x:visible}.nv .r2 a{min-height:36px;padding:0 10px;font-size:13.5px}}';
+'.nvh .vide{color:var(--muted,#5f6675);font-size:15px}'+'body{padding-bottom:84px}'+
+'@media(max-width:700px){.nv .r1{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.nv .r1 a{justify-content:center;padding:0 4px;font-size:14px;min-height:44px}.nv .r1 a .n{display:none}.nv{position:relative}.nv .r2{flex-wrap:wrap;overflow-x:visible}.nv .r2 a{min-height:36px;padding:0 10px;font-size:13.5px}}';
 
 
 /* Icônes des fenêtres de l'accueil (traits simples, sans police d'icônes) et couleur par section */
@@ -109,7 +109,7 @@ function rendre(){
   cur={s:sk,r:rk};
   bar.innerHTML='<div class="r1"><a href="#/accueil"'+(sk==="accueil"?' class="on" aria-current="page"':'')+' data-aide="Revient à l’accueil : toutes vos rubriques en tuiles et une recherche pour aller droit au but.">Accueil</a>'+ss.map(function(s){return '<a href="#/'+s.k+'"'+(s.k===sk?' class="on" aria-current="page"':'')+' data-aide="'+esc("Ouvre la section « "+s.l+" » : "+s.rs.map(function(r){return r.l;}).join(", ")+".")+'">'+esc(s.l)+(s.rs.length>1?' <span class="n">'+s.rs.length+'</span>':'')+bd(bdS(s))+'</a>';}).join("")+'</div>'+
     '<div class="r2"'+(S&&S.rs.length>1?'':' hidden')+'>'+(S?S.rs.map(function(r){return '<a href="#/'+S.k+'/'+r.k+'"'+(r.k===rk?' class="on" aria-current="true"':'')+' data-nav-card="'+esc(r.el.id||"")+'" data-aide="'+esc(r.d||("Ouvre la rubrique « "+r.l+" »."))+'">'+esc(r.l)+bd(+B[r.el.id]||0)+'</a>';}).join(""):"")+'</div>';
-  var on=bar.querySelector(".r1 a.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}
+  var on=bar.querySelector(".r1 a.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}/* menu collant allégé (capture du 05/12) : quand on descend, seule la rangée des sous-onglets de la section reste visible */var colle=function(){var z=bar.querySelector(".r2"),r1=bar.querySelector(".r1");var h=(z&&!z.hidden&&r1&&innerWidth>700)?r1.offsetHeight+4:0;bar.style.top=(-h)+"px";};colle();if(!bar._rz){bar._rz=1;window.addEventListener("resize",colle);}
   var vis=R?R.el:null;
   toutes().forEach(function(e){if(e===home)return;e.classList.toggle("nv-off",e!==vis);});
   home.hidden=sk!=="accueil";
