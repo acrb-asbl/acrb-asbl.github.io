@@ -33,7 +33,11 @@ function absent(e){var m=String(e&&(e.message||e.code)||e||"");return /PGRST202|
 function moisLib(m){var M=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],p=String(m).split("-");return M[+p[1]-1]+" "+p[0];}
 function poste(code){var P=(D&&D.postes)||(CL&&CL.postes)||[];return P.filter(function(p){return p.code===code;})[0]||{code:code,libelle:code};}
 function dire(t,bad){var m=$("cp_msg");if(m){m.textContent=t||"";m.className="cp_msg"+(bad?" bad":"");}}
-function rpc(n,a){return sb.rpc(n,a||{}).then(function(x){if(x.error)throw x.error;return x.data;});}
+/* La session Google est parfois rétablie quelques instants après l'ouverture de la page : un appel parti trop tôt part sans jeton (rôle anonyme, « permission denied »). On attend donc la session avant chaque appel, et on retente une fois si le refus vient de là. */
+function session(){return sb&&sb.auth&&sb.auth.getSession?sb.auth.getSession().catch(function(){}):Promise.resolve();}
+function refusAnon(e){return e&&(e.code==="42501"||/permission denied/i.test(e.message||""));}
+function rpc(n,a){var go=function(){return sb.rpc(n,a||{}).then(function(x){if(x.error)throw x.error;return x.data;});};
+  return session().then(go).catch(function(e){if(!refusAnon(e))throw e;return new Promise(function(r){setTimeout(r,800);}).then(session).then(go);});}
 
 var STYLE=
 '.cp_top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:2px 0 12px}.cp_top label{display:grid;gap:3px;font-size:13px;color:var(--muted)}'+
@@ -96,9 +100,10 @@ function poser(){if(!$("cp_style")){var st=document.createElement("style");st.id
 
 /* ======================= données ======================= */
 function visible(){return /^#\/finances\/comptes-annuels/.test(location.hash);}
-function charger(){if(!sb)return;dire("");CHARGE=true;
-  return Promise.all([rpc("acrb_compta_etat",{p_annee:E.an}),rpc("acrb_compta_budget_lire",{p_annee:E.an+1}),rpc("acrb_compta_tresorerie",{p_mois:6}),rpc("acrb_compta_classement")]).then(function(r){
-    D=r[0];BU=r[1];TR=r[2];CL=r[3];ECR=!!(D&&D.peut_ecrire);dessiner();},function(e){D=null;var v=$("cp_vue");if(v)v.innerHTML='<div class="cp_vide">'+esc(absent(e)?"Le module des comptes annuels n’est pas encore installé dans la base : il manque bce/comptes_annuels.sql.":"Comptes indisponibles : "+(e.message||e))+'</div>';$("cp_kpi").innerHTML="";$("cp_tabs").innerHTML="";});}
+var TOUR=0;
+function charger(){if(!sb)return;dire("");CHARGE=true;var moi=++TOUR;
+  return Promise.all([rpc("acrb_compta_etat",{p_annee:E.an}),rpc("acrb_compta_budget_lire",{p_annee:E.an+1}),rpc("acrb_compta_tresorerie",{p_mois:6}),rpc("acrb_compta_classement")]).then(function(r){if(moi!==TOUR)return;
+    D=r[0];BU=r[1];TR=r[2];CL=r[3];ECR=!!(D&&D.peut_ecrire);dessiner();},function(e){if(moi!==TOUR)return;D=null;var v=$("cp_vue");if(v)v.innerHTML='<div class="cp_vide">'+esc(absent(e)?"Le module des comptes annuels n’est pas encore installé dans la base : il manque bce/comptes_annuels.sql.":"Comptes indisponibles : "+(e.message||e))+'</div>';$("cp_kpi").innerHTML="";$("cp_tabs").innerHTML="";});}
 function lignes(f){return ((D&&D.lignes)||[]).filter(f||function(){return true;});}
 
 function dessiner(){if(!D)return;var c=D.controle||{},ko=c.ecart!=null&&+c.ecart!==0;

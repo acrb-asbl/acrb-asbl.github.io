@@ -99,10 +99,14 @@ function depot(){var d=$("bq_depot");if(!d||d.dataset.t===String(TRESO))return;d
   lb.addEventListener("drop",function(e){var x=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(x)importer(x);});}
 
 /* ======================= données ======================= */
-function charger(){return sb.rpc("acrb_banque_liste").then(function(x){
+/* Attendre la session Google avant de lire : un appel parti avant elle est refusé (rôle anonyme). Une seule nouvelle tentative si c'est ce refus. */
+function lire(essai){return (sb.auth&&sb.auth.getSession?sb.auth.getSession().catch(function(){}):Promise.resolve()).then(function(){return sb.rpc("acrb_banque_liste");}).then(function(x){
+    if(x.error&&!essai&&(x.error.code==="42501"||/permission denied/i.test(x.error.message||"")))return new Promise(function(r){setTimeout(r,800);}).then(function(){return lire(1);});return x;});}
+var TOUR=0;/* une réponse plus ancienne que la dernière demande est ignorée (la page peut s’initialiser plusieurs fois) */
+function charger(){var moi=++TOUR;return lire(0).then(function(x){if(moi!==TOUR)return;
     if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le rapprochement bancaire n’est pas encore installé dans la base : il manque bce/banque.sql.":"Liste des mouvements indisponible : "+x.error.message);return;}
     var d=x.data||{};ABS=false;L=d.mouvements||[];IMP=d.imports||[];PART=d.partiels||[];OUV=d.ouvertes||{factures:[],achats:[]};TRESO=!!d.tresorier;depot();dessiner();},
-  function(e){dessiner("Liste des mouvements indisponible : "+(e&&e.message||e));});}
+  function(e){if(moi!==TOUR)return;dessiner("Liste des mouvements indisponible : "+(e&&e.message||e));});}
 function filtre(m){if(!E.q)return true;var q=E.q.toLowerCase().trim(),c=m.cible||{};
   var t=[m.contrepartie_nom,m.contrepartie_iban,m.communication,m.communication_structuree,m.reference,c.numero,c.nom,catLib(m.categorie),String(m.montant).replace(".",","),m.montant,fmt(m.date)].join(" ").toLowerCase();
   return t.indexOf(q)>=0||t.replace(/\s/g,"").indexOf(q.replace(/\s/g,""))>=0;}
