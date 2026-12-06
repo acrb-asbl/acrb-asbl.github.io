@@ -399,6 +399,8 @@ function dessinerNumeros(){var z=$("fp_num");if(!z)return;var G={},autres=0,y=St
 /* ---------- entrée ---------- */
 function toutDessiner(){dessinerTableau();dessinerListe();dessinerClients();dessinerNumeros();if(REL)dessinerRelances();chargerRelances();if(OUV){if(trouve(OUV))montrer(OUV);else fermer(true);}if(window.FACTLOT2)FACTLOT2.donnees(FS);}
 window.FACTPRO={init:function(s,ctx){sb=s;X=ctx||{};poser();suivreAdresse();},
+  /* ouvre Finances › Factures sur un onglet et un filtre (cadrans des autres rubriques, signalement 9 du 05/12) */
+  liste:function(o,extra){E.onglet=o||"";E.an="";E.q="";E.extra=extra||null;aller("#/finances/factures");dessinerListe();},
   donnees:function(L){FS=L||[];poser();Object.keys(E.sel).forEach(function(k){if(!trouve(k))delete E.sel[k];});toutDessiner();suivreAdresse();},
   ouvrir:ouvrir,trouve:trouve,etat:function(){return E;},dire:dire,liste:function(){return FS;}};
 })();

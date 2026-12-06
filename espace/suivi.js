@@ -69,8 +69,11 @@
   function abCharger(q){sb.rpc("acrb_abonnes_liste",{p_q:q||null}).then(function(x){var b=$("ab_list");if(x.error){if(b)b.innerHTML='<p class="soon">Liste indisponible : '+esc(x.error.message)+'</p>';return;}
     var d=obj(x.data);AB.l=arr(d.lignes);AB.c=obj(d.compte);abDessiner();});}
   function abVus(){return AB.l.filter(function(a){return AB.vue==="tous"||abEtat(a)===AB.vue||(AB.vue==="desinscrit"&&abEtat(a)==="efface");});}
+  /* cadrans cliquables (signalement 9 du 05/12) : chaque chiffre ouvre la liste qu’il compte ; second clic = tout */
+  ["inscrit","desinscrit","efface"].forEach(function(v){if(window.CADRANS)CADRANS.sur("ab_vue_"+v,function(){AB.vue=AB.vue===v?"tous":v;var s=$("ab_vue");if(s)s.value=AB.vue;abDessiner();if(window.CADRANS)CADRANS.vers($("ab_list"));});});
   function abDessiner(apres){var k=$("ab_k"),b=$("ab_list");if(!b)return;var c=AB.c;
-    k.innerHTML='<div class="kpi"><b>'+(+c.inscrits||0)+'</b><span>inscrits aujourd’hui</span></div><div class="kpi"><b>'+(+c.desinscrits||0)+'</b><span>désinscrits</span></div><div class="kpi"><b>'+(+c.effaces||0)+'</b><span>données effacées</span></div>';
+    var kp=function(v,n,t,a){return '<div class="kpi bascule'+(AB.vue===v?' on':'')+'" data-cadran="ab_vue_'+v+'" data-cadran-aide="'+a+'"><b>'+n+'</b><span>'+t+'</span></div>';};
+    k.innerHTML=kp("inscrit",+c.inscrits||0,"inscrits aujourd’hui","Montre les personnes inscrites aujourd’hui.")+kp("desinscrit",+c.desinscrits||0,"désinscrits","Montre les personnes désinscrites.")+kp("efface",+c.effaces||0,"données effacées","Montre les inscriptions dont les données ont été effacées.");
     var l=abVus();
     if(!AB.l.length)b.innerHTML='<p class="soon">'+(AB.q?'Personne ne correspond à « '+esc(AB.q)+' ».':'Aucune inscription pour l’instant. Elles arrivent ici depuis le formulaire « Recevoir les nouvelles » du site de l’association et de Shopping Brabant.')+'</p>';
     else if(!l.length)b.innerHTML='<p class="soon">'+(AB.vue==="inscrit"?"Aucune personne inscrite en ce moment ; choisissez « Tous » pour voir les désinscrits.":"Aucune personne dans cette liste.")+'</p>';
@@ -121,7 +124,7 @@
     if(gestion&&$("c_sig")){$("c_sig").hidden=false;sgCharger();}
     if(gestion&&$("c_abo")){$("c_abo").hidden=false;
       $("ab_box").innerHTML='<div class="su_k" id="ab_k"></div><form class="su_t" id="ab_q"><input type="search" id="ab_qi" placeholder="Rechercher une adresse, un nom, une organisation" data-aide="Tapez une partie de l’adresse e-mail, du nom ou de l’organisation, puis « Rechercher »."><button class="btn" type="submit" data-aide="Cherche parmi toutes les inscriptions, désinscrits compris.">Rechercher</button>'+
-        '<select id="ab_vue" data-aide="Choisissez qui afficher : les personnes inscrites aujourd’hui, les désinscrites, ou tout le monde."><option value="inscrit">Inscrits</option><option value="desinscrit">Désinscrits et effacés</option><option value="tous">Tous</option></select>'+
+        '<select id="ab_vue" data-aide="Choisissez qui afficher : les personnes inscrites aujourd’hui, les désinscrites, ou tout le monde."><option value="inscrit">Inscrits</option><option value="desinscrit">Désinscrits et effacés</option><option value="efface">Données effacées</option><option value="tous">Tous</option></select>'+
         '<button class="btn o" type="button" id="ab_csv" data-aide="Télécharge la liste affichée dans un fichier ouvrable avec Excel. Les données effacées n’y figurent jamais. Aucun courriel ne part d’ici.">Exporter (CSV)</button></form><div class="soon" id="ab_n" role="status"></div><div class="calist" id="ab_list"><p class="soon">Chargement…</p></div>';
       $("ab_q").onsubmit=function(e){e.preventDefault();AB.q=$("ab_qi").value.trim();abCharger(AB.q);};
       $("ab_vue").onchange=function(){AB.vue=this.value;abDessiner();};$("ab_csv").onclick=abExporter;abCharger(null);}

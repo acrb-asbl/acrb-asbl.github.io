@@ -6,7 +6,7 @@
    « Marquer payée » et l'annulation d'un paiement : trésorier seul, avec double confirmation. Rien n'est envoyé à personne d'ici.
    Expose window.ACHATS = { init(sb, {roles}), journal(bornes) } ; journal() sert aussi à l'export comptable (bce/facturation_lot2.js). */
 (function(){
-var sb=null,ROLES=[],L=[],TRESO=false,RELEVE=null,E={onglet:"a_verifier",q:""},OUV=null,PRET=false,ABS=false,URLS={};
+var sb=null,ROLES=[],L=[],TRESO=false,RELEVE=null,E={onglet:"a_verifier",q:"",per:null},OUV=null,PRET=false,ABS=false,URLS={};
 var ONGLETS=[["a_verifier","À vérifier","Les factures arrivées par Peppol que personne n’a encore contrôlées : vérifiez le fournisseur, le montant et la pièce, puis validez ou contestez."],
   ["validee","Validées","Les factures contrôlées et acceptées, à payer par le trésorier."],["payee","Payées","Les factures payées, avec la date du paiement et qui l’a noté."],
   ["contestee","Contestées","Les factures refusées, avec le motif : à régler avec le fournisseur (note de crédit ou facture corrigée)."]];
@@ -72,7 +72,7 @@ function poser(){if(!$("ah_style")){var st=document.createElement("style");st.id
       '<div class="ah_g" id="ah_kpi"></div><div class="ah_tabs" id="ah_tabs" role="tablist" aria-label="État des factures d’achat"></div>'+
       '<div class="ah_bar"><input type="search" id="ah_q" placeholder="Rechercher un fournisseur, un numéro, un montant…" aria-label="Rechercher une facture d’achat" data-aide="Filtre la liste de l’onglet par fournisseur, numéro de facture, n° de TVA, communication ou montant."><button type="button" class="btn o" id="ah_csv" data-aide="Télécharge en CSV (Excel) le journal des achats de l’année en cours, pour le comptable : une ligne par facture ou note de crédit reçue. Les autres périodes : Finances › Export comptable.">Journal des achats de l’année (CSV)</button></div>'+
       '<div class="ah_l" id="ah_list"></div><div class="ah_msg" id="ah_msg" role="status"></div>';
-    $("ah_tabs").onclick=function(e){var t=e.target.closest("button[data-o]");if(!t)return;E.onglet=t.dataset.o;dessiner();};
+    $("ah_tabs").onclick=function(e){var t=e.target.closest("button[data-o]");if(!t)return;E.onglet=t.dataset.o;E.per=null;dessiner();};
     $("ah_q").oninput=function(){E.q=this.value;dessiner();};
     $("ah_list").onclick=function(e){var b=e.target.closest("button[data-id]");if(b)ouvrir(b.dataset.id);};
     $("ah_releve").onclick=relever;
@@ -90,14 +90,14 @@ function dessiner(erreur){var z=$("ah_list");if(!z)return;
     'Relève automatique toutes les heures · dernière le <b>'+esc(fmtH(r.le))+'</b>'+(r.ok===false?' · <span class="no">en échec : '+esc(r.erreur||"point d’accès injoignable")+'</span>':' · '+esc(pl(+r.nouveaux||0,"nouvelle facture","nouvelles factures")));}
   var now=new Date(),mois=iso(now).slice(0,7),an=mois.slice(0,4),ok=L.filter(function(a){return a.statut!=="contestee";});
   var M=ok.filter(function(a){return dateDe(a).slice(0,7)===mois;}),Y=ok.filter(function(a){return dateDe(a).slice(0,4)===an;}),V=L.filter(function(a){return a.statut==="a_verifier";}),P=L.filter(function(a){return a.statut==="validee";});
-  var k=$("ah_kpi");if(k)k.innerHTML='<div class="ah_k out"><span>À vérifier</span><b>'+esc(eur(somme(V)))+'</b><small>'+esc(pl(V.length,"facture"))+'</small></div>'+
-    '<div class="ah_k"><span>Achats du mois</span><b>'+esc(eur(somme(M)))+'</b><small>'+esc(pl(M.length,"pièce"))+' · hors contestées</small></div>'+
-    '<div class="ah_k"><span>Achats de l’année</span><b>'+esc(eur(somme(Y)))+'</b><small>'+esc(pl(Y.length,"pièce"))+' · '+an+'</small></div>'+
-    '<div class="ah_k ok"><span>Reste à payer</span><b>'+esc(eur(somme(P)))+'</b><small>'+esc(pl(P.length,"facture validée","factures validées"))+'</small></div>';
-  var t=$("ah_tabs");if(t)t.innerHTML=ONGLETS.map(function(o){var n=L.filter(function(a){return a.statut===o[0];}).length;return '<button type="button" role="tab" data-o="'+o[0]+'" aria-selected="'+(E.onglet===o[0])+'"'+(o[0]==="a_verifier"&&n?' class="out"':'')+' data-aide="'+esc(o[2])+'">'+esc(o[1])+' <span class="n">'+n+'</span></button>';}).join("");
+  var k=$("ah_kpi");if(k)k.innerHTML='<div class="ah_k out'+(!E.per&&E.onglet==="a_verifier"?" on":"")+'" data-cadran="ah_o_a_verifier" data-cadran-aide="Montre les factures à vérifier."><span>À vérifier</span><b>'+esc(eur(somme(V)))+'</b><small>'+esc(pl(V.length,"facture"))+'</small></div>'+
+    '<div class="ah_k bascule'+(E.per==="mois"?" on":"")+'" data-cadran="ah_p_mois" data-cadran-aide="Montre les achats du mois, hors contestées."><span>Achats du mois</span><b>'+esc(eur(somme(M)))+'</b><small>'+esc(pl(M.length,"pièce"))+' · hors contestées</small></div>'+
+    '<div class="ah_k bascule'+(E.per==="an"?" on":"")+'" data-cadran="ah_p_an" data-cadran-aide="Montre les achats de l’année, hors contestées."><span>Achats de l’année</span><b>'+esc(eur(somme(Y)))+'</b><small>'+esc(pl(Y.length,"pièce"))+' · '+an+'</small></div>'+
+    '<div class="ah_k ok'+(!E.per&&E.onglet==="validee"?" on":"")+'" data-cadran="ah_o_validee" data-cadran-aide="Montre les factures validées qui restent à payer."><span>Reste à payer</span><b>'+esc(eur(somme(P)))+'</b><small>'+esc(pl(P.length,"facture validée","factures validées"))+'</small></div>';
+  var t=$("ah_tabs");if(t)t.innerHTML=ONGLETS.map(function(o){var n=L.filter(function(a){return a.statut===o[0];}).length;return '<button type="button" role="tab" data-o="'+o[0]+'" aria-selected="'+(!E.per&&E.onglet===o[0])+'"'+(o[0]==="a_verifier"&&n?' class="out"':'')+' data-aide="'+esc(o[2])+'">'+esc(o[1])+' <span class="n">'+n+'</span></button>';}).join("");
   if(window.ESPNAV&&ESPNAV.badge)ESPNAV.badge("c_fach",V.length);
   if(erreur){z.innerHTML='<div class="ah_vide">'+esc(erreur)+'</div>';return;}
-  var T=L.filter(function(a){return a.statut===E.onglet&&filtre(a);});
+  var T=E.per?ok.filter(function(a){return (E.per==="mois"?dateDe(a).slice(0,7)===mois:dateDe(a).slice(0,4)===an)&&filtre(a);}):L.filter(function(a){return a.statut===E.onglet&&filtre(a);});
   if(!T.length){z.innerHTML='<div class="ah_vide">'+(E.q?"Aucune facture ne correspond à la recherche dans cet onglet.":E.onglet==="a_verifier"?(L.length?"Rien à vérifier : toutes les factures reçues ont été traitées.":"Aucune facture reçue par Peppol pour l’instant. Elles arriveront ici toutes seules, dès qu’un fournisseur enverra une facture à l’ACRB (0208:0468701030)."):"Aucune facture dans cet onglet.")+'</div>';return;}
   z.innerHTML=T.map(function(a){var ret=enRetard(a);return '<button type="button" class="'+esc(a.statut)+'" data-id="'+esc(a.id)+'" data-aide="Ouvre la fiche de cette facture : la pièce en PDF, les lignes, les fichiers et la décision.">'+
     '<span><b>'+esc(a.fournisseur_nom||"Fournisseur inconnu")+'</b><small>'+(nc(a)?"Note de crédit ":"Facture ")+esc(a.numero||"sans numéro")+' · du '+esc(fmt(dateDe(a)))+(a.echeance&&a.statut!=="payee"?' · échéance '+esc(fmt(a.echeance)):"")+(a.statut==="payee"&&a.paye_le?' · payée le '+esc(fmt(a.paye_le)):"")+'</small></span>'+
@@ -183,4 +183,9 @@ function journal(b){if(!sb)return Promise.resolve({t:"Journal des achats Peppol 
     telecharger(new Blob([texteJournal(T)],{type:"text/csv;charset=utf-8"}),"journal-achats-acrb-"+b.lib+".csv");return {t:"Journal des achats téléchargé : "+pl(T.length,"ligne")+" ("+eur(somme(T.filter(function(a){return a.statut!=="contestee";})))+" hors contestées)."};});}
 
 window.ACHATS={init:function(s,o){sb=s;ROLES=(o&&o.roles)||window.MES_ROLES||[];poser();charger();},journal:journal,texteJournal:texteJournal,lireListe:function(){return L;}};
+/* cadrans des achats (signalement 9 du 05/12) : chaque total ouvre les factures qu’il additionne */
+(function(){if(!window.CADRANS)return;var va=function(){var z=document.getElementById("ah_list");if(z)CADRANS.vers(z);};
+  ["a_verifier","validee"].forEach(function(o){CADRANS.sur("ah_o_"+o,function(){E.onglet=o;E.per=null;dessiner();va();});});
+  ["mois","an"].forEach(function(p){CADRANS.sur("ah_p_"+p,function(){E.per=E.per===p?null:p;dessiner();va();});});})();
 })();
+
