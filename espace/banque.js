@@ -99,9 +99,9 @@ function depot(){var d=$("bq_depot");if(!d||d.dataset.t===String(TRESO))return;d
   lb.addEventListener("drop",function(e){var x=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(x)importer(x);});}
 
 /* ======================= données ======================= */
-/* Attendre la session Google avant de lire : un appel parti avant elle est refusé (rôle anonyme). Une seule nouvelle tentative si c'est ce refus. */
-function lire(essai){return (sb.auth&&sb.auth.getSession?sb.auth.getSession().catch(function(){}):Promise.resolve()).then(function(){return sb.rpc("acrb_banque_liste");}).then(function(x){
-    if(x.error&&!essai&&(x.error.code==="42501"||/permission denied/i.test(x.error.message||"")))return new Promise(function(r){setTimeout(r,800);}).then(function(){return lire(1);});return x;});}
+/* Un appel parti avant le rétablissement de la session est refusé (rôle anonyme) : on retente deux fois. Pas de la lecture de session de supabase-js : la page démarre depuis onAuthStateChange, où cet appel bloque pour toujours. */
+function lire(essai){return sb.rpc("acrb_banque_liste").then(function(x){
+    if(x.error&&essai<2&&(x.error.code==="42501"||/permission denied/i.test(x.error.message||"")))return new Promise(function(r){setTimeout(r,essai?2000:800);}).then(function(){return lire(essai+1);});return x;});}
 var TOUR=0;/* une réponse plus ancienne que la dernière demande est ignorée (la page peut s’initialiser plusieurs fois) */
 function charger(){var moi=++TOUR;return lire(0).then(function(x){if(moi!==TOUR)return;
     if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le rapprochement bancaire n’est pas encore installé dans la base : il manque bce/banque.sql.":"Liste des mouvements indisponible : "+x.error.message);return;}

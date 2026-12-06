@@ -33,11 +33,9 @@ function absent(e){var m=String(e&&(e.message||e.code)||e||"");return /PGRST202|
 function moisLib(m){var M=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],p=String(m).split("-");return M[+p[1]-1]+" "+p[0];}
 function poste(code){var P=(D&&D.postes)||(CL&&CL.postes)||[];return P.filter(function(p){return p.code===code;})[0]||{code:code,libelle:code};}
 function dire(t,bad){var m=$("cp_msg");if(m){m.textContent=t||"";m.className="cp_msg"+(bad?" bad":"");}}
-/* La session Google est parfois rétablie quelques instants après l'ouverture de la page : un appel parti trop tôt part sans jeton (rôle anonyme, « permission denied »). On attend donc la session avant chaque appel, et on retente une fois si le refus vient de là. */
-function session(){return sb&&sb.auth&&sb.auth.getSession?sb.auth.getSession().catch(function(){}):Promise.resolve();}
+/* La session Google est parfois rétablie quelques instants après l'ouverture de la page : un appel parti trop tôt part sans jeton (rôle anonyme, « permission denied »). On retente alors deux fois. Surtout pas la lecture de session de supabase-js ici : la page démarre depuis onAuthStateChange, où cet appel bloque pour toujours (verrou de supabase-js). */
 function refusAnon(e){return e&&(e.code==="42501"||/permission denied/i.test(e.message||""));}
-function rpc(n,a){var go=function(){return sb.rpc(n,a||{}).then(function(x){if(x.error)throw x.error;return x.data;});};
-  return session().then(go).catch(function(e){if(!refusAnon(e))throw e;return new Promise(function(r){setTimeout(r,800);}).then(session).then(go);});}
+function rpc(n,a,essai){essai=essai||0;return sb.rpc(n,a||{}).then(function(x){if(x.error)throw x.error;return x.data;}).catch(function(e){if(!refusAnon(e)||essai>=2)throw e;return new Promise(function(r){setTimeout(r,essai?2000:800);}).then(function(){return rpc(n,a,essai+1);});});}
 
 var STYLE=
 '.cp_top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:2px 0 12px}.cp_top label{display:grid;gap:3px;font-size:13px;color:var(--muted)}'+
