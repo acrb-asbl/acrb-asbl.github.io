@@ -198,7 +198,7 @@ function ublXml(f){var a=AS(),c=clientDe(f),nc=+f.montant<0,L=lignesDe(f),tag=nc
   '  <cac:PostalAddress><cbc:StreetName>Quai des Usines 160</cbc:StreetName><cbc:CityName>Bruxelles</cbc:CityName><cbc:PostalZone>1000</cbc:PostalZone><cac:Country><cbc:IdentificationCode>BE</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n'+
   '  <cac:PartyLegalEntity><cbc:RegistrationName>'+xml(a.nom)+'</cbc:RegistrationName><cbc:CompanyID schemeID="0208">'+bce+'</cbc:CompanyID></cac:PartyLegalEntity>\n'+
   '  <cac:Contact><cbc:ElectronicMail>'+xml(a.courriel)+'</cbc:ElectronicMail></cac:Contact>\n </cac:Party></cac:AccountingSupplierParty>\n'+
-  ' <cac:AccountingCustomerParty><cac:Party>\n'+(cb?'  <cbc:EndpointID schemeID="0208">'+cb+'</cbc:EndpointID>\n':(c.email?'  <cbc:EndpointID schemeID="EM">'+xml(c.email)+'</cbc:EndpointID>\n':''))+
+  ' <cac:AccountingCustomerParty><cac:Party>\n'+(cb?'  <cbc:EndpointID schemeID="0208">'+cb+'</cbc:EndpointID>\n':'')+
   '  <cac:PartyName><cbc:Name>'+xml(c.nom)+'</cbc:Name></cac:PartyName>\n'+
   '  <cac:PostalAddress>'+(c.rue?'<cbc:StreetName>'+xml(c.rue)+'</cbc:StreetName>':'')+(c.commune?'<cbc:CityName>'+xml(c.commune)+'</cbc:CityName>':'')+(c.cp?'<cbc:PostalZone>'+xml(c.cp)+'</cbc:PostalZone>':'')+'<cac:Country><cbc:IdentificationCode>'+xml(c.pays||"BE")+'</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n'+
   '  <cac:PartyLegalEntity><cbc:RegistrationName>'+xml(c.nom)+'</cbc:RegistrationName>'+(cb?'<cbc:CompanyID schemeID="0208">'+cb+'</cbc:CompanyID>':'')+'</cac:PartyLegalEntity>\n'+
@@ -212,7 +212,10 @@ function ublXml(f){var a=AS(),c=clientDe(f),nc=+f.montant<0,L=lignesDe(f),tag=nc
     '<cac:Item><cbc:Name>'+xml(String(l.designation).slice(0,200))+'</cbc:Name><cac:ClassifiedTaxCategory><cbc:ID>O</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory></cac:Item>'+
     '<cac:Price><cbc:PriceAmount currencyID="EUR">'+m(l.prix)+'</cbc:PriceAmount></cac:Price></cac:'+lt+'>\n';});
   return o+'</'+tag+'>\n';}
-function ubl(f){var x=ublXml(f);telecharger(new Blob([x],{type:"application/xml"}),(+f.montant<0?"Note-de-credit-":"Facture-")+f.numero+".xml");
+/* Peppol ne s'adresse qu'aux entreprises : sans numéro d'entreprise du client, aucun fichier n'est produit (règles officielles PEPPOL-EN16931-R010 et R219,
+   vérifiées par t/peppol/valider_facturier.mjs) ; l'ancien repli sur l'adresse de courriel (schéma « EM ») est refusé par le réseau (CL008). */
+function ubl(f){if(!clientDe(f).bce){msg("Ce client n’a pas de numéro d’entreprise : le fichier Peppol ne sert qu’entre entreprises. Envoyez-lui le PDF par courriel.","bad");return null;}
+  var x=ublXml(f);telecharger(new Blob([x],{type:"application/xml"}),(+f.montant<0?"Note-de-credit-":"Facture-")+f.numero+".xml");
   sb.rpc("acrb_facture_peppol_noter",{p_id:f.id,p:{fichier:"ubl-bis3"}}).then(function(){});msg("Fichier Peppol de "+f.numero+" téléchargé.","ok");return x;}
 
 function peppolEnvoyer(f){if(!f)return Promise.resolve(null);var c=clientDe(f);if(!c.bce){msg("Ce client n’a pas de numéro d’entreprise : envoyez la facture par courriel.","bad");return Promise.resolve(null);}
