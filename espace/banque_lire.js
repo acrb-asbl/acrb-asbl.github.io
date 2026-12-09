@@ -199,7 +199,19 @@ function lireLignes(L,nom,format){
     var prem=desc?avecSolde[avecSolde.length-1]:avecSolde[0];R.solde_ouverture=arrondi(prem.solde-prem.montant);R.date_ouverture=prem.date;void tri;}
   bornes(R);if(!R.date_cloture)R.date_cloture=R.date_au;
   return R;}
+/* relevé XML camt.053 (ISO 20022) : lu par bce/banque_camt.js (fiche usine ACRB-0812-02), remis au format commun */
+function estCamt(t){return /^\s*</.test(t)&&/BkToCstmrStmt/.test(t.slice(0,4000));}
+function lireCamt(texte,nom){var C=typeof module!=="undefined"&&module.exports?require("./banque_camt.js"):racine.camt053;
+  var R=resultatVide("camt053",nom);if(!C){R.erreur="Le lecteur des relevés XML n’est pas chargé.";return R;}
+  var x=C.lireCamt(texte,nom);["compte","devise","solde_ouverture","solde_cloture","releves"].forEach(function(k){if(x[k]!=null&&x[k]!=="")R[k]=x[k];});
+  R.date_ouverture=x.date_ouverture||null;R.date_cloture=x.date_cloture||null;R.compte=ibanNet(R.compte)||R.compte;R.banque=banqueIban(R.compte)||"";
+  R.mouvements=x.mouvements.filter(function(m){if(!m.montant){R.rejets.push({ligne:m.ligne,raison:"montant nul",texte:m.reference});return false;}if(!m.date){R.rejets.push({ligne:m.ligne,raison:"date illisible",texte:m.reference});return false;}return true;})
+    .map(function(m){m.compte=ibanNet(m.compte)||m.compte;m.contrepartie_iban=ibanNet(m.contrepartie_iban)||m.contrepartie_iban;m.date_valeur=m.date_valeur||m.date;return m;});
+  R.rejets=R.rejets.concat(x.rejets.map(function(r){return {ligne:r.ligne,raison:r.raison==="xml illisible"?"relevé XML illisible ("+r.texte+")":r.raison,texte:r.texte};}));
+  R.infos=(x.infos||[]).concat(x.releves&&x.releves.length>1?["Le fichier contient "+x.releves.length+" relevés : tous sont lus."]:[]);
+  R.lus=R.mouvements.length+R.rejets.length;bornes(R);if(!R.mouvements.length&&x.rejets.length)R.erreur="Relevé XML illisible : "+x.rejets[0].texte+".";return R;}
 function lireTexte(texte,nom){texte=String(texte).replace(/^﻿/,"");
+  if(estCamt(texte))return lireCamt(texte,nom);
   if(estCoda(texte))return lireCoda(texte,nom);
   var sep=separateur(texte),L=decouper(texte,sep),R=lireLignes(L,nom,"csv");R.separateur=sep==="\t"?"tabulation":sep;return R;}
 function estZip(u8){return u8.length>4&&u8[0]===0x50&&u8[1]===0x4B&&u8[2]===0x03&&u8[3]===0x04;}
@@ -221,7 +233,7 @@ function charge(R){return {fichier:{nom:R.nom,format:R.format,banque:R.banque,co
     solde_cloture:R.solde_cloture,date_cloture:R.date_cloture,lus:R.lus,rejets:R.rejets.slice(0,500),infos:R.infos.slice(0,20)},
   mouvements:R.mouvements.map(function(m){return {ligne:m.ligne,date:m.date,date_valeur:m.date_valeur,montant:m.montant,devise:m.devise,compte:m.compte,reference:m.reference,sequence:m.sequence||"",
     contrepartie_nom:m.contrepartie_nom,contrepartie_iban:m.contrepartie_iban,communication:m.communication,communication_structuree:m.communication_structuree,ogm_invalide:m.ogm_invalide||"",code_operation:m.code_operation||""};})};}
-var API={charge:charge,lire:lire,lireTexte:lireTexte,lireLignes:lireLignes,lireCoda:lireCoda,decoder:decoder,ogmValide:ogmValide,ogmFormat:ogmFormat,ogmExtraire:ogmExtraire,
+var API={charge:charge,lire:lire,lireTexte:lireTexte,lireCamt:lireCamt,lireLignes:lireLignes,lireCoda:lireCoda,decoder:decoder,ogmValide:ogmValide,ogmFormat:ogmFormat,ogmExtraire:ogmExtraire,
   montant:mTexte,date:dTexte,iban:ibanNet,banqueIban:banqueIban,separateur:separateur,XLSX_URL:XLSX_URL};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;else racine.BANQUE_LIRE=API;
 })(typeof window!=="undefined"?window:globalThis);

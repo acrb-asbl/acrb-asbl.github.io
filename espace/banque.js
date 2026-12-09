@@ -87,10 +87,10 @@ function poser(){if(!$("bq_style")){var st=document.createElement("style");st.id
 
 function depot(){var d=$("bq_depot");if(!d||d.dataset.t===String(TRESO))return;d.dataset.t=String(TRESO);
   if(!TRESO){d.innerHTML='<p class="bq_note">Seul le trésorier dépose les extraits de compte et valide les rapprochements. Vous voyez tout en lecture.</p>';return;}
-  d.innerHTML='<label class="bq_drop" id="bq_drop" for="bq_file" role="button" tabindex="0" data-aide="Choisissez (ou glissez ici) le fichier de l’extrait téléchargé dans votre banque en ligne : CODA (.cod) de préférence, sinon CSV ou Excel. Il est lu sur cet appareil ; seuls les mouvements partent dans la base de l’ACRB. Un extrait déjà importé ne crée aucun doublon.">'+
-    '<span><b>Déposer l’extrait de compte</b><small>CODA (.cod), CSV ou Excel de votre banque : Belfius, BNP Paribas Fortis, KBC, ING, Argenta, Crelan… Réimporter un extrait ne double rien.</small></span>'+
+  d.innerHTML='<label class="bq_drop" id="bq_drop" for="bq_file" role="button" tabindex="0" data-aide="Choisissez (ou glissez ici) le fichier de l’extrait téléchargé dans votre banque en ligne : CODA (.cod) de préférence, sinon relevé XML (camt.053), CSV ou Excel. Il est lu sur cet appareil ; seuls les mouvements partent dans la base de l’ACRB. Un extrait déjà importé ne crée aucun doublon.">'+
+    '<span><b>Déposer l’extrait de compte</b><small>CODA (.cod), relevé XML (camt.053), CSV ou Excel de votre banque : Belfius, BNP Paribas Fortis, KBC, ING, Argenta, Crelan… Réimporter un extrait ne double rien.</small></span>'+
     '<span class="bq_bt" aria-hidden="true">Choisir le fichier</span></label>'+
-    '<input type="file" class="bq_file" id="bq_file" accept=".cod,.coda,.txt,.csv,.xlsx,.xls,text/csv" tabindex="-1" aria-label="Fichier de l’extrait de compte" data-aide="Le fichier de l’extrait de compte (CODA, CSV ou Excel).">'+
+    '<input type="file" class="bq_file" id="bq_file" accept=".cod,.coda,.txt,.csv,.xlsx,.xls,.xml,text/csv,text/xml,application/xml" tabindex="-1" aria-label="Fichier de l’extrait de compte" data-aide="Le fichier de l’extrait de compte (CODA, relevé XML camt.053, CSV ou Excel).">'+
     '<div class="bq_lect" id="bq_lect" hidden></div>';
   var f=$("bq_file"),lb=$("bq_drop");f.onchange=function(){if(f.files&&f.files[0])importer(f.files[0]);};
   lb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f.click();}});
