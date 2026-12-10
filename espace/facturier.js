@@ -151,10 +151,18 @@ function nomPdf(f,lg){return (lg==="nl"?(+f.montant<0?"Creditnota-":"Factuur-"):
 /* opt.telecharger === false : rend le PDF (Blob) sans le télécharger ni écrire de message ; une erreur est alors remontée à l’appelant. */
 /* opt.langue : "fr" ou "nl" ; à défaut, la langue retenue pour le client de la facture (client.langue), sinon le français. */
 function langueDe(f,opt){var l=(opt&&opt.langue)||((f.client||{}).langue)||"fr";return LIB[l]?l:"fr";}
-function pdf(f,opt){opt=opt||{};var muet=opt.telecharger===false,a=AS(),c=clientDe(f),nc=+f.montant<0,L=lignesDe(f),lg=langueDe(f,opt),T=LIB[lg];if(!muet)msg("Préparation du PDF…");
+/* signalement 12 (10/12/2026) : une pièce venue d'Odoo dont le trésorier a déposé le PDF d'origine se télécharge telle qu'Odoo l'a produite
+   (bucket privé acrb-actes, factures/odoo/…) ; opt.regenerer ou une autre langue demandée → PDF refait au modèle Odoo */
+function origine(f,opt){var cli=(opt&&opt.sb)||sb;if(!f||!f.pdf_origine||!cli||(opt&&(opt.regenerer||opt.langue)))return null;
+  return cli.storage.from("acrb-actes").download(f.pdf_origine).then(function(x){if(x.error||!x.data)throw new Error(x.error&&x.error.message||"PDF d’origine introuvable");return x.data.type==="application/pdf"?x.data:new Blob([x.data],{type:"application/pdf"});});}
+function nomOrigine(f){return String(f.pdf_origine||"").split("/").pop()||nomPdf(f);}
+function pdf(f,opt){opt=opt||{};var og=origine(f,opt);if(og){var mu=opt.telecharger===false;return og.then(function(bl){if(mu)return bl;telecharger(bl,nomOrigine(f));msg("Facture d’origine "+f.numero+" téléchargée (PDF d’Odoo).","ok");return bl;},function(e){console.warn("PDF d’origine indisponible, PDF refait",e);return pdf(f,Object.assign({},opt,{regenerer:true}));});}
+  var muet=opt.telecharger===false,a=AS(),c=clientDe(f),nc=+f.montant<0,L=lignesDe(f),lg=langueDe(f,opt),T=LIB[lg];if(!muet)msg("Préparation du PDF…");
   var avisP=(sb&&f.id&&!f.provisoire&&!nc&&f.statut!=="payee")?sb.rpc("acrb_dom_avis",{p_facture:f.id}).then(function(x){return x&&!x.error&&x.data?x.data:null;},function(){return null;}):Promise.resolve(null);
   var mention=lg==="nl"&&(!f.mention_tva||f.mention_tva===TVA_FR)?T.tva:(f.mention_tva||T.tva);
   return Promise.all([libs(),avisP]).then(function(rs){var avis=rs[1];
+    /* signalement 12 (10/12/2026) : mise en page identique à Odoo (bce/facture_odoo.js) ; l'ancien modèle ne sert plus qu'en secours */
+    if(window.FACTODOO&&!opt.ancien)return window.FACTODOO.pdf(Object.assign({},f,{client:clientDe(f),lignes:L,mention_tva:mention}),{langue:lg,qr:(!nc&&f.statut!=="payee")?epc(f):null,avis:avis&&avis.texte||null}).catch(function(e){console.warn("modèle Odoo indisponible, ancien modèle",e);return pdf(f,Object.assign({},opt,{ancien:true,telecharger:false}));});
     var blocs=[{h:(nc?T.nc:T.fac)+f.numero},
       {kv:[[T.emis,d2(f.date_emission)]].concat(nc&&f.avoir_de_numero?[[T.sur,f.avoir_de_numero]]:[]).concat([[T.ech,nc?"—":d2(f.echeance)],[T.comm,f.communication||"—"]])},
       {h2:T.client},{p:[c.nom,c.rue||c.adresse,[c.cp,c.commune].filter(Boolean).join(" "),c.bce?T.bce+bceFmt(c.bce):"",c.email].filter(Boolean).join("\n")},
@@ -223,5 +231,5 @@ function peppolEnvoyer(f){if(!f)return Promise.resolve(null);var c=clientDe(f);i
     if(!d||d.ok===false||x.error){msg("Envoi Peppol impossible : "+((d&&d.erreur)||(x.error&&x.error.message)||"réponse vide"),"bad");return null;}msg("Facture "+f.numero+" transmise par Peppol.","ok");if(window.ACRB_FACT&&window.ACRB_FACT.rendre)window.ACRB_FACT.rendre();return d;});}
 var PEPPOL_ACTIF=false;function peppolEtat(){if(!sb||typeof sb.from!=="function")return Promise.resolve(false);try{return sb.from("acrb_reglages").select("valeur").eq("cle","peppol_envoi").maybeSingle().then(function(x){PEPPOL_ACTIF=!!(x&&x.data&&x.data.valeur&&x.data.valeur.actif);return PEPPOL_ACTIF;},function(){return false;});}catch(e){return Promise.resolve(false);}}
 window.FACTURIER={preremplir:preremplir,catalogue:function(){return CAT;},chargerCatalogue:chargerCatalogue,nomPdf:nomPdf,langueDe:langueDe,peppolEnvoyer:peppolEnvoyer,peppolActif:function(){return PEPPOL_ACTIF;},lier:function(s){sb=s;peppolEtat();},envoyer:envoyer,cheminPdf:cheminPdf,init:function(s){sb=s;peppolEtat();if(!$("fz_style")){var st=document.createElement("style");st.id="fz_style";st.textContent=CSS;document.head.appendChild(st);}
-  chargerCatalogue();return sb.rpc("acrb_membres_liste").then(function(x){MB=((x.data||{}).membres||[]).filter(function(m){return !m.sortie_le;});ecran();});},pdf:pdf,ubl:ubl,ublXml:ublXml};
+  chargerCatalogue();return sb.rpc("acrb_membres_liste").then(function(x){MB=((x.data||{}).membres||[]).filter(function(m){return !m.sortie_le;});ecran();});},pdf:pdf,ubl:ubl,ublXml:ublXml,nomOrigine:nomOrigine};
 })();
