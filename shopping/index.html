@@ -887,6 +887,7 @@ function fiche(id){
   if(!f&&s.acts.length)ab.push('<p>'+esc(s.acts[0])+'</p>');
   if(ab.length)o.push('<section class="fx-card"><h2>'+T.about_shop+'</h2>'+ab.join("")+'</section>');
   /* 4 bis. articles de sa boutique en ligne connectée (demande 83) : vide tant que le commerçant n'a pas validé, ou interrupteur éteint */
+  o.push('<section class="fx-card" id="fx_art" hidden></section>');
   o.push('<section class="fx-card" id="fx_cat" hidden></section>');
   /* 5. carte et adresse */
   o.push('<section class="fx-card"><h2>'+T.address+'</h2><p class="fx-addr">'+esc(addr)+'</p>'+(s.ll?'<div id="fmap"></div>':'')+'<a class="fx-btn" href="'+esc(maps)+'" target="_blank" rel="noopener" data-cpt="itineraire">'+ico('route')+T.route+'</a>'+
@@ -907,7 +908,8 @@ function fiche(id){
   o.push('</div>');
   v.innerHTML='<article class="fx" style="--c:'+c+'">'+o.join("")+'</article>';
   FXID=s.id;cpt(s.id,"vue");if(!v.dataset.cpt){v.dataset.cpt="1";v.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-cpt]");if(a&&FXID)cpt(FXID,a.getAttribute("data-cpt"));});}
-  if(window.CATFICHE)CATFICHE.charger(document.getElementById("fx_cat"),s.id,{sb:SB,cle:KEY,langue:L_});
+  if(window.ARTFICHE)ARTFICHE.charger(document.getElementById("fx_art"),s.id,{sb:SB,cle:KEY,langue:L_});
+  if(window.CATFICHE&&!window.ACRB_SANS_CATALOGUE)CATFICHE.charger(document.getElementById("fx_cat"),s.id,{sb:SB,cle:KEY,langue:L_});
   var fu=document.getElementById("fuc");if(fu&&window.UNCLIC){var ctx=[["Commerce",s.n],["Adresse",addr],["N° BCE",s.bce]];fu.innerHTML='<div id="fuc_e"></div><div id="fuc_c"></div>';
     UNCLIC.rendre(document.getElementById("fuc_e"),{sujet:"Erreur sur la fiche "+s.n+" — Shopping Brabant",label:"Signaler une erreur en un toucher :",intro:"Une information est fausse ou manque sur cette fiche.",champs:ctx.concat([["Ce qui est faux",""],["La bonne information",""]])});
     UNCLIC.rendre(document.getElementById("fuc_c"),{sujet:"Je suis le commerçant — "+s.n,label:"Vous êtes ce commerçant ?",intro:"Je gère ce commerce et je souhaite mettre ma fiche à jour.",champs:ctx.concat([["Votre nom",""],["Téléphone (GSM)",""]])});}
@@ -1173,6 +1175,67 @@ if(!I18N[l0])l0="fr";L_=l0;T=I18N[L_];/* ordre 1276 : les appels à la base part
   window.REVEND={ouvrir:function(id){var s=shop(id);if(!s)return;st={s:s};etape1();},fermer:fermer,afficher:afficher,_gsm:gsmNorm,_st:function(){return st;},_canal:function(c){if(c)CANAL=c;return CANAL;}};
   function go(){retourLien();afficher();setTimeout(reprise,400);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+</script><script>window.ACRB_SANS_CATALOGUE=1;/* Boutiques connectées, fiche publique Shopping Brabant (demande 83 ; plan de Fable, écrans A1-A2, bandeau « Vendu et expédié par »).
+   N'affiche rien tant que l'interrupteur de l'ACRB est éteint ou que le commerçant n'a pas validé son aperçu : la base décide
+   (acrb_catalogue_public renvoie null). Lecture anonyme par la clé publique, aucune autre clé.
+     CATFICHE.charger(section, ue, {sb, cle, langue})                                                                     */
+(function(){
+if(window.CATFICHE&&window.ARTFICHE)return;
+var TX={fr:{t:"Articles de la boutique",v:"Vendu et expédié par {e}. Paiement et livraison sur le site de la boutique, à ses conditions.",tous:"Tout",n:"{n} articles",ko:"Épuisé",sp:"prix sur le site",
+  voir:"Voir sur le site de la boutique",aa:"Ouvre cet article sur le site de {e}, où se font l’achat, le paiement et la livraison.",ar:"Montre seulement les articles de ce rayon.",
+  maj:"Mis à jour {d} depuis {s}",plus:"Voir tous les articles sur {s}",ap:"Ouvre la boutique en ligne de {e} dans un nouvel onglet."},
+ nl:{t:"Artikelen van de winkel",v:"Verkocht en verzonden door {e}. Betaling en levering op de site van de winkel, volgens zijn voorwaarden.",tous:"Alles",n:"{n} artikelen",ko:"Uitverkocht",sp:"prijs op de site",
+  voir:"Bekijk op de site van de winkel",aa:"Opent dit artikel op de site van {e}, waar aankoop, betaling en levering gebeuren.",ar:"Toont alleen de artikelen van deze afdeling.",
+  maj:"Bijgewerkt {d} via {s}",plus:"Alle artikelen op {s}",ap:"Opent de webwinkel van {e} in een nieuw tabblad."},
+ en:{t:"Products from this shop",v:"Sold and shipped by {e}. Payment and delivery on the shop’s own website, under its terms.",tous:"All",n:"{n} products",ko:"Sold out",sp:"price on the website",
+  voir:"View on the shop’s website",aa:"Opens this product on {e}’s website, where purchase, payment and delivery take place.",ar:"Shows only the products in this section.",
+  maj:"Updated {d} from {s}",plus:"All products on {s}",ap:"Opens {e}’s online shop in a new tab."}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function px(c,d){if(c==null)return null;var t=(c/100).toFixed(2).replace(".",",");return d&&d!=="EUR"?t+" "+d:t+" €";}
+function sur(u){return /^https?:\/\//i.test(String(u||""))?String(u):null;}
+var CSS='.cf-ban{font-size:13.5px;line-height:1.45;padding:10px 12px;border-left:3px solid var(--c,#14233c);background:rgba(20,35,60,.05);margin:0}'+
+ '.cf-ray{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.cf-ray button{flex:0 0 auto;border:1px solid var(--line,#dfe3ea);background:var(--card,#fff);color:inherit;padding:7px 12px;font:600 13.5px/1.2 inherit;border-radius:999px;cursor:pointer;min-height:36px}'+
+ '.cf-ray button[aria-pressed=true]{background:var(--c,#14233c);border-color:var(--c,#14233c);color:#fff}'+
+ '.cf-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:700px){.cf-g{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){.cf-g{grid-template-columns:repeat(4,minmax(0,1fr))}}'+
+ '.cf-a{display:flex;flex-direction:column;border:1px solid var(--line,#dfe3ea);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;background:var(--card,#fff);min-width:0}'+
+ '.cf-a .im{aspect-ratio:1/1;background:#eef0f4;overflow:hidden}.cf-a img{width:100%;height:100%;object-fit:cover;display:block}.cf-a .tx{padding:8px 10px 10px;display:grid;gap:3px;min-width:0}'+
+ '.cf-a b{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'+
+ '.cf-a .pr{font-weight:800;font-size:15px}.cf-a .pr s{opacity:.6;font-weight:600;font-size:12.5px;margin-left:6px}.cf-a .ko{font-size:12px;font-weight:700;color:#b23a2b}.cf-a .vs{font-size:12px;opacity:.7}'+
+ '.cf-pied{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.85}.cf-pied a{font-weight:700}';
+function style(){if(document.getElementById("cf_css"))return;var s=document.createElement("style");s.id="cf_css";s.textContent=CSS;document.head.appendChild(s);}
+function charger(sec,ue,o){o=o||{};if(!sec||!ue)return Promise.resolve(null);sec.hidden=true;
+  var f=o.fetch||window.fetch.bind(window);
+  return f(o.sb+"/rest/v1/rpc/acrb_catalogue_public",{method:"POST",headers:{apikey:o.cle,Authorization:"Bearer "+o.cle,"Content-Type":"application/json"},body:JSON.stringify({p_ue:String(ue)})})
+   .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(d){
+    if(!d||!d.articles||!d.articles.length||!sec.isConnected)return null;style();
+    var T=TX[o.langue]||TX[(document.documentElement.lang||"fr").slice(0,2)]||TX.fr,e=d.enseigne||"",s=String(d.source||"").replace(/^https?:\/\//,"");
+    var rays=(d.rayons||[]).filter(function(r){return d.articles.some(function(a){return (a.rayons||[]).indexOf(r.ref)>=0;});});
+    function grille(ref){return d.articles.filter(function(a){return !ref||(a.rayons||[]).indexOf(ref)>=0;}).map(function(a){var l=sur(a.lien)||sur(d.source),p=px(a.prix_cents,a.devise),pb=px(a.prix_barre_cents,a.devise),ph=sur(a.photo);
+      return '<a class="cf-a" href="'+esc(l)+'" target="_blank" rel="noopener nofollow" data-aide="'+esc(T.aa.replace("{e}",e))+'"><div class="im">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(a.nom)+'" loading="lazy" referrerpolicy="no-referrer">':'')+'</div><div class="tx"><b>'+esc(a.nom)+'</b><span class="pr">'+(p?esc(p):esc(T.sp))+(pb?'<s>'+esc(pb)+'</s>':'')+'</span>'+(a.disponible===false?'<span class="ko">'+esc(T.ko)+'</span>':'')+'<span class="vs">'+esc(T.voir)+' ↗</span></div></a>';}).join("");}
+    var dt=d.maj_le?String(d.maj_le).slice(8,10)+"/"+String(d.maj_le).slice(5,7):"";
+    sec.innerHTML='<h2>'+esc(T.t)+' <span style="font-weight:400;opacity:.7;font-size:14px">· '+esc(T.n.replace("{n}",d.nb_articles||d.articles.length))+'</span></h2>'+
+      '<p class="cf-ban">'+esc(T.v.replace("{e}",e))+'</p>'+
+      (rays.length>1?'<div class="cf-ray" role="toolbar"><button type="button" aria-pressed="true" data-r="" data-aide="'+esc(T.ar)+'">'+esc(T.tous)+'</button>'+rays.map(function(r){return '<button type="button" aria-pressed="false" data-r="'+esc(r.ref)+'" data-aide="'+esc(T.ar)+'">'+esc(r.nom)+'</button>';}).join("")+'</div>':'')+
+      '<div class="cf-g">'+grille("")+'</div>'+
+      '<div class="cf-pied"><span>'+esc(T.maj.replace("{d}",dt).replace("{s}",s))+'</span>'+(sur(d.source)?'<a href="'+esc(d.source)+'" target="_blank" rel="noopener nofollow" data-aide="'+esc(T.ap.replace("{e}",e))+'">'+esc(T.plus.replace("{s}",s))+' ↗</a>':'')+'</div>';
+    Array.prototype.forEach.call(sec.querySelectorAll(".cf-ray button"),function(b){b.addEventListener("click",function(){Array.prototype.forEach.call(sec.querySelectorAll(".cf-ray button"),function(x){x.setAttribute("aria-pressed",x===b);});sec.querySelector(".cf-g").innerHTML=grille(b.dataset.r);});});
+    sec.hidden=false;return d;});}
+/* Articles saisis sur la plateforme par le commerçant, son gérant ou son responsable autorisé (signalement 15, bce/articles.sql) :
+   montrés dès qu'ils sont enregistrés et visibles, sans dépendre de l'interrupteur des boutiques connectées. Achat en magasin. */
+var TA={fr:{t:"Nos articles",n:"{n} articles",ko:"Épuisé",sp:"prix en magasin",v:"À découvrir et acheter en magasin chez {e}. Prix indicatifs, disponibilité à confirmer sur place."},
+ nl:{t:"Onze artikelen",n:"{n} artikelen",ko:"Uitverkocht",sp:"prijs in de winkel",v:"Te ontdekken en te kopen in de winkel bij {e}. Prijzen ter indicatie, beschikbaarheid ter plaatse te bevestigen."},
+ en:{t:"Our products",n:"{n} products",ko:"Sold out",sp:"price in store",v:"To discover and buy in store at {e}. Prices are indicative; availability to be confirmed in store."}};
+function chargerArticles(sec,ue,o){o=o||{};if(!sec||!ue)return Promise.resolve(null);sec.hidden=true;var f=o.fetch||window.fetch.bind(window);
+  return f(o.sb+"/rest/v1/rpc/acrb_articles_public",{method:"POST",headers:{apikey:o.cle,Authorization:"Bearer "+o.cle,"Content-Type":"application/json"},body:JSON.stringify({p_ue:String(ue)})})
+   .then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(d){
+    if(!d||!d.articles||!d.articles.length||!sec.isConnected)return null;style();
+    var T=TA[o.langue]||TA[(document.documentElement.lang||"fr").slice(0,2)]||TA.fr,e=d.enseigne||"";
+    sec.innerHTML='<h2>'+esc(T.t)+' <span style="font-weight:400;opacity:.7;font-size:14px">· '+esc(T.n.replace("{n}",d.articles.length))+'</span></h2><p class="cf-ban">'+esc(T.v.replace("{e}",e))+'</p><div class="cf-g">'+
+      d.articles.map(function(a){var p=px(a.prix_cents,"EUR"),pb=px(a.prix_barre_cents,"EUR"),ph=sur(a.photo);return '<div class="cf-a"><div class="im">'+(ph?'<img src="'+esc(ph)+'" alt="'+esc(a.nom)+'" loading="lazy">':'')+'</div><div class="tx"><b>'+esc(a.nom)+'</b><span class="pr">'+(p?esc(p):esc(T.sp))+(pb?'<s>'+esc(pb)+'</s>':'')+'</span>'+(a.disponible===false?'<span class="ko">'+esc(T.ko)+'</span>':'')+(a.description?'<span class="vs">'+esc(a.description)+'</span>':'')+'</div></div>';}).join("")+'</div>';
+    sec.hidden=false;return d;});}
+window.ARTFICHE={charger:chargerArticles};
+window.CATFICHE={charger:charger};
 })();
 </script><script>/* Règles d'aide propres à Shopping Brabant (demande 18, 28/11/2026), lues par aide_portail.js : cartes de commerces,
    balade, catégories, filtres, carte et langues. Huit langues, comme le site (fr, nl, en, ar, de, es, it, tr ; demande 89). */
