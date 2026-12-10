@@ -49,6 +49,7 @@ function lireCoda(texte,nom){
   function clore(){if(cur){cur.communication=cur._c.join("").replace(/\s+/g," ").trim();
       if(!cur.communication_structuree){var x=ogmExtraire(cur.communication);if(x)cur.communication_structuree=x;}
       if(!cur.communication&&cur._info.length)cur.communication=cur._info.join(" ").replace(/\s+/g," ").trim();
+      if(!cur.communication&&cur.ogm_invalide)cur.communication="+++"+cur.ogm_invalide+"+++ (clé de contrôle fausse)";
       delete cur._c;delete cur._info;delete cur._ok;
       if(cur.montant===0)R.rejets.push({ligne:cur.ligne,raison:"montant nul",texte:cur.reference});else R.mouvements.push(cur);cur=null;}}
   for(var i=0;i<L.length;i++){var s=L[i].replace(/\s+$/,"");if(!s.trim())continue;var n=i+1;
@@ -56,7 +57,7 @@ function lireCoda(texte,nom){
     while(s.length<128)s+=" ";
     var t=s.charAt(0),st=s.charAt(1);
     if(t==="0"){R.infos.push("Fichier CODA créé le "+(dCoda(s.slice(5,11))||"?").split("-").reverse().join("/")+(s.charAt(127)==="2"?" (version 2)":" (version "+s.charAt(127)+")"));if(s.charAt(16)==="D")R.infos.push("Le fichier se déclare comme un duplicata : rien ne sera compté deux fois.");}
-    else if(t==="1"){clore();var c=compteCoda(st,s.slice(5,42));compte=c.compte;devise=c.devise;var so=mCoda(s.charAt(42),s.slice(43,58)),ds=dCoda(s.slice(58,64));
+    else if(t==="1"){clore();deb=0;cre=0;var c=compteCoda(st,s.slice(5,42));compte=c.compte;devise=c.devise;var so=mCoda(s.charAt(42),s.slice(43,58)),ds=dCoda(s.slice(58,64));
       R.releves.push({compte:compte,devise:devise,numero:s.slice(2,5),solde_ouverture:so,date_ouverture:ds,titulaire:s.slice(64,90).trim()});
       if(R.solde_ouverture==null){R.solde_ouverture=so;R.date_ouverture=ds;}if(!R.compte)R.compte=compte;R.devise=devise;}
     else if(t==="2"&&st==="1"){clore();nb123++;var det=s.slice(6,10);var mt=mCoda(s.charAt(31),s.slice(32,47));
@@ -78,15 +79,21 @@ function lireCoda(texte,nom){
         else cur._info.push(tx.trim());}}
     else if(t==="4"){/* communication libre de l'extrait : informative */}
     else if(t==="8"){clore();var c8=compteCoda(st,s.slice(4,41)),sc=mCoda(s.charAt(41),s.slice(42,57)),d8=dCoda(s.slice(57,63));
-      var rl=R.releves[R.releves.length-1];if(rl){rl.solde_cloture=sc;rl.date_cloture=d8;}R.solde_cloture=sc;R.date_cloture=d8;}
-    else if(t==="9"){clore();t9={n:parseInt(s.slice(16,22),10),deb:parseInt(s.slice(22,37),10)/1000,cre:parseInt(s.slice(37,52),10)/1000};}
+      var rl=R.releves[R.releves.length-1];if(rl){rl.solde_cloture=sc;rl.date_cloture=d8;}
+      /* plusieurs comptes dans un fichier : les soldes d'en-tête restent ceux du premier compte (sinon on mélangerait deux comptes) */
+      if(!rl||rl.compte===R.compte){R.solde_cloture=sc;R.date_cloture=d8;}}
+    else if(t==="9"){clore();var t9c={n:parseInt(s.slice(16,22),10),deb:parseInt(s.slice(22,37),10)/1000,cre:parseInt(s.slice(37,52),10)/1000,ldeb:arrondi(deb),lcre:arrondi(cre),ligne:n};
+      t9c.ok=Math.abs(t9c.deb-t9c.ldeb)<0.006&&Math.abs(t9c.cre-t9c.lcre)<0.006;(t9=t9||[]).push(t9c);deb=0;cre=0;}
     else R.rejets.push({ligne:n,raison:"type d'enregistrement CODA inconnu ("+t+")",texte:s.slice(0,40)});}
   clore();
   R.banque=banqueIban(R.compte);
   if(details)R.infos.push(details+" ligne"+(details>1?"s":"")+" de détail d’un paiement groupé : déjà comprise"+(details>1?"s":"")+" dans le montant global, pas recomptée"+(details>1?"s":"")+".");
-  if(t9){var okT=Math.abs(t9.deb-arrondi(deb))<0.006&&Math.abs(t9.cre-arrondi(cre))<0.006;R.controle={ok:okT,debit:t9.deb,credit:t9.cre};
-    R.infos.push(okT?"Contrôle de fin de fichier (enregistrement 9) : totaux des débits et des crédits conformes.":"Attention : les totaux de fin de fichier (débits "+t9.deb.toFixed(2)+", crédits "+t9.cre.toFixed(2)+") ne correspondent pas aux mouvements lus (débits "+deb.toFixed(2)+", crédits "+cre.toFixed(2)+").");}
+  if(t9){var faux=t9.filter(function(x){return !x.ok;});R.controle={ok:!faux.length,debit:t9.reduce(function(a,x){return a+x.deb;},0),credit:t9.reduce(function(a,x){return a+x.cre;},0)};
+    if(!faux.length)R.infos.push("Contrôle de fin de fichier (enregistrement 9) : totaux des débits et des crédits conformes"+(t9.length>1?" pour les "+t9.length+" relevés":"")+".");
+    else faux.forEach(function(x){R.infos.push("Attention : les totaux de fin de relevé (ligne "+x.ligne+" : débits "+x.deb.toFixed(2)+", crédits "+x.cre.toFixed(2)+") ne correspondent pas aux mouvements lus (débits "+x.ldeb.toFixed(2)+", crédits "+x.lcre.toFixed(2)+") : vérifiez que l’extrait est complet.");});}
   else R.infos.push("Le fichier CODA n’a pas d’enregistrement de fin (9) : il est peut-être incomplet.");
+  var cps=R.releves.map(function(x){return x.compte;}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+  if(cps.length>1)R.infos.push("Le fichier contient "+cps.length+" comptes ("+cps.join(", ")+") : chaque mouvement garde son compte ; les soldes affichés sont ceux du premier.");
   bornes(R);return R;}
 /* banque déduite du compte belge (code banque, chiffres 5 à 7 de l'IBAN) */
 function banqueIban(ib){var m=/^BE\d{2}(\d{3})/.exec(String(ib||"").replace(/\s/g,"").toUpperCase());if(!m)return "";var c=+m[1];
