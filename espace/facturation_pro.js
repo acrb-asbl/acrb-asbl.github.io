@@ -22,6 +22,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 var EURF=null;try{EURF=new Intl.NumberFormat("fr-BE",{style:"currency",currency:"EUR"});}catch(e){}
 function eur(n){n=Math.round((+n||0)*100)/100;return EURF?EURF.format(n):n.toFixed(2).replace(".",",")+" €";}
 function eur0(n){n=Math.round(+n||0);try{return new Intl.NumberFormat("fr-BE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);}catch(e){return n+" €";}}
+function anPaye(f){return String(f.paye_le||f.date_emission||"").slice(0,4);}
 function fmt(d){return d?String(d).slice(0,10).split("-").reverse().join("/"):"";}
 function fmtH(d){if(!d)return "";var t=new Date(d);if(isNaN(t))return fmt(d);var h=t.getHours(),m=t.getMinutes(),j=String(t.getDate()).padStart(2,"0")+"/"+String(t.getMonth()+1).padStart(2,"0")+"/"+t.getFullYear();return (h||m)&&String(d).length>10?j+" à "+h+" h "+String(m).padStart(2,"0"):j;}
 function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
@@ -36,7 +37,7 @@ function jours(f){if(!f.echeance)return 0;return Math.max(0,Math.round((new Date
 function pl(n,s,p){return n+" "+(n>1?(p||s+"s"):s);}
 function trouve(id){return FS.filter(function(f){return String(f.id)===String(id);})[0];}
 function etatTxt(f){if(nc(f))return f.statut==="payee"?(f.mode_paiement==="imputation"?"Imputée sur la facture":"Remboursée le "+fmt(f.paye_le)):"À rembourser";
-  return f.statut==="payee"?"Payée le "+fmt(f.paye_le):f.statut==="en_retard"?"En retard":f.statut==="annulee"?(+f.credite>0?"Annulée par note de crédit":"Annulée"):"Ouverte · échéance "+fmt(f.echeance);}
+  return f.statut==="payee"?(f.paye_le?"Payée le "+fmt(f.paye_le):"Payée"):f.statut==="en_retard"?"En retard":f.statut==="annulee"?(+f.credite>0?"Annulée par note de crédit":"Annulée"):"Ouverte · échéance "+fmt(f.echeance);}
 function pastille(f){var c,t;if(nc(f)){c=f.statut==="ouverte"?"warn":"ok";t=f.statut==="ouverte"?"À rembourser":f.mode_paiement==="imputation"?"Imputée":"Remboursée";}
   else if(f.statut==="payee"){c="ok";t="Payée";}else if(f.statut==="en_retard"){c="out";t="En retard · "+jours(f)+" j";}else if(f.statut==="annulee"){c="mut";t="Annulée";}else{c="info";t="À encaisser";}
   return '<span class="fp_pa fp_'+c+'">'+esc(t)+'</span>';}
@@ -167,17 +168,17 @@ function aller(h){if(location.hash===h){if(window.ESPNAV)ESPNAV.rendre();return;
 function suivreAdresse(){var m=/^#\/finances\/factures\/(\d+)/.exec(location.hash);if(m){if(String(OUV)!==m[1]&&trouve(m[1]))montrer(m[1]);}else if(OUV)fermer(true);}
 
 /* ---------- tableau de bord ---------- */
-function chiffres(){var an=String(new Date().getFullYear()),r={enc:0,encN:0,ouv:0,ouvN:0,ret:0,retN:0,rmb:0,rmbN:0,age:[[0,0],[0,0],[0,0]],an:an};
+function chiffres(){var an=String(new Date().getFullYear()),r={enc:0,encN:0,encSD:0,ouv:0,ouvN:0,ret:0,retN:0,rmb:0,rmbN:0,age:[[0,0],[0,0],[0,0]],an:an};
   FS.forEach(function(f){if(nc(f)){if(f.statut==="ouverte"){r.rmb+=-(+f.montant);r.rmbN++;}return;}
-    if(f.statut==="payee"&&String(f.paye_le||"").slice(0,4)===an){r.enc+=+f.montant;r.encN++;}
+    if(f.statut==="payee"&&anPaye(f)===an){r.enc+=+f.montant;r.encN++;if(!f.paye_le)r.encSD++;}
     if(ouverte(f)){var v=reste(f);r.ouv+=v;r.ouvN++;if(retard(f)){r.ret+=v;r.retN++;var j=jours(f),i=j<=30?0:j<=60?1:2;r.age[i][0]+=v;r.age[i][1]++;}}});return r;}
 var AGES=[["0 à 30 jours",0,30],["31 à 60 jours",31,60],["Plus de 60 jours",61,1e9]];
 function dessinerTableau(){var tb=$("fp_tb");if(!tb)return;var c=chiffres(),mx=Math.max(c.age[0][0],c.age[1][0],c.age[2][0],1);
   var tu=function(go,cl,lib,val,sous,aide){return '<button type="button" class="fp_tu '+cl+'" data-go="'+go+'" data-aide="'+esc(aide)+'"><span>'+esc(lib)+'</span><b>'+esc(val)+'</b><small>'+esc(sous)+'</small></button>';};
   var surv=FS.filter(retard).sort(function(a,b){return reste(b)-reste(a);}).slice(0,5);
-  var ans=[];FS.forEach(function(f){var y=String(f.paye_le||"").slice(0,4);if(y&&!nc(f)&&f.statut==="payee"&&ans.indexOf(y)<0)ans.push(y);});if(ans.indexOf(c.an)<0)ans.push(c.an);ans.sort().reverse();if(!E.chAn||ans.indexOf(E.chAn)<0)E.chAn=c.an;
+  var ans=[];FS.forEach(function(f){var y=anPaye(f);if(y&&!nc(f)&&f.statut==="payee"&&ans.indexOf(y)<0)ans.push(y);});if(ans.indexOf(c.an)<0)ans.push(c.an);ans.sort().reverse();if(!E.chAn||ans.indexOf(E.chAn)<0)E.chAn=c.an;
   tb.innerHTML='<div class="fp_tu_g">'+
-    tu("encaisse","ok","Encaissé en "+c.an,eur(c.enc),pl(c.encN,"facture payée","factures payées"),"Ouvre la liste des factures payées en "+c.an+".")+
+    tu("encaisse","ok","Encaissé en "+c.an,eur(c.enc),pl(c.encN,"facture payée","factures payées")+(c.encSD?" · "+c.encSD+" sans date":""),"Ouvre la liste des factures payées en "+c.an+"."+(c.encSD?" Les factures payées sans date de paiement (reprises d’Odoo) comptent dans leur année d’émission.":""))+
     tu("a_encaisser","","À encaisser",eur(c.ouv),pl(c.ouvN,"facture ouverte","factures ouvertes"),"Ouvre la liste des factures encore attendues, en retard ou non.")+
     tu("en_retard",c.retN?"out":"","En retard",eur(c.ret),c.retN?pl(c.retN,"facture")+" · échéance passée":"Aucun retard","Ouvre la liste des factures dont l’échéance est passée.")+
     tu("a_rembourser",c.rmbN?"warn":"","À rembourser",eur(c.rmb),c.rmbN?pl(c.rmbN,"note de crédit","notes de crédit"):"Rien à rembourser","Ouvre la liste des notes de crédit encore à rembourser aux commerçants.")+'</div>'+
@@ -187,18 +188,19 @@ function dessinerTableau(){var tb=$("fp_tb");if(!tb)return;var c=chiffres(),mx=M
   dessinerGraphe();
   if(window.ESPNAV){ESPNAV.info("c_ftb",c.retN?eur(c.ret)+" en retard":"À encaisser : "+eur(c.ouv),c.retN>0);}}
 function dessinerGraphe(){var g=$("fp_graph");if(!g)return;var an=E.chAn,m=[0,0,0,0,0,0,0,0,0,0,0,0];
-  FS.forEach(function(f){if(!nc(f)&&f.statut==="payee"&&String(f.paye_le||"").slice(0,4)===an)m[+String(f.paye_le).slice(5,7)-1]+=+f.montant;});
-  var tot=m.reduce(function(a,b){return a+b;},0);if(!tot){g.innerHTML='<p class="vide">Aucun encaissement noté en '+esc(an)+'.</p>';return;}
+  var sdN=0,sdM=0;FS.forEach(function(f){if(nc(f)||f.statut!=="payee"||anPaye(f)!==an)return;if(f.paye_le)m[+String(f.paye_le).slice(5,7)-1]+=+f.montant;else{sdN++;sdM+=+f.montant;}});
+  var sd=sdN?pl(sdN,"facture payée","factures payées")+" sans date de paiement ("+eur(sdM)+")":"";
+  var tot=m.reduce(function(a,b){return a+b;},0);if(!tot){g.innerHTML='<p class="vide">'+(sd?esc(sd)+' en '+esc(an)+' : le mois de paiement n’est pas connu, elles ne sont donc pas placées dans le graphique.':'Aucun encaissement noté en '+esc(an)+'.')+'</p>';return;}
   var W=Math.max(280,Math.floor(g.clientWidth||560)),H=220,pg=8,ph=26,pb=34,bw=(W-pg*2)/12,mx=Math.max.apply(null,m),MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],etroit=bw<36;
   var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Encaissements par mois en '+esc(an)+' : '+esc(eur(tot))+' au total"><line x1="'+pg+'" x2="'+(W-pg)+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="#dfe3ea"/>';
   m.forEach(function(v,i){var h=v?Math.max(3,(H-pb-ph)*v/mx):0,x=pg+i*bw+bw*.18,w=bw*.64,y=H-pb-h,cx=pg+i*bw+bw/2;
     s+='<g><title>'+esc(MO[i]+" "+an+" : "+eur(v))+'</title><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(v?"#2f7a3e":"none")+'" rx="2"/>';
     if(v&&(!etroit||v===mx))s+='<text x="'+cx.toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#14233c" font-family="Libre Franklin,Arial,sans-serif">'+esc(eur0(v))+'</text>';
     s+='<text x="'+cx.toFixed(1)+'" y="'+(H-pb+18)+'" text-anchor="middle" font-size="12" fill="#5f6675" font-family="Source Sans 3,Arial,sans-serif">'+esc(etroit?MO[i].charAt(0).toUpperCase():MO[i])+'</text></g>';});
-  g.innerHTML=s+'</svg><p class="fp_note">Total '+esc(an)+' : <b>'+esc(eur(tot))+'</b>. Survolez ou touchez une barre pour le montant du mois.</p>';}
+  g.innerHTML=s+'</svg><p class="fp_note">Total '+esc(an)+' : <b>'+esc(eur(tot))+'</b>. Survolez ou touchez une barre pour le montant du mois.'+(sd?' En plus : '+esc(sd)+', hors graphique.':'')+'</p>';}
 function clicTableau(e){var t=e.target.closest("button");if(!t)return;
   if(t.dataset.go){var g=t.dataset.go,an=String(new Date().getFullYear());E.an="";E.q="";
-    if(g==="encaisse"){E.onglet="payee";E.extra={lib:"Payées en "+an,fn:function(f){return String(f.paye_le||"").slice(0,4)===an;}};}
+    if(g==="encaisse"){E.onglet="payee";E.extra={lib:"Payées en "+an,fn:function(f){return anPaye(f)===an;}};}
     else if(g==="a_rembourser"){E.onglet="nc";E.extra={lib:"À rembourser",fn:function(f){return nc(f)&&f.statut==="ouverte";}};}
     else{E.onglet=g;E.extra=null;}
     aller("#/finances/factures");dessinerListe();return;}
