@@ -15,10 +15,10 @@ var TXT=[17/255,24/255,39/255],ROUGE=[175/255,64/255,87/255],GRIS=[95/255,99/255
 var W=595.28,H=841.89,G=26.2,D=569.2,CX=343.0,S=10.24,LH=15.36,ASC=0.786;
 var T={fr:{fac:"Facture",nc:"Avoir",brouillon:"Facture brouillon",dfac:"Date de facturation",ech:"Date d'échéance",src:"Source",ref:"Référence",desc:"Description",qte:"Quantité",pu:"Prix unitaire",tx:"Taxes",mt:"Montant",
     ht:"Montant hors taxes",tva:"TVA 0%",tot:"Total",lettres:"Montant total en toutes lettres :",cond:"Conditions de paiement : ",jours:" jours",imm:"Paiement immédiat",comm:"Communication de paiement : ",cpt:"sur ce compte : ",
-    qr:["Scanner le code QR avec","votre application bancaire"],paye:"Payé le ",du:"Montant dû",page:"Page ",sur:" / ",pays:{BE:"Belgique",FR:"France",NL:"Pays-Bas",LU:"Luxembourg",DE:"Allemagne"},tvaL:"TVA: ",mail:"Mail: "},
+    qr:["Scanner le code QR avec","votre application bancaire"],paye:"Payé le ",du:"Montant dû",page:"Page ",sur:" / ",pays:{BE:"Belgique",FR:"France",NL:"Pays-Bas",LU:"Luxembourg",DE:"Allemagne"},tvaL:"TVA: ",bceL:"N° d'entreprise : ",payeS:"Payé",dupT:"DUPLICATA",dup:"Duplicata établi le {d} par la plateforme de l'ACRB d'après les données de la facture {n} émise dans Odoo. Le document d'origine fait foi.",mail:"Mail: "},
   nl:{fac:"Factuur",nc:"Creditnota",brouillon:"Conceptfactuur",dfac:"Factuurdatum",ech:"Vervaldatum",src:"Bron",ref:"Referentie",desc:"Omschrijving",qte:"Hoeveelheid",pu:"Eenheidsprijs",tx:"Btw",mt:"Bedrag",
     ht:"Bedrag excl. btw",tva:"Btw 0%",tot:"Totaal",lettres:"Totaalbedrag in letters :",cond:"Betalingsvoorwaarden : ",jours:" dagen",imm:"Onmiddellijke betaling",comm:"Betaalreferentie : ",cpt:"op deze rekening : ",
-    qr:["Scan de QR-code met","uw bankapp"],paye:"Betaald op ",du:"Verschuldigd bedrag",page:"Pagina ",sur:" / ",pays:{BE:"België",FR:"Frankrijk",NL:"Nederland",LU:"Luxemburg",DE:"Duitsland"},tvaL:"Btw: ",mail:"Mail: "}};
+    qr:["Scan de QR-code met","uw bankapp"],paye:"Betaald op ",du:"Verschuldigd bedrag",page:"Pagina ",sur:" / ",pays:{BE:"België",FR:"Frankrijk",NL:"Nederland",LU:"Luxemburg",DE:"Duitsland"},tvaL:"Btw: ",bceL:"Ondernemingsnummer : ",payeS:"Betaald",dupT:"DUPLICAAT",dup:"Duplicaat opgemaakt op {d} door het platform van de ACRB op basis van de gegevens van factuur {n} uitgegeven in Odoo. Het originele document is rechtsgeldig.",mail:"Mail: "}};
 
 /* ---------- montant en toutes lettres (comme num2words d'Odoo, mots en capitales initiales) ---------- */
 var U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"],DZ={20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante"};
@@ -58,7 +58,7 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   var FM=await doc.embedFont(pb[0],{subset:true}),FB=await doc.embedFont(pb[1],{subset:true}),FK=await doc.embedFont(pb[2],{subset:true}),FI=await doc.embedFont(pb[3],{subset:true});
   var img=null;try{img=await doc.embedPng(await logo());}catch(e){img=null;}
   var nc=+f.montant<0,titre=(f.provisoire?t.brouillon:(nc?t.nc:t.fac))+(f.provisoire?"":" "+(f.numero||""));
-  doc.setTitle(titre);doc.setAuthor(a.abr);doc.setCreator("Odoo");doc.setProducer("Odoo");doc.setLanguage(lg==="nl"?"nl-BE":"fr-BE");
+  doc.setTitle(titre);doc.setAuthor(a.abr);doc.setCreator("Plateforme de l'ACRB asbl");doc.setProducer("Plateforme de l'ACRB asbl");doc.setLanguage(lg==="nl"?"nl-BE":"fr-BE");
   var col=function(c){return L.rgb(c[0],c[1],c[2]);},pages=[],page;
   function wd(s,fo,sz){return fo.widthOfTextAtSize(String(s),sz||S);}
   function ecr(s,x,top,o2){o2=o2||{};var fo=o2.f||FM,sz=o2.s||S,c=o2.c||TXT,str=String(s==null?"":s);if(!str)return;if(o2.droite)x=x-wd(str,fo,sz);
@@ -73,7 +73,7 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   nouvelle();
   /* émetteur (colonne de gauche) */
   var sg=String(a.siege||"").split(/,\s*/);ecr(a.abr,G,95.8);ecr(sg[0]||"",G,111.2);ecr(sg.slice(1).join(", "),G,126.5);
-  ecr(t.tvaL+tvaFmt(a.num),G,167.5);ecr(t.mail+(a.courriel||""),G,193.1);
+  var nonAssuj=/non assujetti|niet btw-plichtig/i.test(f.mention_tva||"");ecr(nonAssuj?t.bceL+(a.num||""):t.tvaL+tvaFmt(a.num),G,167.5);ecr(t.mail+(a.courriel||""),G,193.1);
   /* client (colonne de droite) */
   var c=f.client||{},cl=[c.nom||f.nom||""];var rue=c.rue||c.adresse||"";if(rue)cl.push(rue);var lc=[c.cp,c.commune].filter(Boolean).join(" ");if(lc)cl.push(lc);
   cl.push(t.pays[(c.pays||"BE").toUpperCase()]||c.pays||"");
@@ -81,6 +81,7 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   if(c.bce||c.tva)ecr(t.tvaL+tvaFmt(c.bce||c.tva),CX,Math.max(241.5,ty+11.5));
   /* titre et dates */
   ecr(titre,G,273.2,{s:20.48,c:ROUGE});
+  if(o.duplicata){var dup=t.dup.replace("{n}",f.numero||"").replace("{d}",d2(new Date().toISOString()));ecr(t.dupT,D,279.5,{f:FB,c:ROUGE,droite:true});var dl=coupe(dup,FI,8.32,D-G),dy=744-dl.length*10.5;dl.forEach(function(x){ecr(x,G,dy,{f:FI,s:8.32,c:GRIS});dy+=10.5;});}
   var info=[[t.dfac,d2(f.date_emission)]];if(!nc)info.push([t.ech,d2(f.echeance)]);
   if(f.origine)info.push([t.src,f.origine]);if(nc&&f.avoir_de_numero)info.push([t.ref,f.avoir_de_numero]);
   [G,207.4,388.5].forEach(function(x,i){if(!info[i])return;ecr(info[i][0],x,304.3,{f:FB,c:LIB});ecr(info[i][1],x,319.6);});
@@ -101,14 +102,14 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   filet(CX,D,top+51.9);
   ecr(t.tot,CX,top+60.7,{f:FB,c:ROUGE});ecr(eur(mtt),D,top+60.7,{f:FB,c:ROUGE,droite:true});
   var yt=top+79.9;
-  if(f.statut==="payee"&&!nc){ecr(t.paye+d2(f.paye_le),CX,yt,{f:FI,c:GRIS});ecr(eur(mtt),D,yt,{f:FI,c:GRIS,droite:true});filet(CX,D,yt+17.4);ecr(t.du,CX,yt+25.6,{f:FB});ecr(eur(0),D,yt+25.6,{f:FB,droite:true});yt+=51.2;}
+  if(f.statut==="payee"&&!nc){ecr(f.paye_le?t.paye+d2(f.paye_le):t.payeS,CX,yt,{f:FI,c:GRIS});ecr(eur(mtt),D,yt,{f:FI,c:GRIS,droite:true});filet(CX,D,yt+17.4);ecr(t.du,CX,yt+25.6,{f:FB});ecr(eur(0),D,yt+25.6,{f:FB,droite:true});yt+=51.2;}
   ecr(t.lettres,566.1,yt,{droite:true});ecr(lettres(mtt,lg),568.8,yt+14.3,{s:8.32,c:GRIS,droite:true});
   var yl=top+13.3,j=jours(f.date_emission,f.echeance);
   if(!nc&&f.statut!=="payee"&&j!=null)ecr(j>0?t.cond+j+t.jours:t.imm,G,yl);
   var yc=top+54.3;
   if(o.avis){coupe(o.avis,FM,S,262).forEach(function(x){ecr(x,G,yc);yc+=LH;});}
-  else if(!nc&&f.statut!=="payee"&&f.communication){
-    ecr(t.comm,G,yc);ecr(f.communication,G+wd(t.comm,FM),yc,{f:FB});yc+=LH;
+  else if(!nc&&f.statut!=="payee"&&(f.communication||f.numero)){
+    ecr(t.comm,G,yc);ecr(f.communication||f.numero,G+wd(t.comm,FM),yc,{f:FB});yc+=LH;
     var cpt=String(a.iban||"")+" - "+String(a.banque||"").toUpperCase(),x0=G+wd(t.cpt,FM);ecr(t.cpt,G,yc);
     var parts=coupe(cpt,FB,S,288-x0);ecr(parts[0],x0,yc,{f:FB});parts.slice(1).forEach(function(p){yc+=LH;ecr(p,G,yc,{f:FB});});
     if(o.qr&&window.qrcode){var qd=window.qrcode(0,"M");qd.addData(o.qr);qd.make();var n=qd.getModuleCount(),tq=82,qt=yc+22.2,cs=tq/n;

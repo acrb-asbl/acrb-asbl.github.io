@@ -159,10 +159,12 @@ function nomOrigine(f){return String(f.pdf_origine||"").split("/").pop()||nomPdf
 function pdf(f,opt){opt=opt||{};var og=origine(f,opt);if(og){var mu=opt.telecharger===false;return og.then(function(bl){if(mu)return bl;telecharger(bl,nomOrigine(f));msg("Facture d’origine "+f.numero+" téléchargée (PDF d’Odoo).","ok");return bl;},function(e){console.warn("PDF d’origine indisponible, PDF refait",e);return pdf(f,Object.assign({},opt,{regenerer:true}));});}
   var muet=opt.telecharger===false,a=AS(),c=clientDe(f),nc=+f.montant<0,L=lignesDe(f),lg=langueDe(f,opt),T=LIB[lg];if(!muet)msg("Préparation du PDF…");
   var avisP=(sb&&f.id&&!f.provisoire&&!nc&&f.statut!=="payee")?sb.rpc("acrb_dom_avis",{p_facture:f.id}).then(function(x){return x&&!x.error&&x.data?x.data:null;},function(){return null;}):Promise.resolve(null);
-  var mention=lg==="nl"&&(!f.mention_tva||f.mention_tva===TVA_FR)?T.tva:(f.mention_tva||T.tva);
+  /* pièce reprise d'Odoo (11/12/2026) : la mention TVA d'Odoo (« exonération, article 44 », lue sur chaque original), jamais « non assujettie » */
+  var odoo_=f.source==="import"&&!f.mention_tva&&!(Array.isArray(f.lignes)&&f.lignes.length);
+  var mention=odoo_?(lg==="nl"?"Vrijstelling van btw volgens artikel 44 van het Btw-wetboek":"Exonération de TVA selon l'article 44 du Code de la TVA"):lg==="nl"&&(!f.mention_tva||f.mention_tva===TVA_FR)?T.tva:(f.mention_tva||T.tva);
   return Promise.all([libs(),avisP]).then(function(rs){var avis=rs[1];
     /* signalement 12 (10/12/2026) : mise en page identique à Odoo (bce/facture_odoo.js) ; l'ancien modèle ne sert plus qu'en secours */
-    if(window.FACTODOO&&!opt.ancien)return window.FACTODOO.pdf(Object.assign({},f,{client:clientDe(f),lignes:L,mention_tva:mention}),{langue:lg,qr:(!nc&&f.statut!=="payee")?epc(f):null,avis:avis&&avis.texte||null}).catch(function(e){console.warn("modèle Odoo indisponible, ancien modèle",e);return pdf(f,Object.assign({},opt,{ancien:true,telecharger:false}));});
+    if(window.FACTODOO&&!opt.ancien)return window.FACTODOO.pdf(Object.assign({},f,{client:clientDe(f),lignes:odoo_?[{designation:(String(f.objet||"Cotisation")+(/\d{4}/.test(f.objet||"")?"":" "+String(f.date_emission||"").slice(0,4))).trim(),quantite:1,prix:Math.abs(+f.montant),total:Math.abs(+f.montant)}]:L,mention_tva:mention}),{duplicata:odoo_&&!f.pdf_origine,langue:lg,qr:(!nc&&f.statut!=="payee")?epc(f):null,avis:avis&&avis.texte||null}).catch(function(e){console.warn("modèle Odoo indisponible, ancien modèle",e);return pdf(f,Object.assign({},opt,{ancien:true,telecharger:false}));});
     var blocs=[{h:(nc?T.nc:T.fac)+f.numero},
       {kv:[[T.emis,d2(f.date_emission)]].concat(nc&&f.avoir_de_numero?[[T.sur,f.avoir_de_numero]]:[]).concat([[T.ech,nc?"—":d2(f.echeance)],[T.comm,f.communication||"—"]])},
       {h2:T.client},{p:[c.nom,c.rue||c.adresse,[c.cp,c.commune].filter(Boolean).join(" "),c.bce?T.bce+bceFmt(c.bce):"",c.email].filter(Boolean).join("\n")},
