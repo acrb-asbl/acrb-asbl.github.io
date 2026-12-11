@@ -52,7 +52,9 @@ async function ecran(moteur, prof, pg) {
   p.on('response', s => { const u = s.url(); if (s.status() >= 400 && (u.startsWith(BASE) || u.startsWith(SB)) && !u.endsWith('/favicon.ico')) pb.push('requete:' + s.status() + ' ' + u.replace(BASE, '').replace(SB, '').split('?')[0]) })
   p.on('dialog', d => d.dismiss().catch(() => {}))
   let st = 0; const s0 = Date.now()
-  try { const r = await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 30000 }); st = r ? r.status() : 0; await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}) } catch (e) { pb.push('ouverture:' + e.message.slice(0, 80)) }
+  // GitHub Pages limite le nombre de requêtes (429) : on attend et on réessaie une fois avant de conclure (demande 125)
+  for (let essai = 0; essai < 2; essai++) { try { const r = await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 30000 }); st = r ? r.status() : 0; await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}) } catch (e) { pb.push('ouverture:' + e.message.slice(0, 80)) }
+    if (st !== 429 || essai) break; await p.waitForTimeout(20000) }
   const ms = Date.now() - s0; await p.waitForTimeout(600)
   if (st >= 400) pb.push('http:' + st)
   // faute du 25/11 : sur téléphone le navigateur élargit sa fenêtre pour englober une page trop large ; le débordement se mesure contre la largeur de l'écran
@@ -68,7 +70,10 @@ async function ecran(moteur, prof, pg) {
   if (m.debord > 2) pb.push('debordement:' + m.debord + ' px')
   // sur téléphone on fait défiler du doigt ; sur ordinateur, un bouton hors du cadre d'une barre qui défile est introuvable
   if (prof[2] === 'bureau') for (const t of [...new Set(m.caches || [])].slice(0, 5)) pb.push('bouton coupé:« ' + t + ' »')
-  for (const l of m.liens) { if (!l.startsWith(BASE + '/')) continue; try { const g = await ctx.request.get(l, { timeout: 15000 }); if (g.status() >= 400) pb.push('lien:' + g.status() + ' ' + l.replace(BASE, '')) } catch { pb.push('lien:injoignable ' + l.replace(BASE, '')) } }
+  // un lien est vérifié deux fois avant de conclure : une coupure passagère de l'hébergeur n'est pas un lien cassé (retour arrière à tort du 11/12, demande 125)
+  for (const l of m.liens) { if (!l.startsWith(BASE + '/')) continue; let st = 0
+    for (let essai = 0; essai < 3; essai++) { try { const g = await ctx.request.get(l, { timeout: 15000 }); st = g.status() } catch { st = 0 } if (st && st < 400) break; if (st >= 400 && st !== 429 && st < 500) break; await new Promise(r => setTimeout(r, 4000 * (essai + 1))) }
+    if (!st) pb.push('lien:injoignable ' + l.replace(BASE, '')); else if (st >= 400) pb.push('lien:' + st + ' ' + l.replace(BASE, '')) }
   const sel = 'button:visible,[role=button]:visible,summary:visible,[role=tab]:visible'
   const n = Math.min(await p.locator(sel).count().catch(() => 0), 30); let clics = 0
   for (let i = 0; i < n; i++) {
@@ -326,11 +331,18 @@ try { const r = await fetch(SB + '/rest/v1/rpc/acrb_porte_comptes', { method: 'P
 if (comptes) console.log(`${comptes.acces_sans_compte > 0 ? 'ORANGE' : 'vert  '} comptes : ${comptes.comptes} compte(s), ${comptes.acces_actifs} accès actif(s), ${comptes.acces_sans_compte} accès sans compte (signal, non bloquant)`)
 if (bloquees.length) console.log('écritures bloquées par la garde : ' + [...new Set(bloquees)].join(', '))
 
+// limite de GitHub (429) : un écran refusé par l'hébergeur n'est pas testé ; ses constats sont « non valables », jamais des rouges (demande 125 : 96 faux tickets les 10-11/12)
+const limite = r => /\|429\b|\|requete\|429|« GitHub Pages »/.test(r)
+const ecranDe = r => r.split('|').slice(0, 2).join('|')
+const ecransLimites = new Set(rouges.filter(limite).map(ecranDe))
+const limites = [...new Set(rouges.filter(r => ecransLimites.has(ecranDe(r))))]
+for (let k = rouges.length - 1; k >= 0; k--) if (ecransLimites.has(ecranDe(rouges[k]))) rouges.splice(k, 1)
+if (limites.length) console.log(`NON VALABLE (limite de l'hébergeur, 429) : ${ecransLimites.size} écran(s) non testé(s) : ${[...ecransLimites].join(', ')}`)
 // cliquet
 const connus = fs.existsSync(DIR + '/rouges-connus.json') ? JSON.parse(fs.readFileSync(DIR + '/rouges-connus.json', 'utf8')) : []
 const nouveaux = [...new Set(rouges)].filter(r => !connus.includes(r))
-const gueris = connus.filter(r => !rouges.includes(r))
-fs.writeFileSync(OUT + '/rapport.json', JSON.stringify({ base: BASE, valable: true, secondes: Math.round((Date.now() - t0) / 1000), ecrans, rouges: [...new Set(rouges)], nouveaux, gueris, ecrituresBloquees: [...new Set(bloquees)], essais, comptes }, null, 1))
+const gueris = connus.filter(r => !rouges.includes(r) && !ecransLimites.has(ecranDe(r)))
+fs.writeFileSync(OUT + '/rapport.json', JSON.stringify({ base: BASE, valable: true, secondes: Math.round((Date.now() - t0) / 1000), ecrans, rouges: [...new Set(rouges)], nouveaux, gueris, limites, ecransLimites: [...ecransLimites], ecrituresBloquees: [...new Set(bloquees)], essais, comptes }, null, 1))
 fs.writeFileSync(OUT + '/nouveaux.txt', nouveaux.join('\n'))
 console.log(`FIN ${nouveaux.length ? 'ROUGE' : 'VERT'} : ${ecrans.length} écrans, ${rouges.length} rouge(s) dont ${nouveaux.length} nouveau(x), ${gueris.length} guéri(s), ${bloquees.length} écriture(s) bloquée(s), ${Math.round((Date.now() - t0) / 1000)} s`)
 if (nouveaux.length) console.log('NOUVEAUX ROUGES :\n' + nouveaux.join('\n'))
