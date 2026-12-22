@@ -1,0 +1,39 @@
+{
+ "id": "/espace/terrain.html",
+ "name": "ACRB Terrain",
+ "short_name": "ACRB Terrain",
+ "description": "Mode terrain : valider les commerces rue par rue.",
+ "lang": "fr",
+ "start_url": "./terrain.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "theme_color": "#b23a2b",
+ "background_color": "#ffffff",
+ "icons": [
+  {
+   "src": "icones/terrain-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icones/terrain-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icones/terrain-192-masquable.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icones/terrain-512-masquable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

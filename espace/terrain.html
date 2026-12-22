@@ -121,7 +121,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
 .kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
 .consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
-</style></head><body><script src="espaces.js?v=2"></script><!-- demande 110 : bandeau « Voir l'écran » commun aux espaces -->
+</style><link rel="manifest" href="terrain.webmanifest"><meta name="theme-color" content="#b23a2b"><link rel="apple-touch-icon" href="icones/terrain-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ACRB Terrain"></head><body><script src="espaces.js?v=2"></script><!-- demande 110 : bandeau « Voir l'écran » commun aux espaces -->
 <div id="gate" class="gate" hidden>
   <h2 style="margin:0 0 4px">Mode terrain ACRB</h2><p style="color:var(--muted);margin:0 0 14px;font-size:14px">Réservé aux membres de l'équipe et aux personnes à qui le conseil a confié un tronçon, avec leur compte Google.</p>
   <button id="g_btn">Se connecter avec Google</button><p id="g_msg" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
@@ -623,4 +623,22 @@ function start(){
   window.AIDE={basculer:basculer,montrer:montrer};
   init();
 })();
-</script><script src="signaler.js?v=7" defer></script></body></html>
+</script><script src="signaler.js?v=7" defer></script><script>/* Application installable (bce/pwa.py, 22/12/2026) */(function(){var APP={"cle": "terrain", "nom": "ACRB Terrain", "theme": "#b23a2b", "bouton": true};
+if('serviceWorker' in navigator&&(!navigator.webdriver||window.__ACRB_PWA_BANC)&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})});
+if(!APP.bouton)return;var CLE='acrb_app_'+APP.cle+'_ferme',evt=null;
+function lu(){try{return localStorage.getItem(CLE)}catch(e){return '1'}}function note(){try{localStorage.setItem(CLE,'1')}catch(e){}}
+var seul=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(seul||lu())return;
+var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),safari=ios&&!/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
+function nl(){return String(window.LANG||document.documentElement.lang||'fr').slice(0,2)==='nl'}
+function montrer(){if(document.getElementById('acrb-app'))return;var b=document.createElement('div');b.id='acrb-app';b.setAttribute('role','region');b.setAttribute('aria-label',nl()?'App installeren':"Installer l'application");
+b.setAttribute('data-aide',nl()?'Zet deze ruimte als app op uw startscherm. Gratis, zonder app store.':"Mettre cet espace sur l'écran d'accueil comme une application. Gratuit, sans magasin d'applications.");
+b.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:'+APP.theme+';color:#fff;font:14px/1.4 system-ui,-apple-system,Segoe UI,Arial,sans-serif';
+var t=document.createElement('span');t.style.cssText='flex:1 1 180px;min-width:0';
+t.innerHTML=ios?(nl()?'<b>'+APP.nom+'</b> als app: tik op <b>Delen</b> en dan <b>Zet op beginscherm</b>.':'<b>'+APP.nom+'</b> en application : touchez <b>Partager</b> puis <b>Sur l’écran d’accueil</b>.'):(nl()?'Zet <b>'+APP.nom+'</b> op uw startscherm.':'Installez <b>'+APP.nom+'</b> sur cet appareil.');b.appendChild(t);
+function bt(txt,aide,fn,fort){var x=document.createElement('button');x.type='button';x.textContent=txt;x.title=aide;x.setAttribute('aria-label',aide);x.setAttribute('data-aide',aide);x.style.cssText='min-height:36px;min-width:36px;padding:0 14px;border-radius:8px;cursor:pointer;font:600 14px system-ui,Arial,sans-serif;'+(fort?'background:#fff;color:#14233c;border:0':'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)');x.onclick=fn;b.appendChild(x);return x}
+if(!ios&&evt)bt(nl()?'Installeren':'Installer',nl()?'De app installeren':"Installer l'application",function(){evt.prompt();evt.userChoice.then(function(){note();b.remove()}).catch(function(){});evt=null},true);
+bt('×',nl()?'Sluiten, niet meer tonen':'Fermer, ne plus afficher',function(){note();b.remove()});
+document.body.insertBefore(b,document.body.firstChild)}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;if(document.body)montrer();else addEventListener('DOMContentLoaded',montrer)});
+addEventListener('appinstalled',function(){note();var b=document.getElementById('acrb-app');if(b)b.remove()});
+if(safari){if(document.body)montrer();else addEventListener('DOMContentLoaded',montrer)}})();</script></body></html>
