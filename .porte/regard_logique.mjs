@@ -27,7 +27,7 @@ for (const [nom, dev] of PROF) {
     if (/acrb_troncon_valider|acrb_valider2/.test(u)) return j({ valide_le: '2026-11-28', n: 0 }); return j([]) })
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { console.log('  dialogue:', d.message().split('\n')[0].slice(0, 120)); d.dismiss() })
   await p.goto(BASE + '/espace/terrain.html', { waitUntil: 'load' }); await p.waitForTimeout(2500)
-  const regard = async (etat) => { await p.waitForFunction(() => ![...document.querySelectorAll('.toast')].some(t => +getComputedStyle(t).opacity > 0.05), null, { timeout: 7000 }).catch(() => {}); const f = await p.evaluate(eval(JS)); for (const x of f) R(nom + ' ' + etat, x.join(' : ')); await p.screenshot({ path: `${OUT}/${nom}_${etat}.png` }) }
+  const regard = async (etat) => { /* une bulle d'aide au survol suit la souris du robot, pas la page : on retire la souris et on attend que la bulle se ferme, comme pour les messages passagers */ await p.mouse.move(1, 1).catch(() => {}); await p.waitForFunction(() => ![...document.querySelectorAll('.aide-bulle')].some(b => !b.hidden && b.getClientRects().length), null, { timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => ![...document.querySelectorAll('.toast')].some(t => +getComputedStyle(t).opacity > 0.05), null, { timeout: 7000 }).catch(() => {}); const f = await p.evaluate(eval(JS)); for (const x of f) R(nom + ' ' + etat, x.join(' : ')); await p.screenshot({ path: `${OUT}/${nom}_${etat}.png` }) }
   await regard('fiche')
   // 13 : prénom ; 12 : champ chercher entier
   const who = await p.textContent('#who'); if (!/^Karim E\./.test(who)) R(nom, 'prénom : ' + who)

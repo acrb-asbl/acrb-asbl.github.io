@@ -62,6 +62,17 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 .gate button{width:100%;border:0;border-radius:12px;padding:14px;background:var(--fg);color:#fff;font-weight:800;font-size:16px}
 .empty{text-align:center;padding:40px 10px;color:var(--muted)}
 [hidden]{display:none!important}
+#q{flex:1 1 100%;min-width:0;border:2px solid var(--fg);border-radius:999px;padding:9px 14px;font-size:16px;background:#fff}
+.qres{margin-top:6px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.qr{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:9px 12px}.qr:hover,.qr:focus-visible{background:#f1faf4}
+.qr .num{flex:none;min-width:44px;text-align:center;font-weight:800;background:var(--fg);color:#fff;border-radius:8px;padding:5px 6px}.qr .tx{flex:1;min-width:0}.qr b{display:block;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.qr small{display:block;color:var(--muted);font-size:12.5px}.qr .ok{color:var(--green);font-weight:800}
+.qvide{padding:10px 12px;font-size:14px;color:var(--muted)}
+.navtop{display:flex;gap:8px;align-items:center;max-width:532px;margin:8px auto 0}.navtop button{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:13px;min-height:44px}
+#navnom{flex:1;min-width:0;text-align:center;line-height:1.2}#navnom b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navnom small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vopt{display:flex;gap:8px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:14px;line-height:1.25;color:var(--muted);min-width:0}
+.vopt .rond{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b9b4aa;display:grid;place-items:center;font-size:13px;line-height:1;color:#fff;margin-top:1px}.vopt small{display:block;font-weight:600;font-size:12px;margin-top:2px}
+.vopt[aria-checked=true]{color:var(--fg)}.vopt.oui[aria-checked=true]{border-color:var(--green);background:#e5f4ea}.vopt.oui[aria-checked=true] .rond{background:var(--green);border-color:var(--green)}
+.vopt.non[aria-checked=true]{border-color:var(--red);background:#fbe9e6}.vopt.non[aria-checked=true] .rond{background:var(--red);border-color:var(--red)}
 .where{display:flex;gap:6px;margin-top:8px;align-items:stretch}.where>button{border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800}
 #trprev,#trnext{width:44px;font-size:24px;line-height:1;color:var(--fg)}#trprev:disabled,#trnext:disabled{opacity:.3}
 #where{flex:1;text-align:left;padding:8px 12px;background:var(--fg);color:#fff;border-color:var(--fg);min-width:0}#where small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#where b{display:block;font-size:17px;line-height:1.2}#where span{display:block;font-size:12.5px;font-weight:600;opacity:.85}
@@ -130,7 +141,9 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:1
 <div class="top"><div class="row"><h1>Mode terrain <small id="who"></small></h1><button class="chip" id="viewbtn" data-aide="Bascule entre une fiche à la fois (pour valider) et la liste complète du tronçon (pour retrouver un commerce)." style="padding:6px 12px;font-size:12px">Liste</button><button class="chip" id="setbtn" data-aide="Réglage du conseil : jusqu’où, autour de la rue de Brabant, les commerces apparaissent sur le site." style="padding:6px 12px;font-size:12px" title="Réglages">⚙</button><span id="signaler-place"></span><span id="aide-place"></span></div>
   <div class="prog"><i id="bar"></i></div>
   <div class="where"><button id="trprev" aria-label="Tronçon précédent" data-aide="Passe au bout de rue précédent, sans repasser par la liste.">‹</button><button id="where" data-aide="Le bout de rue sur lequel vous travaillez, avec ce qui est déjà fait. Touchez pour en choisir un autre."><small>Vous travaillez sur</small><b id="w_t">Choisir mon tronçon</b><span id="w_s">Touchez ici</span></button><button id="trnext" aria-label="Tronçon suivant" data-aide="Passe au bout de rue suivant, dans l’ordre de la rue.">›</button></div>
-  <div class="ctl"><button id="gps" data-aide="Le téléphone trouve le bout de rue où vous êtes et l’ouvre directement.">📍 Où suis-je ?</button><button id="follow" aria-pressed="false" data-aide="Pendant que vous marchez, le téléphone vous propose de passer au tronçon suivant dès que vous y entrez, et range les commerces du plus proche au plus loin.">🧭 Me suivre</button><button id="todo" aria-pressed="true" data-aide="Allumé : seulement les commerces pas encore vus. Éteint : tous, pour revoir ou corriger.">À faire</button><input id="q" placeholder="Chercher…" data-aide="Tapez une partie du nom sur la vitrine, de la société, ou un numéro de rue exact (ex. 93)." style="flex:1 1 120px;min-width:120px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px"></div>
+  <div class="ctl"><button id="gps" data-aide="Le téléphone trouve le bout de rue où vous êtes et l’ouvre directement.">📍 Où suis-je ?</button><button id="follow" aria-pressed="false" data-aide="Pendant que vous marchez, le téléphone vous propose de passer au tronçon suivant dès que vous y entrez, et range les commerces du plus proche au plus loin.">🧭 Me suivre</button><button id="todo" aria-pressed="true" data-aide="Allumé : seulement les commerces pas encore vus. Éteint : tous, pour revoir ou corriger.">À faire</button><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Chercher un magasin par son numéro ou son nom" placeholder="🔍 Chercher un magasin : numéro ou nom" data-aide="Cherche dans tout le quartier : un numéro de rue (ex. 93), ou le nom sur la vitrine ou de la société. Accents et majuscules sans importance. Touchez un résultat pour ouvrir sa fiche."></div>
+  <div class="qres" id="qres" role="listbox" aria-label="Magasins trouvés" hidden></div>
+  <div class="navtop" id="navtop" hidden><button type="button" id="prevh" data-aide="Revient à la fiche précédente.">‹ Précédent</button><div id="navnom" aria-live="polite"><b></b><small></small></div><button type="button" id="nexth" data-aide="Passe à la fiche suivante sans rien enregistrer.">Passer ›</button></div>
   <div class="banner" id="banner" hidden></div>
 </div>
 <div class="wrap"><div id="main"></div></div>
@@ -156,7 +169,7 @@ var DATA={"shops":[{"id":"2064610950","n":"FRITERIE KOKLIS","soc":"Entreprise in
 var STREETS=["RUE DE BRABANT","PLACE LIEDTS","RUE DE QUATRECHT","RUE ALLARD","RUE D'HOOGVORST","RUE GALLAIT","AVENUE DE LA REINE","RUE DES PALAIS","RUE ROGIER"];
 var CENTER=[50.861135,4.364021],RAYON=500;
 var TR=DATA.troncons||{};
-var V={},code="",nom="",ME=null,view="card",idx=0,street="",troncon=0,todoOnly=true,near=false,q="";
+var V={},code="",nom="",ME=null,view="card",idx=0,street="",troncon=0,todoOnly=true,near=false,FOCUS="";
 function trOf(rk,i){return (TR[rk]||[]).filter(function(t){return t.i===i;})[0];}
 function trLabel(t){return t?("Tronçon "+t.i+" · "+t.de+" → "+t.a):"";}
 function trNums(t){var a=[];if(t.odd)a.push("n° "+t.odd[0]+(t.odd[1]!==t.odd[0]?"–"+t.odd[1]:"")+" impairs");if(t.even)a.push("n° "+t.even[0]+(t.even[1]!==t.even[0]?"–"+t.even[1]:"")+" pairs");return a.join(" · ");}
@@ -223,20 +236,36 @@ function streetLabel(k){var f=SHOPS.filter(function(s){return s.rk===k;})[0];ret
 function dist(a,b){var R=6371000,dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.PI/180,x=Math.sin(dl/2),y=Math.sin(dn/2);var h=x*x+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*y*y;return 2*R*Math.asin(Math.sqrt(h));}
 function inRay(s,r){return !s.ll||dist(CENTER,s.ll)<=(r||RAYON);}
 function pool(){
-  var k=q.trim().toLowerCase();
-  var arr=SHOPS.filter(function(s){if(V[s.id]&&V[s.id].masque)return false;if(!inRay(s))return false;if(street&&s.rk!==street)return false;if(street&&troncon&&s.tr!==troncon)return false;if(todoOnly&&isDone(s))return false;
-    if(k&&!(nameOf(s).toLowerCase().indexOf(k)>=0||s.soc.toLowerCase().indexOf(k)>=0||String(s.num)===k))return false;return true;});
+  var arr=SHOPS.filter(function(s){if(V[s.id]&&V[s.id].masque)return false;if(!inRay(s)&&s.id!==FOCUS)return false;if(street&&s.rk!==street)return false;if(street&&troncon&&s.tr!==troncon)return false;if(todoOnly&&isDone(s))return false;return true;});
   if(near&&ME)arr.sort(function(a,b){return (a.ll?dist(ME,a.ll):1e9)-(b.ll?dist(ME,b.ll):1e9);});
   else if(street)arr.sort(function(a,b){return (a.tr||99)-(b.tr||99)||(b.num%2)-(a.num%2)||a.num-b.num;});
   return arr;
 }
+/* Signalement 25 : recherche par numéro de rue ou par nom, dans tout le quartier confié, sans tenir compte des accents ni des majuscules. */
+function plat(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function chercher(txt){var mots=plat(txt).split(" ").filter(Boolean);if(!mots.length)return [];
+  var res=[];SHOPS.forEach(function(s){if(V[s.id]&&V[s.id].masque)return;if(ALLOWED&&!allowed(s.rk,s.tr))return;
+    var nom=plat(nameOf(s)+" "+s.n+" "+s.soc),tout=nom+" "+plat(s.rue),colle=nom.replace(/ /g,""),parNum=false;
+    var ok=mots.every(function(m){if(/^\d+[a-z]?$/.test(m)){if(parseInt(m,10)===s.num){parNum=true;return true;}return m.length>=3&&nom.indexOf(m)>=0;}return tout.indexOf(m)>=0||colle.indexOf(m)>=0;});
+    if(ok)res.push({s:s,r:(parNum?0:(nom.indexOf(mots.join(" "))===0?1:2))*100+(s.rk===street?0:1+Math.max(0,STREETS.indexOf(s.rk)))});});
+  res.sort(function(a,b){return a.r-b.r||a.s.num-b.s.num||nameOf(a.s).localeCompare(nameOf(b.s));});return res.map(function(x){return x.s;});}
+function montrer(){var z=document.getElementById("qres"),t=document.getElementById("q").value;if(!plat(t)){z.hidden=true;z.innerHTML="";return;}var l=chercher(t);
+  z.innerHTML=l.length?l.slice(0,40).map(function(s){var st=statOf(s);return '<button type="button" class="qr" role="option" data-id="'+esc(s.id)+'" data-aide="Ouvre la fiche de ce commerce."><span class="num">'+s.num+'</span><span class="tx"><b>'+esc(nomAff(s))+'</b><small>'+esc(s.rue)+' '+s.num+(s.soc&&plat(s.soc)!==plat(nameOf(s))?' · '+esc(s.soc):'')+(st!=="ouvert"?' · '+esc(STAT[st]||st):'')+'</small></span>'+(isDone(s)?'<span class="ok">✓</span>':'')+'</button>';}).join("")+(l.length>40?'<div class="qvide">… et '+(l.length-40)+' autres : précisez le nom ou la rue.</div>':''):'<div class="qvide">Aucun magasin ne correspond à « '+esc(t.trim())+' ».</div>';
+  z.hidden=false;coller();}
+function ouvrir(id){var s=SHOPS.filter(function(x){return x.id===id;})[0];if(!s)return;
+  street=s.rk;troncon=s.tr||0;FOCUS=s.id;view="card";document.getElementById("viewbtn").textContent="Liste";
+  if(todoOnly&&isDone(s)){todoOnly=false;document.getElementById("todo").setAttribute("aria-pressed","false");}
+  try{localStorage.setItem("acrb_tr",JSON.stringify([street,troncon]));}catch(e){}
+  idx=Math.max(0,pool().indexOf(s));var q=document.getElementById("q");q.value="";q.blur();montrer();document.getElementById("banner").hidden=true;render();window.scrollTo(0,0);}
+/* Écran bas (téléphone) : en défilant, seule la barre « Précédent / nom / Passer » reste collée en haut ; sinon tout l’en-tête. */
+function coller(){var h=document.querySelector(".top"),n=document.getElementById("navtop");h.style.top=(!n.hidden&&innerHeight<900)?-(n.offsetTop-6)+"px":"0px";}
+addEventListener("resize",coller);
 function progress(){var tot=SHOPS.filter(function(s){return !(V[s.id]&&V[s.id].masque)&&inRay(s);}),d=tot.filter(isDone).length;document.getElementById("bar").style.width=(100*d/tot.length)+"%";document.getElementById("who").textContent=nom+" · "+d+" / "+tot.length+" validés";}
 function vide(){var p=troncon?trPool(street,troncon):SHOPS.filter(function(x){return x.rk===street&&inRay(x)&&!(V[x.id]&&V[x.id].masque);});
   if(!p.length)return '<div class="empty"><h2>Aucun commerce recensé ici</h2><p>Ce bout de rue n’a aucun commerce dans la liste. Passez au tronçon suivant avec ›.</p></div>';
-  if(q.trim())return '<div class="empty"><h2>Aucun commerce ne correspond à « '+esc(q.trim())+' »</h2><p>Essayez une autre partie du nom ou le numéro exact.</p></div>';
   return '<div class="empty"><h2>Tout est validé ici 🎉</h2><p>Changez de '+(troncon?"tronçon":"rue")+' ou éteignez « À faire » pour revoir.</p></div>';}
 function render(){
-  progress();renderTroncons();var m=document.getElementById("main");
+  progress();renderTroncons();var m=document.getElementById("main"),nt=document.getElementById("navtop");nt.hidden=true;coller();
   if(!street||(!STAFF&&!troncon)){m.innerHTML='<div class="empty"><h2>Où êtes-vous ?</h2><p>Choisissez le bout de rue que vous parcourez, ou laissez le téléphone le trouver.</p><p><button class="big" id="e_gps">📍 Trouver le tronçon où je suis</button></p><p><button class="chip" id="e_pick">Choisir dans la liste</button></p></div>';document.getElementById("e_gps").onclick=gpsGo;document.getElementById("e_pick").onclick=openPicker;return;}
   var arr=pool();
   var doneBtn="";if(STAFF&&street&&troncon&&trPool(street,troncon).length&&arr.length){var rest=trPool(street,troncon).filter(function(s){return !isDone(s);}).length;doneBtn=rest?'<button class="trdone" id="trdone">✓ Tronçon '+troncon+' parcouru : valider les '+rest+' restants tels quels</button>':'<div class="trdone" style="text-align:center">✓ Tronçon '+troncon+' entièrement validé</div>';}
@@ -244,11 +273,15 @@ function render(){
   if(!arr.length){m.innerHTML=doneBtn+vide();var tb0=document.getElementById("trdone");if(tb0)tb0.addEventListener("click",validerTroncon);return;}
   if(idx>=arr.length)idx=0;if(idx<0)idx=arr.length-1;
   var s=arr[idx],v=V[s.id]||{},c=catOf(s);
+  /* Signalement 26 : Précédent, nom affiché et Passer aussi en haut de l’écran */
+  nt.hidden=false;var nn=document.getElementById("navnom");nn.firstChild.textContent=nomAff(s);nn.lastChild.textContent="n° "+s.num+(s.soc&&plat(s.soc)!==plat(nameOf(s))?" · "+s.soc:"")+" · "+(idx+1)+" / "+arr.length;coller();
+  var vo=!!vitOf(s),vopt=function(val,titre,sous,aide){return '<button type="button" class="vopt '+(val?"oui":"non")+'" role="radio" aria-checked="'+(vo===val)+'" data-v="'+val+'" data-aide="'+aide+'"><span class="rond" aria-hidden="true">'+(vo===val?"✓":"")+'</span><span>'+titre+'<small>'+sous+'</small></span></button>';};
   m.innerHTML=doneBtn+'<div class="card" id="card">'+
    '<div class="addr">'+esc(s.rue)+' <b>'+s.num+'</b> · '+esc(s.cp)+(isDone(s)?'<span class="done">✓ '+esc(propre(v.valide_par||""))+' · '+esc(String(v.valide_le).slice(0,10).split("-").reverse().join("/"))+'</span>':'')+'</div>'+
    '<label class="l" for="ens">Enseigne, telle qu\'écrite sur la façade</label><input class="ens" id="ens" data-aide="Recopiez exactement le nom écrit en grand sur la façade. Laissez tel quel s’il est juste." value="'+esc(provisoire(nameOf(s))?"":nameOf(s))+'" placeholder="'+(provisoire(nameOf(s))?"Commerce sans nom au n° "+s.num+" — à compléter":"")+'" autocomplete="off" autocapitalize="characters" enterkeyhint="done">'+
    (provisoire(nameOf(s))?'<div class="hintt prov">Nom inconnu : recopiez l\'enseigne écrite sur la façade.</div>':'<div class="hintt">Corrigez directement si ce n\'est pas ce qui est écrit sur la vitrine.</div>')+
-   '<label class="l">Rubrique et vitrine</label><div class="chips"><button class="chip" id="catbtn" data-aide="Le type de commerce (boucherie, mode, téléphonie…). Il sert aux filtres du site."><i style="background:'+(COLORS[c]||"#ccc")+'"></i>'+esc(CATS[c]||"Choisir la rubrique")+' ▾</button><button class="chip" id="vit" data-aide="Allumé si on peut entrer comme client. Éteint pour un bureau, un atelier ou un dépôt, qui n’apparaît pas comme magasin." aria-pressed="'+(vitOf(s)?"true":"false")+'">'+(vitOf(s)?"Vitrine ouverte au public":"Pas de vitrine (bureau, atelier…)")+'</button></div>'+
+   '<label class="l">Rubrique</label><div class="chips"><button class="chip" id="catbtn" data-aide="Le type de commerce (boucherie, mode, téléphonie…). Il sert aux filtres du site."><i style="background:'+(COLORS[c]||"#ccc")+'"></i>'+esc(CATS[c]||"Choisir la rubrique")+' ▾</button></div>'+
+   '<label class="l">Sur place, y a-t-il une vitrine ?</label><div class="vit" id="vit" role="radiogroup" aria-label="Vitrine sur place" data-v="'+vo+'">'+vopt(true,"Vitrine présente","on peut entrer comme client","Vous voyez une vitrine et un client peut entrer : le commerce paraît comme magasin sur le site.")+vopt(false,"Aucune vitrine sur place","bureau, atelier, dépôt…","Pas de vitrine à cette adresse (bureau, atelier, dépôt) : il ne paraît pas comme magasin sur le site.")+'</div>'+
    '<div class="fx" id="fx"></div><div class="kv">'+(s.y?'<span>Depuis '+s.y+'</span>':'')+(s.acts[0]?'<span>BCE : '+esc(s.acts[0])+'</span>':'')+(ME&&s.ll?'<span>À '+Math.round(dist(ME,s.ll))+' m</span>':'')+
    (statOf(s)!=="ouvert"?'<span style="color:var(--red)">Statut : <b>'+esc(STAT[statOf(s)]||statOf(s))+'</b>'+(v.numero_v?' → '+esc(streetLabel(v.rue_v)||v.rue_v)+' '+v.numero_v:'')+(v.note_v?' · '+esc(v.note_v):'')+'</span>':'')+'</div>'+
    (function(){var o=sameAddr(s);if(!o.length)return "";return '<label class="l">Autres établissements à ce numéro ('+o.length+')</label><div class="others">'+o.map(function(x){var st=statOf(x);return '<div class="oth"><span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.soc)+(st!=="ouvert"?' · <i>'+esc(STAT[st]||st)+'</i>':'')+'</small></span>'+(st==="ouvert"?'<button type="button" class="gone" data-id="'+x.id+'">Plus ici</button>':'<button type="button" class="back" data-id="'+x.id+'">Rétablir</button>')+'</div>';}).join("")+'<div class="hintt">« Plus ici » retire du site un établissement qui n\'est plus à cette adresse. Les numéros avec deux commerces réels (ex. 93) restent possibles : ne retirez que ce qui a disparu.</div></div>';})()+
@@ -260,7 +293,8 @@ function render(){
   ens.addEventListener("input",function(){var ch=!!ens.value.trim()&&ens.value.trim()!==nameOf(s);ens.className="ens"+(ch?" ch":"");ok.className="big"+(ch?" save":"");ok.textContent=ch?"💾 Enregistrer la correction":"✓ C'est correct";});
   ens.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ens.blur();}});
   document.getElementById("catbtn").addEventListener("click",function(){openSheet(s);});
-  document.getElementById("vit").addEventListener("click",function(){var b=this,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Vitrine ouverte au public":"Pas de vitrine (bureau, atelier…)";b.dataset.changed="1";});
+  document.getElementById("vit").addEventListener("click",function(e){var b=e.target.closest(".vopt");if(!b||this.dataset.v===b.dataset.v)return;this.dataset.v=b.dataset.v;this.dataset.changed="1";
+    Array.prototype.forEach.call(this.querySelectorAll(".vopt"),function(o){var on=o===b;o.setAttribute("aria-checked",on);o.querySelector(".rond").textContent=on?"✓":"";});});
   ok.addEventListener("click",function(){save(s,"ouvert");});
   document.getElementById("closed").addEventListener("click",function(){save(s,"ferme");});
   document.getElementById("replaced").addEventListener("click",function(){var n=prompt("Enseigne du commerce qui occupe l'adresse maintenant :");if(n&&n.trim()){document.getElementById("note").value=("Remplacé par : "+n.trim()+"\n"+document.getElementById("note").value).trim();save(s,"remplace");}});
@@ -424,7 +458,7 @@ function save(s,statut){
   var ens=document.getElementById("ens").value.trim()||nameOf(s),vitb=document.getElementById("vit"),note=document.getElementById("note").value.trim()||null;
   var body={p_code:code,p_ue:s.id,p_par:nom,p_enseigne:ens,p_statut:statut,p_note:note};
   if(statut==="demenage"&&MOVE){body.p_rue=MOVE.rue;body.p_numero=MOVE.numero;body.p_cp=MOVE.cp;}
-  if(pendingCat)body.p_cat=pendingCat;if(vitb.dataset.changed)body.p_vitrine=(vitb.getAttribute("aria-pressed")==="true");
+  if(pendingCat)body.p_cat=pendingCat;if(vitb.dataset.changed)body.p_vitrine=(vitb.dataset.v==="true");
   var ok=document.getElementById("ok");ok.disabled=true;ok.textContent="…";
   fetch(SB+"/rest/v1/rpc/acrb_valider2",{method:"POST",headers:H(),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||r.status);return j;});})
   .then(function(j){var v=V[s.id]=V[s.id]||{};v.enseigne_v=ens;if(body.p_cat)v.cat_v=body.p_cat;if("p_vitrine" in body)v.vitrine_v=body.p_vitrine;v.statut_v=statut;v.valide_le=j.valide_le;v.valide_par=nom;v.note_v=note;if(statut==="demenage"&&MOVE){v.rue_v=MOVE.rue;v.numero_v=MOVE.numero;}if(statut==="ouvert"){v.rue_v=null;v.numero_v=null;}MOVE=null;pendingCat=null;
@@ -447,7 +481,11 @@ function start(){
   document.getElementById("pk_gps").addEventListener("click",gpsGo);document.getElementById("gps").addEventListener("click",gpsGo);
   document.getElementById("follow").addEventListener("click",function(){followToggle(this);});
   document.getElementById("todo").addEventListener("click",function(){todoOnly=!todoOnly;this.setAttribute("aria-pressed",todoOnly);idx=0;render();});
-  document.getElementById("q").addEventListener("input",function(){q=this.value;idx=0;render();});
+  var qi=document.getElementById("q"),qz=document.getElementById("qres");qi.addEventListener("input",montrer);qi.addEventListener("focus",montrer);
+  qi.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var b=qz.querySelector(".qr");if(b)ouvrir(b.dataset.id);}else if(e.key==="Escape"){qi.value="";montrer();}});
+  qz.addEventListener("click",function(e){var b=e.target.closest(".qr");if(b)ouvrir(b.dataset.id);});
+  document.getElementById("prevh").addEventListener("click",function(){idx--;render();});
+  document.getElementById("nexth").addEventListener("click",function(){idx++;render();});
   document.getElementById("viewbtn").addEventListener("click",function(){view=view==="card"?"list":"card";this.textContent=view==="card"?"Liste":"Fiche";render();});
   document.getElementById("main").addEventListener("click",function(e){var b=e.target.closest(".li");if(b){idx=+b.dataset.i;view="card";document.getElementById("viewbtn").textContent="Liste";render();window.scrollTo(0,0);}});
   var ray=document.getElementById("ray");ray.addEventListener("input",function(){rayInfo(+ray.value);});
