@@ -30,7 +30,7 @@ var CSS='.nv{position:sticky;top:0;z-index:30;background:#fff;border:1px solid v
 '.nvl-todo{background:#fff;border:1px solid var(--line,#dfe3ea);border-left:4px solid var(--brick,#b23a2b)}.nvl-todo>b{display:block;padding:10px 14px 4px;font:800 13px "Libre Franklin",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--brick,#b23a2b)}'+
 '.nvl-todo a{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #eef0f4;text-decoration:none;color:#222;font-size:15px;min-height:44px}.nvl-todo a:hover,.nvl-todo a:focus{background:#f7f8fa}.nvl-todo a i{flex:0 0 10px;height:10px;border-radius:50%;background:#e2a400}.nvl-todo a i.r{background:var(--brick,#b23a2b)}.nvl-todo a i.ok{background:#2f8a4b}'+
 '.nvl-todo a span{flex:1 1 auto}.nvl-todo a em{flex:0 0 auto;font-style:normal;font:700 13px "Source Sans 3",sans-serif;color:var(--muted,#5f6675)}.nvl-todo .rien{padding:10px 14px;color:var(--muted,#5f6675);font-size:14.5px;border-top:1px solid #eef0f4}'+
-'.nvl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 6px}'+
+'.nvl-tout{margin-top:14px}.nvl-tout>summary{cursor:pointer;font:700 15px "Libre Franklin",Arial,sans-serif;padding:10px 0;color:#14233c}'+'.nvl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 6px}'+
 '.nvl-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;padding:14px;background:#fff;border:1px solid var(--line,#dfe3ea);border-radius:14px;text-decoration:none;color:#222;box-shadow:0 1px 2px rgba(20,35,60,.05);transition:transform .12s,box-shadow .12s}'+
 '.nvl-t:hover,.nvl-t:focus{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,35,60,.12);outline:none}.nvl-t:focus-visible{outline:3px solid var(--navy,#14233c);outline-offset:2px}'+
 '.nvl-ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:var(--tc,#14233c);color:#fff}.nvl-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'+
@@ -123,6 +123,9 @@ function rendre(){
   var idx=bar.querySelector(".nvidx");if(!idx){idx=document.createElement("div");idx.className="nvidx";idx.hidden=true;bar.appendChild(idx);}
   idx.innerHTML=ss.map(function(s){return s.rs.map(function(r){return '<a href="#/'+s.k+'/'+r.k+'" data-nav-go="'+esc(r.el.id||"")+'"></a>';}).join("");}).join("");
 }
+/* Accueil par rôle (plan Fable 5.2, lot 3, 23/12/2026) : 5 tuiles « Pour vous », le reste sous « Tout voir ». */
+var FAV={fondateur:["reunions","fiches","demandes","acces","reglages"],admin:["reunions","fiches","demandes","acces","reglages"],ca:["reunions","votes","plan-action","actes","statuts"],tresorier:["factures","relances","banque","comptes-annuels","domiciliation"],benevole_admin:["membres","fiches","courrier","demandes","signalements"],benevole_terrain:["terrain","journal-terrain","fiches","signalements","revendications"]};
+function favoris(){var R=window.ROLES_AFF||window.TOUS_ROLES||[],o=["fondateur","admin","ca","tresorier","benevole_admin","benevole_terrain"];for(var i=0;i<o.length;i++)if(R.indexOf(o[i])>=0)return FAV[o[i]];return null;}
 function tuiles(){
   if(!home)return;var q=norm((home.querySelector(".q")||{}).value||"").trim(),ss=dispo(),html="";
   var F=aFaire(),h=new Date().getHours(),sal=h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
@@ -132,7 +135,12 @@ function tuiles(){
   ss.forEach(function(s){var rs=s.rs.filter(function(r){return !q||norm(s.l+" "+r.l+" "+r.d+" "+(r.el.textContent||"").slice(0,600)).indexOf(q)>=0;});
     if(rs.length)html+='<h3>'+esc(s.l)+'</h3><div class="nvl-g">'+rs.map(function(r){var inf=I[r.el.id],n=+B[r.el.id]||0;
       return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':(r.d?'<small class="d">'+esc(r.d)+'</small>':''))+(n>0?'<span class="bd" aria-label="'+n+' à traiter">'+n+'</span>':'')+'</a>';}).join("")+'</div>';});
+  var FV=!q&&favoris(),tile=function(s,r){var inf=I[r.el.id],n=+B[r.el.id]||0;return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':'')+'</a>';};
+  if(FV){var pv=[];FV.forEach(function(k){ss.forEach(function(s){s.rs.forEach(function(r){if(r.k===k&&pv.length<5)pv.push(tile(s,r));});});});
+    if(pv.length>=3){var tot=ss.reduce(function(a,s){return a+s.rs.length;},0),ouv=false;try{ouv=localStorage.getItem("nv_tout")==="1";}catch(e){}
+      html='<h3>Pour vous</h3><div class="nvl-g nvl-fav">'+pv.join("")+'</div><details class="nvl-tout"'+(ouv?' open':'')+'><summary data-aide="Montre toutes vos rubriques, rangées par section.">Tout voir ('+tot+' rubriques)</summary>'+html+'</details>';}}
   home.querySelector(".tls").innerHTML=html||'<p class="vide">Aucun dossier ne correspond. Essayez un autre mot.</p>';
+  var dtt=home.querySelector(".nvl-tout");if(dtt)dtt.addEventListener("toggle",function(){try{localStorage.setItem("nv_tout",dtt.open?"1":"0");}catch(e){}});
 }
 function aller(h,pousser){
   if(pousser&&location.hash!==h){try{history.pushState(null,"",location.pathname+location.search+h);}catch(e){location.hash=h;return;}}
