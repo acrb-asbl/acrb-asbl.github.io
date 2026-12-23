@@ -90,7 +90,9 @@ if(lg!=="nl"&&lg!=="fr"){lg="fr";try{lg=localStorage.getItem("acrb_lang")||((nav
 var NL=lg==="nl";document.documentElement.lang=lg;if(NL){document.title="De goede adresjes van de Brabantstraat — ACRB";document.querySelectorAll("[data-nl]").forEach(function(e){e.textContent=e.getAttribute("data-nl");});}
 document.querySelectorAll("[data-lg]").forEach(function(a){a.classList.toggle("on",a.dataset.lg===lg);a.onclick=function(e){e.preventDefault();try{localStorage.setItem("acrb_lang",a.dataset.lg);}catch(x){}var u=new URLSearchParams(location.search);u.set("lang",a.dataset.lg);location.search=u.toString();};});
 var SBURL="https://movoukcjirtjnqjgwndw.supabase.co",KEY="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6";
-var sb=window.MOCKSB||supabase.createClient(SBURL,KEY,{auth:{persistSession:false}});
+/* Si la bibliothèque n'a pas pu se charger (réseau, bloqueur), la confirmation et la désinscription marchent quand même. */
+var direct={rpc:function(n,a){return fetch(SBURL+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(a||{})}).then(function(r){return r.json().then(function(j){return r.ok?{data:j}:{error:j};});}).catch(function(e){return {error:{message:String(e.message)}};});}};
+var sb=window.MOCKSB||(window.supabase?supabase.createClient(SBURL,KEY,{auth:{persistSession:false}}):direct);
 var V=document.getElementById("vue");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function t(fr,nl){return NL?nl:fr;}
@@ -147,14 +149,14 @@ function resume(c){if(!c||!c.blocs)return "";return c.blocs.map(function(b){var 
 function confirmer(){titre(t("Confirmation de votre inscription","Bevestiging van uw inschrijving"),"");
   if(!jetonOk){carte('<p class="ko">'+t("Lien incomplet : ouvrez le lien reçu par e-mail.","Onvolledige link: open de link uit de e-mail.")+'</p>');return;}
   carte('<p>'+t("Confirmation…","Bevestigen…")+'</p>');
-  sb.rpc("acrb_nl_confirmer",{p_jeton:J}).then(function(x){var e=(x.data||{}).etat;
+  sb.rpc("acrb_nl_confirmer",{p_jeton:J}).then(function(x){if(x.error){reessayer(confirmer);return;}var e=(x.data||{}).etat;
     if(e==="confirme"||e==="deja")carte('<p class="ok">✓ '+t("C’est fait : vous recevrez « Les bons plans de la rue de Brabant » chaque mois.","In orde: u ontvangt elke maand « De goede adresjes van de Brabantstraat ».")+'</p><p>'+t("Faites-en profiter un ami : il peut s’inscrire ici, en un geste.","Laat een vriend meegenieten: hij schrijft zich hier in, in één beweging.")+'</p><div class="acts"><a class="b" href="?s=ami'+(NL?"&lang=nl":"")+'" data-aide="'+t("Ouvre la page d’inscription, à partager","Opent de inschrijvingspagina, om te delen")+'">'+t("Inviter un ami","Een vriend uitnodigen")+'</a><a class="b o" href="../shopping/" data-aide="'+t("Ouvre l’annuaire des commerces","Opent de gids van de handelszaken")+'">Shopping Brabant</a></div>');
     else if(e==="desinscrit")carte('<p class="w">'+t("Cette adresse s’était désinscrite. Pour recevoir de nouveau la lettre, inscrivez-vous ci-dessous.","Dit adres was uitgeschreven. Schrijf u hieronder opnieuw in om de brief weer te ontvangen.")+'</p>'),montrerInscription();
     else carte('<p class="ko">'+t("Lien inconnu ou périmé : inscrivez-vous de nouveau ci-dessous.","Onbekende of verlopen link: schrijf u hieronder opnieuw in.")+'</p>'),montrerInscription();});}
 function desinscrire(){titre(t("Désinscription","Uitschrijving"),"");
   if(!jetonOk){carte('<p class="ko">'+t("Lien incomplet : utilisez le lien « Se désinscrire » en bas de la lettre.","Onvolledige link: gebruik de link « Uitschrijven » onderaan de brief.")+'</p>');return;}
   carte('<p>'+t("Désinscription…","Uitschrijven…")+'</p>');
-  sb.rpc("acrb_nl_desinscrire",{p_jeton:J}).then(function(x){var e=(x.data||{}).etat;
+  sb.rpc("acrb_nl_desinscrire",{p_jeton:J}).then(function(x){if(x.error){reessayer(desinscrire);return;}var e=(x.data||{}).etat;
     if(e==="desinscrit"||e==="deja"){carte('<p class="ok">✓ '+t("C’est fait : vous ne recevrez plus la lettre de l’ACRB.","In orde: u ontvangt de brief van ACRB niet meer.")+'</p><p>'+t("Une erreur ? Un geste suffit pour revenir.","Een vergissing? Eén beweging volstaat om terug te komen.")+'</p><div class="acts"><button class="b o" id="re" type="button" data-aide="'+t("Annule la désinscription : vous recevez de nouveau la lettre","Maakt de uitschrijving ongedaan: u ontvangt de brief opnieuw")+'">'+t("Je me réinscris","Ik schrijf me opnieuw in")+'</button></div><div id="msg" role="status"></div>');
       document.getElementById("re").onclick=function(){var b=this;b.disabled=true;sb.rpc("acrb_nl_reinscrire",{p_jeton:J}).then(function(y){var s=(y.data||{}).etat;document.getElementById("msg").innerHTML='<p class="ok">✓ '+(s==="a_confirmer"?t("Réinscrit : confirmez par l’e-mail que vous allez recevoir.","Opnieuw ingeschreven: bevestig via de e-mail die u ontvangt."):t("Réinscrit : vous recevrez de nouveau la lettre.","Opnieuw ingeschreven: u ontvangt de brief weer."))+'</p>';b.textContent=t("Réinscrit ✓","Opnieuw ingeschreven ✓");});};}
     else carte('<p class="ko">'+t("Lien inconnu : cette adresse n’est peut-être plus inscrite.","Onbekende link: dit adres is misschien niet meer ingeschreven.")+'</p>');});}
@@ -163,6 +165,8 @@ function concours(){titre(t("Le concours du mois : registre public","De wedstrij
   sb.rpc("acrb_nl_concours_registre").then(function(x){var l=x.data||[];
     if(!l.length){carte('<p>'+t("Aucun tirage pour l’instant.","Nog geen trekking.")+'</p>');montrerInscription();return;}
     carte('<p class="fb">'+esc(l[0].methode||"")+'</p><table class="rg"><tr><th>'+t("Mois","Maand")+'</th><th>'+t("Lot","Prijs")+'</th><th>'+t("Gagnant","Winnaar")+'</th><th>'+t("Vérification","Controle")+'</th></tr>'+l.map(function(c){return '<tr><td>'+esc(c.mois)+'</td><td>'+esc(c.lot)+(c.offert_par?'<br><span class="fb">'+t("offert par ","aangeboden door ")+esc(c.offert_par)+'</span>':'')+'</td><td>'+esc(c.gagnant||(c.statut==="ouvert"?t("tirage à venir","trekking volgt"):"—"))+'</td><td>'+(c.graine?t("graine ","zaad ")+'<code>'+esc(c.graine)+'</code><br>'+(c.candidats||[]).length+t(" participant(s), empreinte "," deelnemer(s), vingerafdruk ")+'<code>'+esc(c.empreinte_liste||"")+'</code>':"—")+'</td></tr>';}).join("")+'</table>');montrerInscription();});}
+/* Panne passagère : le lien reste bon, on ne le dit pas « inconnu ». */
+function reessayer(f){carte('<p class="ko">'+t("Le service ne répond pas pour le moment. Votre lien reste valable.","De dienst antwoordt even niet. Uw link blijft geldig.")+'</p><div class="acts"><button class="b" id="rs" type="button" data-aide="'+t("Refait la demande avec le même lien","Probeert opnieuw met dezelfde link")+'">'+t("Réessayer","Opnieuw proberen")+'</button></div>');document.getElementById("rs").onclick=f;}
 function montrerInscription(){document.getElementById("inscr").hidden=false;}
 
 if(A==="valider"||A==="corriger")valideur();

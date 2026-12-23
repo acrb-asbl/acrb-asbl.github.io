@@ -20,6 +20,24 @@ var CSS='.nl_k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1
   '@media(max-width:700px){.nl_f{grid-template-columns:1fr}.nl_a .nl_b{flex:1 1 100%}}';
 function ligneV(i,v){return '<label>Valideur '+(i+1)+' : adresse e-mail<input type="email" name="ve'+i+'" value="'+esc(v.email||"")+'"></label><label>Valideur '+(i+1)+' : nom<input name="vn'+i+'" value="'+esc(v.nom||"")+'"></label>';}
 function badge(n){if(window.ESPNAV&&ESPNAV.badge)ESPNAV.badge("c_nl",n);}
+/* Pourquoi des inscrits ne sont pas confirmés, et le geste qui débloque (demande 143, lot 8). Rien ne part d'ici. */
+function suivi(S,c,r,eds){var n=+c.a_confirmer||0,h="",essai=S.mode!=="reel";
+  var muet=eds.filter(function(e){return e.statut==="en_validation"&&!(e.validations||[]).some(function(v){return v.apercu_envoye_le;});});
+  if(!n&&!muet.length)return "";
+  if(n){var l=[];
+    if(+S.sans_courriel)l.push(S.sans_courriel+" sans courriel préparé : touchez « Préparer les confirmations des non-confirmés » plus bas");
+    if(+S.en_file)l.push(S.en_file+" dont le courriel attend dans la file, pas encore parti");
+    if(+S.sans_reponse)l.push(S.sans_reponse+" à qui le courriel est parti, sans clic de leur part");
+    if(+S.echecs)l.push(S.echecs+" dont l’envoi a échoué");
+    h+='<b>'+n+' inscription(s) sans confirmation : la lettre ne leur sera pas envoyée.</b><ul style="margin:6px 0;padding-left:20px">'+l.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';}
+  if(muet.length)h+='<p style="margin:6px 0"><b>L’aperçu de '+esc(muet.map(function(e){return e.mois_nom;}).join(", "))+' n’est parti à aucun valideur.</b></p>';
+  var p=[];
+  if(!S.expediteur)p.push("Aucun courriel ne peut partir : aucune adresse d’expéditeur n’est enregistrée (rubrique Envois).");
+  if(essai&&!S.adresse_essai)p.push("Aucun courriel de la lettre ne peut partir : le mode est « essai » et aucune adresse de test n’est enregistrée (rubrique Envois, réglages).");
+  else if(essai)p.push("Mode « essai » : rien ne part aux vraies personnes. Ne touchez pas le lien « Confirmer » d’un message d’essai : il confirmerait à la place de la personne.");
+  if(n&&+S.en_file)p.push(essai?"Une fois le mode « réel » choisi, envoyez la file depuis la rubrique Envois.":r.confirmations_auto?"Les confirmations partent seules au prochain passage.":"La file attend un clic sur « Envoyer la file maintenant » (rubrique Envois).");
+  h+=p.map(function(x){return '<p style="margin:6px 0">'+esc(x)+'</p>';}).join("");
+  return '<div class="nl_w" id="nl_suivi" role="status">'+h+'<a class="nl_b" href="#/finances/factures" data-aide="Ouvre Finances › Factures, où se trouvent la file des courriels et ses réglages. Rien ne part sans votre confirmation.">Ouvrir les envois</a></div>';}
 function charger(){sb.rpc("acrb_nl_gestion").then(function(x){var b=$("nl_box");if(!b)return;
   if(x.error){b.innerHTML='<p class="soon">'+(/acrb_nl_gestion/.test(x.error.message||"")||x.error.code==="PGRST202"?"Module pas encore installé dans la base (bce/newsletter.sql).":"Indisponible : "+esc(x.error.message))+'</p>';return;}
   D=x.data||{};dessiner();});}
@@ -30,7 +48,9 @@ function dessiner(){var b=$("nl_box");if(!b||!D)return;var c=D.chiffres||{},r=D.
   var nk=function(v,n,t,a){return '<div data-cadran="nl_'+v+'" data-cadran-aide="'+a+'"><b>'+n+'</b><span>'+t+'</span></div>';};
   h+='<div class="nl_k">'+nk("inscrit",+c.confirmes||0,"abonnés confirmés (reçoivent la lettre)","Ouvre la liste des personnes inscrites.")+nk("tous",+c.a_confirmer||0,"en attente de confirmation","Ouvre la liste complète des inscriptions.")+nk("tous",+c.ce_mois||0,"inscriptions ce mois","Ouvre la liste complète des inscriptions, les plus récentes d’abord.")+nk("desinscrit",+c.desinscrits||0,"désinscrits","Ouvre la liste des personnes désinscrites.")+'</div>';
   if(MSG)h+='<p class="'+(MSG.charAt(0)==="✓"?"nl_ok":"nl_ko")+'" role="status">'+esc(MSG)+'</p>';
-  if(!r.confirmations_auto&&+D.confirmations_en_attente)h+='<div class="nl_w">'+D.confirmations_en_attente+' courriel(s) de confirmation attendent dans la file. Ils partent depuis la rubrique « Envois », ou tout seuls si un administrateur autorise l’envoi automatique dans les réglages ci-dessous (décision qui revient au fondateur).</div>';
+  var S=D.suivi;
+  if(S)h+=suivi(S,c,r,eds);
+  else if(!r.confirmations_auto&&+D.confirmations_en_attente)h+='<div class="nl_w">'+D.confirmations_en_attente+' courriel(s) de confirmation attendent dans la file. Ils partent depuis la rubrique « Envois », ou tout seuls si un administrateur autorise l’envoi automatique dans les réglages ci-dessous (décision qui revient au fondateur).</div>';
   var o=D.offre_pub||{};h+='<p class="nl_n">Publicité dans la lettre : '+(o.actif&&o.prix&&o.prix["0"]!=null?'offre ouverte aux commerçants (Espaces sponsorisés, 3 annonceurs par édition).':'offre créée mais <b>inactive</b> : le prix est à fixer par le conseil d’administration (réglage « sponsoring_grille », offre « newsletter_1 »). Tant qu’elle n’a pas de prix, les commerçants ne la voient pas.')+'</p>';
   // éditions
   h+='<h3 style="margin:14px 0 8px;font:800 17px \'Libre Franklin\',Arial,sans-serif">Éditions</h3>';
@@ -77,7 +97,7 @@ function dessiner(){var b=$("nl_box");if(!b||!D)return;var c=D.chiffres||{},r=D.
     if(a==="valideur"){var bx=$("nl_vals"),n=bx.querySelectorAll("input[type=email]").length;bx.insertAdjacentHTML("beforeend",ligneV(n,{}));bx.querySelector('[name="ve'+n+'"]').focus();return;}
     if(a==="annuler"){var m=prompt("Motif de l’annulation (gardé au journal) :");if(!m||!m.trim())return;geste(k,sb.rpc("acrb_nl_annuler",{p_edition:id,p_motif:m.trim()}),"✓ Édition annulée.");return;}
     if(a==="composer"){geste(k,sb.rpc("acrb_nl_composer_maintenant",{p_mois:null}),"✓ Édition du mois composée : l’aperçu part aux valideurs au prochain battement de la fonction d’envoi.");return;}
-    if(a==="relancer"){geste(k,sb.rpc("acrb_nl_relancer_confirmations"),function(n){return "✓ "+n+" courriel(s) de confirmation préparé(s) dans la file.";});return;}
+    if(a==="relancer"){geste(k,sb.rpc("acrb_nl_relancer_confirmations"),function(n){return n?"✓ "+n+" courriel(s) de confirmation préparé(s) dans la file.":"✓ Rien de nouveau : chaque demande est déjà dans la file ou date de moins de 24 heures.";});return;}
     if(a==="reprendre"){geste(k,sb.rpc("acrb_nl_reprendre_commercants"),function(n){return "✓ "+n+" commerçant(s) inscrit(s), confirmation demandée.";});return;}};});
   var f=$("nl_reg");if(f)f.onsubmit=function(e){e.preventDefault();if(!D.peut_regler)return;var v=[];f.querySelectorAll("input[type=email]").forEach(function(i){var n=i.name.slice(2),em=i.value.trim();if(em)v.push({email:em,nom:(f.querySelector('[name="vn'+n+'"]')||{}).value||""});});
     var p={actif:f.actif.checked,confirmations_auto:f.confauto.checked,jour_envoi:+f.jour.value||1,valideurs:v,concours:{actif:f.cc_actif.checked,lot:f.cc_lot.value,offert_par_nom:f.cc_nom.value,offert_par_ue:f.cc_ue.value},edito:{fr:f.ed_fr.value,nl:f.ed_nl.value}};
