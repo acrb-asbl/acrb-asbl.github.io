@@ -109,4 +109,4 @@ function live(){var z=$("live");if(!z)return;var e=E,h="";
 lire().then(function(){if(AT&&!D.identifie)return rpc("acrb_ag_identifier_google",{p_jeton:t,p_user_agent:navigator.userAgent}).then(function(d){D=garderCle(d);rendre();}).catch(function(e){rendre();msg("m_id",e.message,1);});
   if(D.identifie&&D.mode==="mixte")return etat().then(function(){rendre();},function(){});}).catch(function(e){lead.textContent=e.message;});
 })();
-</script><script src="signaler.js?v=7" defer></script></body></html>
+</script><script src="signaler.js?v=7" defer></script><script src="/espace/usage.js?v=1" defer></script></body></html>
