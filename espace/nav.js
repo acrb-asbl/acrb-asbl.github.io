@@ -70,7 +70,7 @@ function aFaire(){var L=[],j=auj();
     ret.slice(0,3).forEach(function(a){L.push({n:"r",t:"En retard : "+a.titre+(a.responsable?" ("+a.responsable+")":""),d:a.echeance,h:"#/conseil/plan-action"});});
     if(nx)L.push({n:"w",t:nx.titre+(nx.responsable?" ("+nx.responsable+")":""),d:nx.echeance,h:"#/conseil/plan-action"});}}catch(e){}
   Object.keys(T).forEach(function(k){(T[k]||[]).forEach(function(x){L.push(x);});});
-  return L.sort(function(a,b){if((a.n==="r")!==(b.n==="r"))return a.n==="r"?-1:1;return String(a.d||"9")<String(b.d||"9")?-1:1;}).slice(0,6);}
+  return L.sort(function(a,b){if((a.p||0)!==(b.p||0))return (b.p||0)-(a.p||0);if((a.n==="r")!==(b.n==="r"))return a.n==="r"?-1:1;return String(a.d||"9")<String(b.d||"9")?-1:1;}).slice(0,6);}
 
 /* Trouve la carte d'une rubrique : par identifiant, ou par le début de son titre (« h2:Mes commerces »). */
 function carte(sel){
@@ -130,12 +130,12 @@ function tuiles(){
   if(!home)return;var q=norm((home.querySelector(".q")||{}).value||"").trim(),ss=dispo(),html="";
   var F=aFaire(),h=new Date().getHours(),sal=h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
   var top='<div class="nvl-hi">'+sal+(PRENOM?" "+esc(PRENOM):"")+'<small>'+esc(new Date().toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</small></div>'+
-    '<div class="nvl-todo"><b>À faire maintenant'+(function(){var t=F.reduce(function(s,x){return s+(+x.m||0);},0);return F.length?' · '+(t?t.toFixed(2).replace(".",",")+' € à prévoir':'0 € à prévoir'):'';})()+'</b>'+(F.length?F.map(function(x){return '<a href="'+x.h+'" data-aide="Ouvre le dossier concerné."><i class="'+(x.n==="r"?"r":x.n==="ok"?"ok":"")+'"></i><span>'+esc(x.t)+'</span>'+(x.d?'<em>'+esc((x.n==="r"&&x.d<auj()?"en retard · ":"")+(dc(x.d)===dc(auj())?"aujourd’hui":dc(x.d)))+' · '+esc(x.c||"0 €")+'</em>':'<em>'+esc(x.c||"0 €")+'</em>')+'</a>';}).join(""):'<div class="rien">Rien d’urgent. Tout est à jour.</div>')+'</div>';
+    '<div class="nvl-todo"><b>À faire maintenant</b>'+(F.length?F.map(function(x){return '<a href="'+x.h+'" data-aide="Ouvre le dossier concerné."><i class="'+(x.n==="r"?"r":x.n==="ok"?"ok":"")+'"></i><span>'+esc(x.t)+'</span>'+(x.d?'<em>'+esc((x.n==="r"&&x.d<auj()?"en retard · ":"")+(dc(x.d)===dc(auj())?"aujourd’hui":dc(x.d)))+'</em>':'')+'</a>';}).join(""):'<div class="rien">Rien d’urgent. Tout est à jour.</div>')+'</div>';
   var zt=home.querySelector(".nvl-top");if(zt)zt.innerHTML=top;
   ss.forEach(function(s){var rs=s.rs.filter(function(r){return !q||norm(s.l+" "+r.l+" "+r.d+" "+(r.el.textContent||"").slice(0,600)).indexOf(q)>=0;});
     if(rs.length)html+='<h3>'+esc(s.l)+'</h3><div class="nvl-g">'+rs.map(function(r){var inf=I[r.el.id],n=+B[r.el.id]||0;
       return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':(r.d?'<small class="d">'+esc(r.d)+'</small>':''))+(n>0?'<span class="bd" aria-label="'+n+' à traiter">'+n+'</span>':'')+'</a>';}).join("")+'</div>';});
-  var FV=!q&&favoris(),tile=function(s,r){var inf=I[r.el.id],n=+B[r.el.id]||0;return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':'')+'</a>';};
+  var FV=!q&&favoris(),tile=function(s,r){var inf=I[r.el.id],n=+B[r.el.id]||0;return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':'')+(n>0?'<span class="bd" aria-label="'+n+' à traiter">'+n+'</span>':'')+'</a>';};
   if(FV){var pv=[];FV.forEach(function(k){ss.forEach(function(s){s.rs.forEach(function(r){if(r.k===k&&pv.length<5)pv.push(tile(s,r));});});});
     if(pv.length>=3){var tot=ss.reduce(function(a,s){return a+s.rs.length;},0),ouv=false;try{ouv=localStorage.getItem("nv_tout")==="1";}catch(e){}
       html='<h3>Pour vous</h3><div class="nvl-g nvl-fav">'+pv.join("")+'</div><details class="nvl-tout"'+(ouv?' open':'')+'><summary data-aide="Montre toutes vos rubriques, rangées par section.">Tout voir ('+tot+' rubriques)</summary>'+html+'</details>';}}

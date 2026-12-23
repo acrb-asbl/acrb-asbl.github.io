@@ -186,7 +186,7 @@ function dessinerTableau(){var tb=$("fp_tb");if(!tb)return;var c=chiffres(),mx=M
       (surv.length?'<h3 style="margin-top:16px">À surveiller</h3><div class="fp_top">'+surv.map(function(f){return '<button type="button" data-ouv="'+f.id+'" data-aide="Ouvre la fiche de la facture '+esc(f.numero)+'."><span>'+esc(f.numero)+' · '+esc(f.nom||"")+' · '+jours(f)+' j</span><b>'+esc(eur(reste(f)))+'</b></button>';}).join("")+'</div>':'')+'</div>'+
     '<div class="fp_bx fp_ch"><div class="fp_chh"><h3>Encaissements par mois</h3><select id="fp_chan" aria-label="Année du graphique" data-aide="Choisit l’année montrée par le graphique.">'+ans.map(function(y){return '<option'+(y===E.chAn?' selected':'')+'>'+y+'</option>';}).join("")+'</select></div><div id="fp_graph"></div></div></div>';
   dessinerGraphe();
-  if(window.ESPNAV){ESPNAV.info("c_ftb",c.retN?eur(c.ret)+" en retard":"À encaisser : "+eur(c.ouv),c.retN>0);}}
+  if(window.ESPNAV){ESPNAV.info("c_ftb",c.retN?eur(c.ret)+" en retard":+c.ouv?"À encaisser : "+eur(c.ouv):"Rien à encaisser",c.retN>0);}}
 function dessinerGraphe(){var g=$("fp_graph");if(!g)return;var an=E.chAn,m=[0,0,0,0,0,0,0,0,0,0,0,0];
   var sdN=0,sdM=0;FS.forEach(function(f){if(nc(f)||f.statut!=="payee"||anPaye(f)!==an)return;if(f.paye_le)m[+String(f.paye_le).slice(5,7)-1]+=+f.montant;else{sdN++;sdM+=+f.montant;}});
   var sd=sdN?pl(sdN,"facture payée","factures payées")+" sans date de paiement ("+eur(sdM)+")":"";

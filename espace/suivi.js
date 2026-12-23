@@ -59,7 +59,7 @@
     f.onsubmit=function(e){e.preventDefault();var m=f.m.value.trim();if(!m){f.m.focus();return;}sgTraiter(row,id,"sans_suite",m,f.querySelector("[type=submit]"));};}
   function sgTraiter(row,id,etat,motif,btn){if(btn)btn.disabled=true;
     sb.rpc("acrb_signalement_traiter",{p_id:id,p_etat:etat,p_motif:motif}).then(function(x){if(x.error){if(btn)btn.disabled=false;note(row,"Non enregistré : "+x.error.message,true);return;}
-      var d=obj(x.data);if(d.lignes){SG.l=arr(d.lignes);SG.c=obj(d.compte);}else{SG.l.forEach(function(s){if(String(s.id)===id){s.etat=etat;s.motif_traitement=motif;s.traite_le=etat==="nouveau"?null:new Date().toISOString();}});}
+      if(window.DEMANDES&&DEMANDES.recharger)DEMANDES.recharger();var d=obj(x.data);if(d.lignes){SG.l=arr(d.lignes);SG.c=obj(d.compte);}else{SG.l.forEach(function(s){if(String(s.id)===id){s.etat=etat;s.motif_traitement=motif;s.traite_le=etat==="nouveau"?null:new Date().toISOString();}});}
       sgDessiner([id,etat==="corrige"?"✓ Enregistré : marqué « Corrigé ».":etat==="sans_suite"?"✓ Enregistré : classé « Sans suite ».":"✓ Remis dans « À traiter »."]);});}
   function versFiche(s){location.hash="#/commercants/fiches";setTimeout(function(){var q=$("fq"),f=$("fichesq");if(!q||!f)return;q.value=s.enseigne||s.bce||"";if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true}));q.focus();},120);}
 

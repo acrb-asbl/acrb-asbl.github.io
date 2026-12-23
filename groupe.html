@@ -11,6 +11,12 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,selec
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15.5px;margin:0 0 12px}.chk input{width:32px;height:32px;min-height:32px;flex:none;margin:0}.chk a{color:var(--rouge);display:inline-block;padding:6px 0}
 .go{display:block;width:100%;min-height:52px;border:1px solid var(--green);background:var(--green);color:#fff;font:700 17px "Libre Franklin",Arial,sans-serif;cursor:pointer;text-align:center;text-decoration:none;padding:14px}.go:disabled{opacity:.55}
 .stop{display:block;margin:18px auto 0;min-height:44px;padding:10px 16px;background:none;border:1px solid #b9c0cc;color:var(--muted);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.cases.puces{margin:0 0 2px}.puce{min-width:52px;min-height:44px;padding:8px 12px;border:1px solid #b9c0cc;background:#fff;color:var(--navy);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}.puce:hover{border-color:var(--navy)}
+.lien{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:8px 0;background:none;border:0;color:var(--rouge);font:700 15px "Source Sans 3",sans-serif;text-decoration:underline;cursor:pointer;text-align:left}
+.avert{margin:6px 0 2px;padding:10px 12px;background:#fff7e6;border-left:4px solid #c98a12;font-size:15px;color:#3d3222}
+.choix{display:grid;gap:8px;margin-top:10px}.choix label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border:1px solid #b9c0cc;font-weight:400;cursor:pointer}.choix input{width:32px;height:32px;min-height:32px;margin:0;flex:none}.choix b{display:block;font-size:16px}.choix small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.fac{font:700 12px "Libre Franklin",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 0 -4px}
+#espace{border-left:4px solid var(--green)}#espace .go{margin-top:10px}.pal{margin:6px 0 0;font-weight:700;color:#17663a}
 #p_txt{min-height:230px;font-size:15.5px;margin:8px 0}#offres .stop{margin-top:8px}#p_wa{display:flex;justify-content:center;align-items:center}.msg{margin-top:10px;font-weight:700;color:#a02d20}.fin{border-left:4px solid var(--green)}</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
    fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
 .topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
@@ -23,14 +29,27 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,selec
 <div class="hd"><img src="espace/img/acrb-logo.png" alt="Logo de l'ACRB"><div><b>Association des Commerçants des rues de Brabant, Liedts et Gallait</b></div><div class="lg" id="lg" hidden><button type="button" data-l="fr">FR</button><button type="button" data-l="nl">NL</button></div></div>
 <div class="wrap">
 <h1 id="bonjour">…</h1>
+<div class="box" id="espace" hidden><h2 data-t="es_h"></h2><p class="sub" id="es_t"></p><p class="pal" id="es_p" hidden></p><a class="go" id="es_go" data-a="a_es" data-t="es_go"></a></div>
+<div id="insc" hidden>
+<p class="sub" data-t="i_intro"></p><p class="petit" data-t="i_intro2"></p>
+<form id="fi" novalidate><div class="box">
+<label for="i_org" data-t="i_org"></label><input id="i_org" maxlength="160" autocomplete="organization" data-a="a_iorg">
+<label for="i_type" data-t="i_type"></label><select id="i_type" data-a="a_itype"><option value="association" data-t="ty_association"></option><option value="autocariste" data-t="ty_autocariste"></option><option value="agence" data-t="ty_agence"></option><option value="autre" data-t="ty_autre"></option></select>
+<label for="i_ville" data-t="i_ville"></label><input id="i_ville" maxlength="80" data-a="a_ville"><button type="button" class="lien" data-geo="i_ville" data-a="a_geo" data-t="geo"></button><p class="petit" data-geo-m="i_ville" data-t="geo_n" role="status"></p>
+<label for="i_contact" data-t="i_contact"></label><input id="i_contact" maxlength="120" autocomplete="name" data-a="a_icontact">
+<div class="g2"><div><label for="i_tel" data-t="i_tel"></label><input id="i_tel" type="tel" maxlength="30" autocomplete="tel" data-a="a_itel"></div><div><label for="i_email" data-t="i_email"></label><input id="i_email" type="email" maxlength="160" autocomplete="email" data-a="a_itel"></div></div>
+<p class="petit" data-t="i_un"></p></div>
+<div class="box"><label class="chk"><input type="checkbox" id="i_accord" data-a="a_accord"><span><b data-t="i_accord"></b> <a id="i_conf" target="_blank" rel="noopener" data-t="conf" data-a="a_conf"></a></span></label><button class="go" type="submit" id="i_go" data-t="i_go" data-a="a_igo"></button><div class="msg" id="im" role="alert"></div></div>
+</form></div>
 <div id="corps" hidden>
 <p class="sub" data-t="intro"></p><p class="petit" data-t="intro2"></p>
 <form id="f" novalidate>
-<div class="box"><h2 data-t="q1"></h2><label for="ville_depart" data-t="ville"></label><input id="ville_depart" maxlength="80" data-a="a_champ"><label for="lieu_depart" data-t="lieu"></label><input id="lieu_depart" maxlength="160" data-a="a_champ"></div>
-<div class="box"><h2 data-t="q2"></h2><div class="g2"><div><label for="taille" data-t="taille"></label><input id="taille" inputmode="numeric" maxlength="4" data-a="a_champ"></div><div><label for="cars_an" data-t="cars"></label><input id="cars_an" inputmode="numeric" maxlength="3" data-a="a_champ"></div></div></div>
+<div class="box"><h2 data-t="q1"></h2><label for="ville_depart" data-t="ville"></label><input id="ville_depart" maxlength="80" data-a="a_ville"><button type="button" class="lien" data-geo="ville_depart" data-a="a_geo" data-t="geo"></button><p class="petit" data-geo-m="ville_depart" data-t="geo_n" role="status"></p><label for="lieu_depart" data-t="lieu"></label><div class="cases puces" id="lieux"></div><input id="lieu_depart" maxlength="160" data-a="a_lieu"></div>
+<div class="box"><h2 data-t="q2"></h2><label for="taille" data-t="taille"></label><div class="cases puces" data-puces="taille" data-v="20,30,50"></div><input id="taille" inputmode="numeric" maxlength="4" data-a="a_champ"><label for="cars_an" data-t="cars"></label><div class="cases puces" data-puces="cars_an" data-v="1,2,4,6"></div><input id="cars_an" inputmode="numeric" maxlength="3" data-a="a_champ"></div>
 <div class="box"><h2 data-t="q3"></h2><div class="cases"><label><input type="checkbox" name="dates" value="samedi" data-a="a_case"><span data-t="samedi"></span></label><label><input type="checkbox" name="dates" value="lundi" data-a="a_case"><span data-t="lundi"></span></label><label><input type="checkbox" name="dates" value="journee" data-a="a_case"><span data-t="journee"></span></label></div><p class="petit" id="journees"></p></div>
+<div class="box"><h2 data-t="q5"></h2><p class="avert" data-t="q5n"></p><div class="choix" id="besoins"></div><label for="besoins_libre" data-t="autre"></label><textarea id="besoins_libre" maxlength="500" data-a="a_champ"></textarea></div>
+<p class="fac" data-t="fac"></p>
 <div class="box"><h2 data-t="q4"></h2><label for="autocariste" data-t="autocariste"></label><input id="autocariste" maxlength="160" data-a="a_champ"><label for="prix_car" data-t="prix"></label><input id="prix_car" inputmode="decimal" maxlength="12" data-a="a_champ"></div>
-<div class="box"><h2 data-t="q5"></h2><div class="cases" id="besoins"></div><label for="besoins_libre" data-t="autre"></label><textarea id="besoins_libre" maxlength="500" data-a="a_champ"></textarea></div>
 <div class="box"><h2 data-t="q6"></h2><label for="decideur" data-t="decideur"></label><input id="decideur" maxlength="160" data-a="a_champ"><label for="langue" data-t="langue"></label><select id="langue" data-a="a_langue"><option value="fr">Français</option><option value="nl">Nederlands</option></select></div>
 <div class="box"><label class="chk"><input type="checkbox" id="accord" data-a="a_accord"><span><b data-t="accord"></b> <a id="conf" target="_blank" rel="noopener" data-t="conf" data-a="a_conf"></a></span></label><button class="go" type="submit" id="go" data-t="go" data-a="a_go"></button><div class="msg" id="m" role="alert"></div></div>
 </form>
@@ -40,64 +59,115 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,selec
 <div id="offres" hidden><div class="box" id="avantages" hidden></div>
 <div class="box" id="partage" hidden><h2 data-t="p_titre"></h2><p class="petit" data-t="p_note"></p><textarea id="p_txt" data-a="a_ptxt"></textarea><a class="go" id="p_wa" target="_blank" rel="noopener" data-t="p_wa" data-a="a_pwa"></a><button type="button" class="stop" id="p_cp" data-t="p_cp" data-a="a_pcp"></button><p class="petit" id="p_ok" role="status"></p></div></div>
 </div>
+<script src="espace/villes.js?v=1"></script>
 <script>
 (function(){var SB="https://movoukcjirtjnqjgwndw.supabase.co",KEY="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6",q=new URLSearchParams(location.search),g=(q.get("g")||"").trim(),O=null,L="fr",fin="",sur=false;
 var T={fr:{loc:"fr-BE",bonjour:"Bonjour %s",intro:"L'association des commerçants de la rue de Brabant, à Bruxelles (à deux pas de la gare du Nord), prépare l'accueil de groupes en autocar.",
-intro2:"Accueil sur place, bon repas, prix du car partagé entre les participants. L'ACRB ne vend aucune place. Une minute suffit ; seule la case d'accord est obligatoire.",
+intro2:"Une minute suffit ; seule la case d'accord est obligatoire. L'ACRB ne vend aucune place : le prix du car se partage entre les participants. Accueil, repas et bons des commerçants dépendent des dates et restent à confirmer.",
 q1:"D'où partiriez-vous ?",ville:"Ville de départ",lieu:"Lieu de départ",q2:"Votre groupe",taille:"Personnes par voyage",cars:"Cars par an",q3:"Quels jours préférez-vous ?",samedi:"Samedi",lundi:"Lundi",journee:"Journées commerçantes",journees:"Journées commerçantes : %s.",a_confirmer:"à confirmer",confirmee:"confirmée",
-q4:"Votre autocar (facultatif)",autocariste:"Autocariste habituel",prix:"Prix total d'un car aller-retour (€)",q5:"De quoi avez-vous besoin sur place ?",repas:"Repas",stationnement:"Stationnement du car",guide:"Guide",priere:"Lieu de prière",toilettes:"Toilettes",autre:"Autre chose ?",
+q4:"Votre autocar",autocariste:"Autocariste habituel",prix:"Prix total d'un car aller-retour (€)",q5:"Sur place : qu'est-ce qui compte pour votre groupe ?",q5n:"Rien n'est réservé ni garanti à ce stade. Cochez ce qui compte : l'ACRB vous répondra point par point, « confirmé » ou « pas possible », avant votre venue.",
+repas:"Repas",repas_n:"Possible : restaurants et snacks de la rue, sur réservation. À confirmer selon la date et le nombre de personnes.",
+stationnement:"Stationnement du car",stationnement_n:"Aucun emplacement n'est réservé aux autocars. Possible : dépose des passagers près de la gare du Nord, à confirmer avec la commune et votre autocariste. Le parking Brabant – Gare du Nord (hauteur 2 m) ne convient pas aux cars.",
+guide:"Guide",guide_n:"Possible : promenade accompagnée par un bénévole, selon les disponibilités. À confirmer.",
+priere:"Lieu de prière",priere_n:"Possible : mosquées du quartier, aux heures de prière. Aucune salle n'est réservée ; à confirmer.",
+toilettes:"Toilettes",toilettes_n:"Possible : gare de Bruxelles-Nord, à 5 minutes à pied, et commerces qui l'acceptent. À confirmer ; aucune garantie.",
+autre:"Autre chose ?",fac:"Facultatif",
+geo:"Proposer la ville la plus proche de moi",geo_n:"Facultatif : votre position reste dans votre appareil, rien n'est envoyé ni gardé.",a_geo:"Facultatif. Votre position reste dans votre appareil et sert seulement à proposer une ville : rien n'est envoyé ni gardé.",geo_att:"Recherche de votre position…",geo_ok:"Ville proposée : %s. Corrigez-la si ce n'est pas la bonne.",geo_ko:"Position indisponible : tapez les deux premières lettres de votre ville.",geo_loin:"Aucune ville de notre liste près de vous : tapez le nom de votre ville.",
+a_ville:"Tapez deux lettres : des villes vous sont proposées. Vous pouvez aussi écrire librement.",a_sug:"Reprend cette ville.",a_lieu:"L'endroit où le groupe se retrouve. Touchez une proposition ou écrivez le vôtre.",a_puce:"Remplit le champ avec cette valeur.",
+lieux:["Devant la gare","Devant la mosquée","Local de l'association","Parking d'un supermarché"],
+es_h:"Votre espace personnel",es_0:"Vous êtes inscrit. Créez votre premier départ : il vous faut seulement le devis de votre autocariste.",es_n:"%1 départ(s) à venir · %2 passager(s) inscrit(s).",es_min:"Départ du %1 : encore %2 inscrit(s) pour atteindre le minimum.",es_pal:"Départ du %1 : encore %2 inscrit(s) et le prix passe à %3 par personne.",es_go:"Ouvrir mon espace",a_es:"Ouvre votre espace : vos départs, leur progression et la création d'un nouveau départ.",
+i_h:"Inscrire mon groupe",i_intro:"Association, autocariste ou agence : inscrivez votre groupe pour venir rue de Brabant, à Bruxelles (à deux pas de la gare du Nord).",i_intro2:"Une minute suffit. L'ACRB ne vend aucune place et ne garantit aucun service à ce stade : elle vous recontacte avec votre lien personnel pour organiser vos départs.",
+i_org:"Nom de l'association ou de l'organisation",i_type:"Vous êtes",ty_association:"Une association",ty_autocariste:"Un autocariste",ty_agence:"Une agence de voyage",ty_autre:"Autre",i_ville:"Votre ville",i_contact:"Votre nom",i_tel:"Téléphone",i_email:"E-mail",i_un:"Indiquez au moins un téléphone ou un e-mail.",
+i_accord:"J'accepte que l'ACRB garde mes coordonnées et m'écrive au sujet des visites de groupe ; je peux arrêter à tout moment.",i_go:"Inscrire mon groupe",a_igo:"Enregistre votre groupe auprès de l'ACRB.",a_iorg:"Le nom sous lequel votre groupe est connu.",a_itype:"Pour vous proposer ce qui vous concerne.",a_icontact:"La personne que l'ACRB peut recontacter.",a_itel:"Un téléphone ou un e-mail suffit.",
+i_e_org:"Indiquez le nom de votre association ou organisation.",i_e_un:"Indiquez un téléphone ou un e-mail.",i_e_mail:"Vérifiez l'adresse e-mail.",i_ok:"Merci ! Votre groupe est inscrit.",i_ok2:"L'ACRB vous recontacte avec votre lien personnel pour organiser vos départs en autocar.",i_suite:"Votre groupe est inscrit. Encore une minute pour préciser votre venue : tout est facultatif, sauf la case d'accord.",
 q6:"Qui décide ?",decideur:"Nom de la personne qui décide",langue:"Langue préférée",accord:"J'accepte que l'ACRB garde mes coordonnées et m'écrive au sujet des visites de groupe ; je peux arrêter à tout moment.",conf:"Confidentialité",
 go:"Envoyer et m'inscrire",att:"Envoi…",coche:"Cochez la case d'accord pour envoyer.",stop:"Ne plus me contacter",stop2:"Toucher encore pour confirmer",
 merci:"Merci ! Vos réponses sont enregistrées et vous êtes inscrit.",stoppe:"C'est noté : nous ne vous contacterons plus.",orga:"Organiser un départ",orga_n:"Quand vous aurez le devis de votre autocariste, créez votre départ et partagez le lien avec votre groupe.",
 invalide:"Ce lien n'est pas valable. Pour nous écrire : info@shoppingbrabant.be",reseau:"Connexion impossible. Réessayez.",
-a_champ:"Facultatif.",a_case:"Cochez tout ce qui convient.",a_langue:"La langue dans laquelle nous vous écrirons.",a_accord:"Obligatoire pour envoyer.",a_conf:"Ouvre la page qui explique l'usage de vos données.",a_go:"Envoie vos réponses et vous inscrit.",a_stop:"Retire votre accord : plus aucun message.",a_orga:"Ouvre la page pour créer votre départ en autocar.",a_lg:"Affiche la page en %s.",
+a_champ:"Facultatif.",a_case:"Cochez tout ce qui convient.",a_besoin:"Cochez si cela compte pour votre groupe : ce n'est pas une réservation.",a_langue:"La langue dans laquelle nous vous écrirons.",a_accord:"Obligatoire pour envoyer.",a_conf:"Ouvre la page qui explique l'usage de vos données.",a_go:"Envoie vos réponses et vous inscrit.",a_stop:"Retire votre accord : plus aucun message.",a_orga:"Ouvre la page pour créer votre départ en autocar.",a_lg:"Affiche la page en %s.",
 av:"Ce que les commerçants réservent à vos passagers",p_titre:"À partager avec votre groupe",p_note:"Message prêt à envoyer : vous pouvez le modifier. Il ne contient pas votre lien personnel.",p_wa:"Partager sur WhatsApp",p_cp:"Copier le message",p_copie:"Message copié.",p_a_copier:"Sélectionnez le texte et copiez-le.",
 p_debut:"Nous préparons une visite en autocar rue de Brabant, à Bruxelles.",p_offres:"Ce que les commerçants réservent aux passagers, en quantité limitée :",p_depart:"Réservez votre place : %s",p_rue:"Les commerces de la rue : %s",p_legal:"Réservation et paiement directement auprès de chaque partenaire ; l'ACRB n'encaisse rien.",
 a_ptxt:"Le message à envoyer à votre groupe.",a_pwa:"Ouvre WhatsApp avec ce message ; vous choisissez à qui l'envoyer.",a_pcp:"Copie le message."},
 nl:{loc:"nl-BE",bonjour:"Dag %s",intro:"De vereniging van handelaars van de Brabantstraat in Brussel (vlak bij het Noordstation) bereidt de ontvangst van groepen per autocar voor.",
-intro2:"Onthaal ter plaatse, maaltijdbon, busprijs verdeeld over de deelnemers. De ACRB verkoopt geen plaatsen. Eén minuut volstaat; alleen het akkoord is verplicht.",
+intro2:"Eén minuut volstaat; alleen het akkoord is verplicht. De ACRB verkoopt geen plaatsen: de busprijs wordt verdeeld over de deelnemers. Onthaal, maaltijd en bonnen van handelaars hangen af van de datum en zijn altijd nog te bevestigen.",
 q1:"Van waar zou u vertrekken?",ville:"Vertrekstad",lieu:"Vertrekplaats",q2:"Uw groep",taille:"Personen per reis",cars:"Bussen per jaar",q3:"Welke dagen verkiest u?",samedi:"Zaterdag",lundi:"Maandag",journee:"Handelaarsdagen",journees:"Handelaarsdagen: %s.",a_confirmer:"nog te bevestigen",confirmee:"bevestigd",
-q4:"Uw autocar (facultatief)",autocariste:"Gebruikelijke busmaatschappij",prix:"Totaalprijs van een bus heen en terug (€)",q5:"Wat hebt u ter plaatse nodig?",repas:"Maaltijd",stationnement:"Parkeerplaats voor de bus",guide:"Gids",priere:"Gebedsruimte",toilettes:"Toiletten",autre:"Nog iets?",
+q4:"Uw autocar",autocariste:"Gebruikelijke busmaatschappij",prix:"Totaalprijs van een bus heen en terug (€)",q5:"Ter plaatse: wat telt voor uw groep?",q5n:"Niets is op dit moment gereserveerd of gegarandeerd. Vink aan wat telt: de ACRB antwoordt u punt per punt, « bevestigd » of « niet mogelijk », vóór uw bezoek.",
+repas:"Maaltijd",repas_n:"Mogelijk: restaurants en snackbars in de straat, na reservatie. Te bevestigen volgens de datum en het aantal personen.",
+stationnement:"Parkeerplaats voor de bus",stationnement_n:"Er is geen plaats gereserveerd voor autocars. Mogelijk: passagiers afzetten bij het Noordstation, te bevestigen met de gemeente en uw busmaatschappij. De parking Brabant – Noordstation (hoogte 2 m) is niet geschikt voor bussen.",
+guide:"Gids",guide_n:"Mogelijk: wandeling met een vrijwilliger, volgens beschikbaarheid. Te bevestigen.",
+priere:"Gebedsruimte",priere_n:"Mogelijk: moskeeën in de wijk, op de gebedsuren. Er is geen zaal gereserveerd; te bevestigen.",
+toilettes:"Toiletten",toilettes_n:"Mogelijk: station Brussel-Noord, op 5 minuten wandelen, en handelszaken die het toelaten. Te bevestigen; geen garantie.",
+autre:"Nog iets?",fac:"Facultatief",
+geo:"De dichtstbijzijnde stad voorstellen",geo_n:"Facultatief: uw positie blijft op uw toestel, er wordt niets verstuurd of bewaard.",a_geo:"Facultatief. Uw positie blijft op uw toestel en dient alleen om een stad voor te stellen: er wordt niets verstuurd of bewaard.",geo_att:"Uw positie wordt gezocht…",geo_ok:"Voorgestelde stad: %s. Pas ze aan als ze niet klopt.",geo_ko:"Positie niet beschikbaar: typ de eerste twee letters van uw stad.",geo_loin:"Geen stad uit onze lijst in uw buurt: typ de naam van uw stad.",
+a_ville:"Typ twee letters: u krijgt steden voorgesteld. U kunt ook vrij schrijven.",a_sug:"Neemt deze stad over.",a_lieu:"De plaats waar de groep samenkomt. Tik op een voorstel of schrijf uw eigen plaats.",a_puce:"Vult het veld in met deze waarde.",
+lieux:["Voor het station","Voor de moskee","Lokaal van de vereniging","Parking van een supermarkt"],
+es_h:"Uw persoonlijke ruimte",es_0:"U bent ingeschreven. Maak uw eerste vertrek aan: u hebt alleen de offerte van uw busmaatschappij nodig.",es_n:"%1 komende reis/reizen · %2 passagier(s) ingeschreven.",es_min:"Vertrek van %1: nog %2 inschrijving(en) om het minimum te bereiken.",es_pal:"Vertrek van %1: nog %2 inschrijving(en) en de prijs wordt %3 per persoon.",es_go:"Mijn ruimte openen",a_es:"Opent uw ruimte: uw reizen, hun voortgang en een nieuw vertrek aanmaken.",
+i_h:"Mijn groep inschrijven",i_intro:"Vereniging, busmaatschappij of reisbureau: schrijf uw groep in voor een bezoek aan de Brabantstraat in Brussel (vlak bij het Noordstation).",i_intro2:"Eén minuut volstaat. De ACRB verkoopt geen plaatsen en garandeert op dit moment geen enkele dienst: ze neemt contact op met uw persoonlijke link om uw reizen te organiseren.",
+i_org:"Naam van de vereniging of organisatie",i_type:"U bent",ty_association:"Een vereniging",ty_autocariste:"Een busmaatschappij",ty_agence:"Een reisbureau",ty_autre:"Andere",i_ville:"Uw stad",i_contact:"Uw naam",i_tel:"Telefoon",i_email:"E-mail",i_un:"Geef minstens een telefoonnummer of een e-mailadres.",
+i_accord:"Ik ga akkoord dat de ACRB mijn contactgegevens bewaart en mij schrijft over groepsbezoeken; ik kan op elk moment stoppen.",i_go:"Mijn groep inschrijven",a_igo:"Registreert uw groep bij de ACRB.",a_iorg:"De naam waaronder uw groep bekend is.",a_itype:"Om u voor te stellen wat voor u van toepassing is.",a_icontact:"De persoon die de ACRB mag contacteren.",a_itel:"Een telefoonnummer of een e-mailadres volstaat.",
+i_e_org:"Geef de naam van uw vereniging of organisatie.",i_e_un:"Geef een telefoonnummer of een e-mailadres.",i_e_mail:"Controleer het e-mailadres.",i_ok:"Bedankt! Uw groep is ingeschreven.",i_ok2:"De ACRB neemt contact met u op met uw persoonlijke link om uw autocarreizen te organiseren.",i_suite:"Uw groep is ingeschreven. Nog één minuut om uw bezoek te verduidelijken: alles is facultatief, behalve het akkoord.",
 q6:"Wie beslist?",decideur:"Naam van de persoon die beslist",langue:"Voorkeurtaal",accord:"Ik ga akkoord dat de ACRB mijn contactgegevens bewaart en mij schrijft over groepsbezoeken; ik kan op elk moment stoppen.",conf:"Privacy",
 go:"Versturen en inschrijven",att:"Bezig…",coche:"Vink het akkoord aan om te versturen.",stop:"Contacteer mij niet meer",stop2:"Tik nogmaals om te bevestigen",
 merci:"Bedankt! Uw antwoorden zijn geregistreerd en u bent ingeschreven.",stoppe:"Genoteerd: we contacteren u niet meer.",orga:"Een vertrek organiseren",orga_n:"Zodra u de offerte van uw busmaatschappij hebt, maakt u uw vertrek aan en deelt u de link met uw groep. (Deze pagina is in het Frans.)",
 invalide:"Deze link is niet geldig. Schrijf ons: info@shoppingbrabant.be",reseau:"Geen verbinding. Probeer opnieuw.",
-a_champ:"Facultatief.",a_case:"Vink alles aan wat past.",a_langue:"De taal waarin we u schrijven.",a_accord:"Verplicht om te versturen.",a_conf:"Opent de pagina over het gebruik van uw gegevens.",a_go:"Verstuurt uw antwoorden en schrijft u in.",a_stop:"Trekt uw akkoord in: geen berichten meer.",a_orga:"Opent de pagina om uw autocarreis aan te maken.",a_lg:"Toont de pagina in het %s.",
+a_champ:"Facultatief.",a_case:"Vink alles aan wat past.",a_besoin:"Vink aan als dit telt voor uw groep: het is geen reservatie.",a_langue:"De taal waarin we u schrijven.",a_accord:"Verplicht om te versturen.",a_conf:"Opent de pagina over het gebruik van uw gegevens.",a_go:"Verstuurt uw antwoorden en schrijft u in.",a_stop:"Trekt uw akkoord in: geen berichten meer.",a_orga:"Opent de pagina om uw autocarreis aan te maken.",a_lg:"Toont de pagina in het %s.",
 av:"Wat de handelaars voor uw passagiers reserveren",p_titre:"Delen met uw groep",p_note:"Bericht klaar om te versturen; u kunt het aanpassen. Uw persoonlijke link staat er niet in.",p_wa:"Delen via WhatsApp",p_cp:"Bericht kopiëren",p_copie:"Bericht gekopieerd.",p_a_copier:"Selecteer de tekst en kopieer hem.",
 p_debut:"We bereiden een bezoek per autocar voor aan de Brabantstraat in Brussel.",p_offres:"Wat de handelaars voor de passagiers reserveren, in beperkte hoeveelheid:",p_depart:"Reserveer uw plaats: %s",p_rue:"De winkels van de straat: %s",p_legal:"Reserveren en betalen rechtstreeks bij elke partner; de ACRB int niets.",
 a_ptxt:"Het bericht voor uw groep.",a_pwa:"Opent WhatsApp met dit bericht; u kiest de ontvangers.",a_pcp:"Kopieert het bericht."}};
 var BES=["repas","stationnement","guide","priere","toilettes"];
 var $=function(i){return document.getElementById(i);};
-function t(k,v){var s=T[L][k]||k;return v==null?s:s.replace("%s",function(){return v;});}
+function t(k,v){var a=arguments,s=T[L][k]||k;if(a.length>2){for(var i=1;i<a.length;i++)s=s.replace("%"+i,(function(x){return function(){return x;};})(a[i]));return s;}return v==null?s:s.replace("%s",function(){return v;});}
+function eur(n){return new Intl.NumberFormat(T[L].loc,{style:"currency",currency:"EUR"}).format(n);}
+function jourLong(j){return new Date(j+"T12:00:00").toLocaleDateString(T[L].loc,{day:"numeric",month:"long"}).replace(L==="fr"?/^1 /:/$^/,"1er ");}
 function rpc(n,b){return fetch(SB+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(x){if(!r.ok){var e=new Error(x.message||"erreur");e.hint=x.hint;throw e;}return x;});});}
 function err(e){if(e instanceof TypeError)return t("reseau");if(e.hint==="lien")return t("invalide");if(e.hint==="accord")return t("coche");return e.message;}
-$("besoins").innerHTML=BES.map(function(b){return '<label><input type="checkbox" name="besoins" value="'+b+'" data-a="a_case"><span data-t="'+b+'"></span></label>';}).join("");
+$("besoins").innerHTML=BES.map(function(b){return '<label><input type="checkbox" name="besoins" value="'+b+'" data-a="a_besoin"><span><b data-t="'+b+'"></b><small data-t="'+b+'_n"></small></span></label>';}).join("");
+/* petites aides de saisie : valeurs courantes en un toucher, lieux de rendez-vous habituels */
+document.querySelectorAll("[data-puces]").forEach(function(z){z.innerHTML=z.dataset.v.split(",").map(function(v){return '<button type="button" class="puce" data-a="a_puce" data-pv="'+v+'">'+v+'</button>';}).join("");
+  z.onclick=function(e){var b=e.target.closest("[data-pv]");if(b)$(z.dataset.puces).value=b.dataset.pv;};});
+function lieux(){$("lieux").innerHTML=T[L].lieux.map(function(x){return '<button type="button" class="puce" data-pl="1"></button>';}).join("");[].forEach.call($("lieux").children,function(b,i){b.textContent=T[L].lieux[i];b.setAttribute("data-aide",t("a_puce"));});}
+$("lieux").onclick=function(e){var b=e.target.closest("[data-pl]");if(b){$("lieu_depart").value=b.textContent;$("lieu_depart").focus();}};
+/* ville proposée après deux lettres (liste locale espace/villes.js) ; la position, seulement si la personne la demande */
+function villes(){if(!window.VILLES)return;["ville_depart","i_ville"].forEach(function(i){VILLES.brancher($(i),{langue:function(){return L;},aide:function(){return t("a_sug");}});});}
+document.querySelectorAll("[data-geo]").forEach(function(b){b.onclick=function(){var c=$(b.dataset.geo),m=document.querySelector('[data-geo-m="'+b.dataset.geo+'"]');m.removeAttribute("data-t");
+  if(!navigator.geolocation||!window.VILLES){m.textContent=t("geo_ko");return;}m.textContent=t("geo_att");
+  navigator.geolocation.getCurrentPosition(function(p){var v=VILLES.proche(p.coords.latitude,p.coords.longitude,L);if(!v){m.textContent=t("geo_loin");return;}c.value=v.nom;m.textContent=t("geo_ok",v.nom);},function(){m.textContent=t("geo_ko");},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});};});
 function textes(){document.documentElement.lang=L;
   document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t(e.dataset.t);});
   document.querySelectorAll("[data-a]").forEach(function(e){e.setAttribute("data-aide",t(e.dataset.a));});
   document.querySelectorAll(".lg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L?"true":"false");b.setAttribute("data-aide",t("a_lg",b.dataset.l==="fr"?(L==="fr"?"français":"Frans"):(L==="fr"?"néerlandais":"Nederlands")));});
-  $("conf").href="acrb/confidentialite.html?lang="+L+"#groupes-"+L;if(sur)$("stop").textContent=t("stop2");
+  $("conf").href=$("i_conf").href="acrb/confidentialite.html?lang="+L+"#groupes-"+L;if(sur)$("stop").textContent=t("stop2");lieux();espace();
+  if(MODE==="inscription"){$("bonjour").textContent=t("i_h");document.title=t("i_h")+" — ACRB";}
+  if(fin)$("fin_t").textContent=t(fin);if(fin==="i_ok")$("orga_n").textContent=t("i_ok2");
   if(!O)return;$("bonjour").textContent=t("bonjour",O.nom);
   var J=O.journees||[];$("journees").textContent=J.length?t("journees",J.map(function(j){return new Date(j.jour+"T12:00:00").toLocaleDateString(T[L].loc,{day:"numeric",month:"long",year:"numeric"}).replace(L==="fr"?/^1 /:/$^/,"1er ")+" ("+t(j.statut)+")";}).join(", ")):"";
   if(fin)$("fin_t").textContent=t(fin);
   if(AV)AV.dessiner();partager();}
 /* bons et combinaisons réservés aux passagers : rien n'est montré s'il n'y en a aucun de réel */
-var AV=null,B=[],C=[],DEP="";
+var AV=null,B=[],C=[],DEP="",MODE="",DEPS=null;
+/* espace personnel : visible dès que la personne est inscrite ou a déjà un départ ; la progression vient de ses vrais départs */
+/* le but le plus proche : le minimum tant qu'il n'est pas atteint (jamais un palier trompeur en dessous), sinon le prochain palier de prix */
+function reste(d){return d.inscrits<d.seuil?d.seuil-d.inscrits:d.prochain.encore;}
+function espace(){var z=$("espace");if(!g||fin==="stoppe"||MODE==="inscription"||!(DEPS&&DEPS.length)&&!(O&&O.inscrit)){z.hidden=true;return;}
+  var V=(DEPS||[]).filter(function(d){return !d.passe&&d.statut!=="annule";}),n=V.reduce(function(s,d){return s+(d.inscrits||0);},0),pl=$("es_p");
+  z.hidden=false;$("es_go").href="organiser.html?g="+encodeURIComponent(g)+(L==="nl"?"&lang=nl":"");$("es_t").textContent=V.length?t("es_n",V.length,n):t("es_0");
+  var d=V.filter(function(x){return x.ouvert&&x.prochain;}).sort(function(a,b){return reste(a)-reste(b);})[0];pl.hidden=!d;
+  if(d)pl.textContent=d.inscrits<d.seuil?t("es_min",jourLong(d.jour),d.seuil-d.inscrits):t("es_pal",jourLong(d.jour),d.prochain.encore,eur(d.prochain.prix));}
 function partager(){var l=window.BONSPUB?BONSPUB.resume(B,C,L):[],z=$("partage");z.hidden=!l.length;if(!l.length)return;
   var url=DEP?location.origin+"/depart.html?d="+DEP+(L==="nl"?"&lang=nl":""):location.origin+"/shopping/";
   $("p_txt").value=[t("p_debut"),t("p_offres")].concat(l,[t(DEP?"p_depart":"p_rue",url),t("p_legal")]).join("\n");$("p_ok").textContent="";ajuster();lienWa();}
 function ajuster(){var z=$("p_txt");z.style.height="auto";z.style.height=(z.scrollHeight+4)+"px";}
 function lienWa(){$("p_wa").href="https://wa.me/?text="+encodeURIComponent($("p_txt").value);}
 function offres(){rpc("acrb_depart_organiser",{p_jeton_groupe:g}).catch(function(){return null;}).then(function(x){
-  var d=x&&x.departs&&x.departs.filter(function(y){return y.ouvert&&!y.passe;})[0];DEP=d?d.jeton:"";
+  var d=x&&x.departs&&x.departs.filter(function(y){return y.ouvert&&!y.passe;})[0];DEP=d?d.jeton:"";DEPS=x&&x.departs||[];espace();
   var s=document.createElement("script");s.src="espace/bons_public.js?v=2";s.onload=function(){if(!window.BONSPUB||fin==="stoppe")return;$("offres").hidden=false;
     AV=BONSPUB.monter($("avantages"),{filtre:DEP?{public:"passagers",depart:DEP}:{public:"passagers"},mode:"apercu",titre:function(){return t("av");},langue:function(){return L;},surListe:function(b,c){B=b;C=c;partager();}});};
   document.head.appendChild(s);});}
 $("p_txt").oninput=function(){ajuster();lienWa();};
 $("p_cp").onclick=function(){var z=$("p_txt"),ko=function(){z.select();$("p_ok").textContent=t("p_a_copier");};
   if(!navigator.clipboard){ko();return;}navigator.clipboard.writeText(z.value).then(function(){$("p_ok").textContent=t("p_copie");},ko);};
-function terminer(quoi){fin=quoi;$("corps").hidden=true;$("fin").hidden=false;var ok=quoi==="merci";$("offres").hidden=!ok||!AV;$("orga").hidden=$("orga_n").hidden=!ok;if(ok)$("orga").href="organiser.html?g="+encodeURIComponent(g);textes();window.scrollTo(0,0);}
-$("lg").onclick=function(e){var b=e.target.closest("button");if(!b)return;L=b.dataset.l;$("langue").value=L;$("m").textContent="";textes();};
+function terminer(quoi){fin=quoi;$("corps").hidden=true;$("insc").hidden=true;$("espace").hidden=true;$("fin").hidden=false;var ok=quoi==="merci";$("offres").hidden=!ok||!AV;$("orga").hidden=$("orga_n").hidden=!ok;if(ok)$("orga").href="organiser.html?g="+encodeURIComponent(g);textes();window.scrollTo(0,0);}
+$("lg").onclick=function(e){var b=e.target.closest("button");if(!b)return;L=b.dataset.l;$("langue").value=L;$("m").textContent="";$("im").textContent="";textes();};
 $("f").onsubmit=function(ev){ev.preventDefault();var m=$("m"),go=$("go");m.textContent="";
   if(!$("accord").checked){m.textContent=t("coche");return;}
   var p={accord:true};["ville_depart","lieu_depart","taille","cars_an","autocariste","prix_car","besoins_libre","decideur","langue"].forEach(function(k){p[k]=$(k).value.trim();});
@@ -106,9 +176,23 @@ $("f").onsubmit=function(ev){ev.preventDefault();var m=$("m"),go=$("go");m.textC
   rpc("acrb_groupe_repondre",{p_jeton:g,p:p}).then(function(x){go.disabled=false;go.textContent=t("go");if(x.consent)terminer("merci");}).catch(function(e){go.disabled=false;go.textContent=t("go");m.textContent=err(e);});};
 $("stop").onclick=function(){var b=$("stop");if(!sur){sur=true;b.textContent=t("stop2");return;}b.disabled=true;
   rpc("acrb_groupe_stop",{p_jeton:g}).then(function(){terminer("stoppe");}).catch(function(e){b.disabled=false;$("m").textContent=err(e);$("m").scrollIntoView({block:"center"});});};
-if(/^nl/i.test(navigator.language||""))L="nl";
+/* sans lien personnel : la page sert à inscrire un nouveau groupe (bouton « Inscrire mon groupe » de Shopping Brabant, signalement n° 24) */
+function ouvrir(x){O=x;L=x.langue==="nl"?"nl":"fr";$("langue").value=L;$("insc").hidden=true;$("corps").hidden=false;$("lg").hidden=false;textes();offres();}
+$("fi").onsubmit=function(ev){ev.preventDefault();var m=$("im"),go=$("i_go"),v=function(i){return $(i).value.trim();};m.textContent="";
+  function ko(k,c){m.textContent=t(k);$(c).focus();}
+  if(!v("i_org"))return ko("i_e_org","i_org");if(!v("i_tel")&&!v("i_email"))return ko("i_e_un","i_tel");
+  if(v("i_email")&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("i_email")))return ko("i_e_mail","i_email");if(!$("i_accord").checked)return ko("coche","i_accord");
+  go.disabled=true;go.textContent=t("att");
+  rpc("acrb_groupe_inscrire",{p:{organisation:v("i_org"),type:v("i_type"),ville:v("i_ville"),contact:v("i_contact"),telephone:v("i_tel"),email:v("i_email"),langue:L,interets:["journees"],consent:true}}).then(function(x){go.disabled=false;go.textContent=t("i_go");
+    /* si la base rend le lien personnel (option à décider, bce/sig1_groupes_lien_option.sql), la personne continue tout de suite dans son espace */
+    if(x&&x.jeton){g=x.jeton;MODE="";try{history.replaceState(null,"","groupe.html?g="+encodeURIComponent(g));}catch(e){}
+      var ville=v("i_ville");return rpc("acrb_groupe_fiche_public",{p_jeton:g}).then(function(f){f.langue=L;f.inscrit=true;ouvrir(f);$("ville_depart").value=ville;$("accord").checked=true;$("m").textContent="";var s=document.querySelector("#corps .sub");s.textContent=t("i_suite");s.removeAttribute("data-t");window.scrollTo(0,0);});}
+    fin="i_ok";$("insc").hidden=true;$("fin").hidden=false;$("orga").hidden=true;$("orga_n").hidden=false;$("orga_n").removeAttribute("data-t");$("orga_n").textContent=t("i_ok2");$("fin_t").textContent=t("i_ok");window.scrollTo(0,0);
+  }).catch(function(e){go.disabled=false;go.textContent=t("i_go");m.textContent=e instanceof TypeError?t("reseau"):e.message;});};
+if((q.get("lang")||(/^nl/i.test(navigator.language||"")?"nl":""))==="nl")L="nl";
 function invalide(e){textes();$("bonjour").style.fontSize="20px";$("bonjour").textContent=e?err(e):t("invalide");}
-if(!g)invalide();else rpc("acrb_groupe_fiche_public",{p_jeton:g}).then(function(x){O=x;L=x.langue==="nl"?"nl":"fr";$("langue").value=L;$("corps").hidden=false;$("lg").hidden=false;textes();offres();}).catch(invalide);
+villes();
+if(!g){MODE="inscription";$("insc").hidden=false;$("lg").hidden=false;textes();}else rpc("acrb_groupe_fiche_public",{p_jeton:g}).then(ouvrir).catch(invalide);
 })();
 </script><script>/* Aide intégrée ACRB (demande 18) : discrète, commune à tous les écrans.
    - Tout élément porteur de data-aide="…" a une explication en langage simple.

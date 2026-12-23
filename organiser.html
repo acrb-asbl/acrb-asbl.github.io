@@ -9,6 +9,11 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,texta
 .btn{display:inline-block;min-height:44px;padding:10px 15px;border:1px solid var(--navy);background:#fff;color:var(--navy);font:700 15px "Libre Franklin",Arial,sans-serif;cursor:pointer;text-decoration:none}.btn.p{background:var(--green);border-color:var(--green);color:#fff}.btn:disabled{opacity:.55}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips .btn{font-size:14px}.petit{font-size:14px;color:var(--muted);margin:6px 0 0}.err{color:#a02d20;font-weight:700;margin-top:10px}.ok{color:#17663a;font-weight:700;font-size:14.5px}
 .dep{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.stats div{border:1px solid var(--line);padding:10px 8px;text-align:center}.stats b{display:block;font:800 26px/1.1 "Libre Franklin",Arial,sans-serif;color:var(--navy)}.stats span{font-size:13.5px;color:var(--muted)}
+.etapes{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:15.5px}.etapes li{display:flex;gap:8px;align-items:baseline}.etapes li i{font-style:normal;flex:none;width:22px;height:22px;border:2px solid #b9c0cc;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;align-self:center}.etapes li.ok i{background:var(--green);border-color:var(--green)}.etapes li.ok{font-weight:700}
+#prog{border-left:4px solid var(--green)}.pal{margin:0 0 10px;padding:10px 12px;background:#eef7f1;font-weight:700;color:#17663a}
+.jauge{position:relative;height:10px;background:#e6e9ef;margin:8px 0 2px}.jauge i{position:absolute;left:0;top:0;bottom:0;background:var(--green)}.jauge u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.dep>div:first-child{flex:1;min-width:200px}.dep .row{margin-top:0}#re_n{margin:0 0 8px;padding:10px 12px;background:#fff7e6;border-left:4px solid #c98a12;font-size:15px}.cases.puces{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
 #qr{width:200px;height:200px;image-rendering:pixelated;border:1px solid var(--line)}textarea{min-height:130px;resize:vertical}.dacts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
    fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
 .topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
@@ -22,6 +27,8 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,texta
 <div class="wrap">
 <h1 data-t="h1"></h1><p class="sub" id="sous">…</p>
 <div id="corps" hidden>
+<div class="box" id="prog"><h2 data-t="pg_h"></h2><div class="stats"><div><b id="st_d">0</b><span data-t="st_d"></span></div><div><b id="st_p">0</b><span data-t="st_p"></span></div><div><b id="st_c">0</b><span data-t="st_c"></span></div></div>
+<ul class="etapes" id="etapes"></ul><p class="pal" id="pg_pal" hidden></p><p class="petit" id="pg_n" style="margin:0 0 10px"></p><div class="row"><button type="button" class="btn p" id="autre" data-a="a_autre" data-t="autre"></button></div></div>
 <div class="box"><h2 data-t="ccm"></h2><p class="petit" style="color:#222;font-size:15.5px"><span data-t="etapes"></span><br><b data-t="paient"></b> <span data-t="contrat"></span></p></div>
 <div class="box" id="liste_box" hidden><h2 data-t="vos"></h2><div id="liste"></div></div>
 <div class="box" id="kit" hidden><h2 data-t="kit"></h2><p id="kit_t" style="margin:0;font-weight:700"></p>
@@ -34,18 +41,18 @@ label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,texta
 <div class="box" id="cbox" hidden><h2 data-t="combis"></h2><p class="petit" data-t="combis_n"></p><div id="cm" role="status"></div><div id="cl"></div><div class="row"><button type="button" class="btn p" id="cc" aria-expanded="false" data-a="a_cc" data-t="cc"></button></div><div id="cz"></div></div>
 <div class="box"><h2 data-t="creer_h"></h2>
 <div id="jz" hidden><p class="petit" data-t="jz"></p><div class="row chips" id="journees"></div></div>
-<form id="f" novalidate><div class="g2">
+<p id="re_n" role="status" hidden></p><form id="f" novalidate><div class="g2">
 <div><label for="jour" data-t="jour"></label><input id="jour" type="date" data-a="a_jour"></div>
 <div><label for="heure_depart" data-t="heure"></label><input id="heure_depart" type="time" data-a="a_heure"></div>
 <div><label for="ville_depart" data-t="ville"></label><input id="ville_depart" maxlength="80" data-a="a_ville"></div>
-<div><label for="lieu_depart" data-t="lieu"></label><input id="lieu_depart" maxlength="160" data-ph="ph_lieu" data-a="a_lieu"></div>
+<div><label for="lieu_depart" data-t="lieu"></label><div class="cases puces" id="lieux" hidden></div><input id="lieu_depart" maxlength="160" data-ph="ph_lieu" data-a="a_lieu"></div>
 <div><label for="capacite" data-t="cap"></label><input id="capacite" type="number" min="1" max="90" value="50" inputmode="numeric" data-a="a_cap"></div>
 <div><label for="seuil" data-t="seuil"></label><input id="seuil" type="number" min="1" max="90" value="25" inputmode="numeric" data-a="a_seuil"></div>
 </div><label for="prix_total_car" data-t="prix"></label><input id="prix_total_car" inputmode="decimal" data-a="a_prix">
 <p class="petit" id="apercu"></p>
 <div class="row"><button type="submit" class="btn p" id="go" data-a="a_go" data-t="go"></button></div><div class="err" id="m" role="alert"></div></form></div>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script src="espace/doc-acrb.js"></script><script src="espace/bons.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script src="espace/villes.js?v=1"></script><script src="espace/doc-acrb.js"></script><script src="espace/bons.js?v=2"></script>
 <script>
 (function(){var SB="https://movoukcjirtjnqjgwndw.supabase.co",KEY="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6",g=(new URLSearchParams(location.search).get("g")||"").trim(),O=null,K=null,L="fr",CB=null,OFFRES=false;
 if(window.DOCACRB)DOCACRB.AS.logo="espace/img/acrb-logo.png";
@@ -62,21 +69,29 @@ vos:"Vos départs",kit:"Votre kit de partage",h_lien:"Lien à envoyer aux partic
 h_wfr:"Message WhatsApp en français",a_wfr:"Message prêt à coller dans WhatsApp.",cfr:"Copier le texte FR",a_cfr:"Copie le message français.",h_wnl:"Message WhatsApp en néerlandais",a_wnl:"Le même message en néerlandais.",cnl:"Copier le texte NL",a_cnl:"Copie le message néerlandais.",
 h_aff:"Affiche A4 à imprimer",pfr:"Affiche en français",a_pfr:"Prépare l'affiche PDF en français.",pnl:"Affiche en néerlandais",a_pnl:"Prépare l'affiche PDF en néerlandais.",
 combis:"Combinaisons de bons pour vos passagers",combis_n:"Réunissez des bons de partenaires différents : un seul code, quantité limitée. Ils paraissent sur la page de votre départ.",cc:"Composer une combinaison",a_cc:"Choisir des bons et les réunir pour un de vos départs.",aucune:"Aucune combinaison pour l'instant.",ret:"Retirer",a_ret:"Retire tout de suite cette combinaison de la page.",
-creer_h:"Créer un départ",jz:"Journées commerçantes à venir (toucher pour reprendre la date) :",a_j:"Reprend cette date dans le formulaire.",jour:"Date du départ",a_jour:"Le jour du voyage.",heure:"Heure de départ",a_heure:"Heure à laquelle le car quitte votre ville.",ville:"Ville de départ",a_ville:"La ville d'où part le car.",lieu:"Lieu de rendez-vous",a_lieu:"L'adresse ou le point de rendez-vous.",ph_lieu:"Ex. : devant la gare",cap:"Places dans le car",a_cap:"Selon le devis de l'autocariste.",seuil:"Minimum pour partir",a_seuil:"En dessous de ce nombre d'inscrits, le voyage n'est pas assuré.",
+creer_h:"Créer un départ",jz:"Journées commerçantes à venir (toucher pour reprendre la date) :",a_j:"Reprend cette date dans le formulaire.",jour:"Date du départ",a_jour:"Le jour du voyage.",heure:"Heure de départ",a_heure:"Heure à laquelle le car quitte votre ville.",ville:"Ville de départ",a_ville:"La ville d'où part le car. Tapez deux lettres : des villes vous sont proposées.",lieu:"Lieu de rendez-vous",a_lieu:"L'adresse ou le point de rendez-vous.",ph_lieu:"Ex. : devant la gare",cap:"Places dans le car",a_cap:"Selon le devis de l'autocariste.",seuil:"Minimum pour partir",a_seuil:"En dessous de ce nombre d'inscrits, le voyage n'est pas assuré.",
 prix:"Prix total du car, selon votre devis (€)",a_prix:"Le prix du car entier, aller et retour si c'est votre devis. La page le partage entre les inscrits.",go:"Créer le départ",a_go:"Crée le départ et prépare le kit de partage.",a_lg:"Affiche la page en %s.",
 pour:"Pour %s.",lien:"Lien incomplet : demandez votre lien personnel à l'ACRB.",reseau:"Connexion impossible. Réessayez.",tous:"Remplissez tous les champs.",creation:"Création…",copie:"✓ Copié.",prep:"Préparation de l'affiche…",aff_ko:"Affiche impossible : ",apercu:"Par personne : %1 à %2 inscrits, %3 si le car est plein.",
 l_insc:"%1 inscrit(s) sur %2 · minimum %3",l_auj:"%s par personne aujourd'hui",l_min:"%s par personne au minimum",vk:"Voir le kit",a_vk:"Affiche le lien, le QR, les messages et l'affiche de ce départ.",a_confirmer:"à confirmer",confirmee:"confirmée",annulee:"annulée",
-offres:"Des bons des commerçants, en quantité limitée, sont réservés aux passagers."},
+offres:"Des bons des commerçants, en quantité limitée, sont réservés aux passagers.",
+pg_h:"Votre espace",st_d:"départ(s) créé(s)",st_p:"passager(s) inscrit(s)",st_c:"car(s) au minimum atteint",e1:"Groupe inscrit",e2:"Premier départ créé",e3:"Minimum atteint : le car peut partir",e4:"Car complet : prix le plus bas pour tous",
+pg_0:"Créez votre premier départ : il vous faut seulement le devis de votre autocariste. Deux minutes suffisent.",pg_min:"Départ du %1 : encore %2 inscrit(s) pour atteindre le minimum (%3 par personne).",pg_pal:"Départ du %1 : encore %2 inscrit(s) et le prix passe de %3 à %4 par personne.",pg_plein:"Votre car du %s est complet. Un autre départ ?",
+pg_n:"Chaque inscrit de plus fait baisser le prix pour tout le car : partagez le lien de vos départs.",autre:"Créer un autre départ",autre0:"Créer mon premier départ",a_autre:"Reprend votre dernier départ (ville, lieu, heure, places, prix) : il reste à vérifier la date et le prix du devis.",
+refaire:"Refaire ce départ",a_refaire:"Prépare un nouveau départ avec les mêmes réglages : vous vérifiez la date et le prix, puis vous créez.",re_n:"Copie de votre départ du %s. Vérifiez la date et le prix de votre devis, puis touchez « Créer le départ ».",a_sug:"Reprend cette ville.",a_puce:"Reprend ce lieu de rendez-vous, déjà utilisé pour un de vos départs."},
 nl:{h1:"Een autocarreis organiseren",ccm:"Hoe het werkt",etapes:"1. Vraag een offerte aan een erkende busmaatschappij. 2. Maak het vertrek aan met de totaalprijs van die offerte. 3. Deel de link: iedereen reserveert zijn plaats en ziet de prijs dalen.",paient:"De plaatsen worden aan uw vereniging betaald",contrat:"; het vervoerscontract is tussen u en de busmaatschappij. De ACRB vervoert niemand en int niets. Deze link is persoonlijk: verspreid hem niet.",
 vos:"Uw reizen",kit:"Uw deelpakket",h_lien:"Link voor de deelnemers",a_lien:"De openbare link van de reis: veilig te delen.",clien:"Link kopiëren",a_clien:"Kopieert de link.",voir:"Pagina bekijken",a_voir:"Opent de pagina die de deelnemers zien.",h_qr:"QR-code",
 h_wfr:"WhatsApp-bericht in het Frans",a_wfr:"Bericht klaar om in WhatsApp te plakken.",cfr:"Franse tekst kopiëren",a_cfr:"Kopieert het Franse bericht.",h_wnl:"WhatsApp-bericht in het Nederlands",a_wnl:"Hetzelfde bericht in het Nederlands.",cnl:"Nederlandse tekst kopiëren",a_cnl:"Kopieert het Nederlandse bericht.",
 h_aff:"A4-affiche om af te drukken",pfr:"Affiche in het Frans",a_pfr:"Maakt de affiche als PDF in het Frans.",pnl:"Affiche in het Nederlands",a_pnl:"Maakt de affiche als PDF in het Nederlands.",
 combis:"Combinaties van bonnen voor uw passagiers",combis_n:"Voeg bonnen van verschillende partners samen: één code, beperkte hoeveelheid. Ze staan op de pagina van uw reis.",cc:"Een combinatie samenstellen",a_cc:"Bonnen kiezen en samenvoegen voor een van uw reizen.",aucune:"Nog geen combinatie.",ret:"Verwijderen",a_ret:"Haalt deze combinatie meteen van de pagina.",
-creer_h:"Een reis aanmaken",jz:"Komende handelaarsdagen (tik om de datum over te nemen):",a_j:"Neemt deze datum over in het formulier.",jour:"Vertrekdatum",a_jour:"De dag van de reis.",heure:"Vertrekuur",a_heure:"Het uur waarop de bus uit uw stad vertrekt.",ville:"Vertrekstad",a_ville:"De stad van waaruit de bus vertrekt.",lieu:"Verzamelplaats",a_lieu:"Het adres of de verzamelplaats.",ph_lieu:"Bv.: voor het station",cap:"Plaatsen in de bus",a_cap:"Volgens de offerte van de busmaatschappij.",seuil:"Minimum om te vertrekken",a_seuil:"Onder dit aantal inschrijvingen is de reis niet zeker.",
+creer_h:"Een reis aanmaken",jz:"Komende handelaarsdagen (tik om de datum over te nemen):",a_j:"Neemt deze datum over in het formulier.",jour:"Vertrekdatum",a_jour:"De dag van de reis.",heure:"Vertrekuur",a_heure:"Het uur waarop de bus uit uw stad vertrekt.",ville:"Vertrekstad",a_ville:"De stad van waaruit de bus vertrekt. Typ twee letters: u krijgt steden voorgesteld.",lieu:"Verzamelplaats",a_lieu:"Het adres of de verzamelplaats.",ph_lieu:"Bv.: voor het station",cap:"Plaatsen in de bus",a_cap:"Volgens de offerte van de busmaatschappij.",seuil:"Minimum om te vertrekken",a_seuil:"Onder dit aantal inschrijvingen is de reis niet zeker.",
 prix:"Totaalprijs van de bus volgens uw offerte (€)",a_prix:"De prijs van de hele bus, heen en terug als dat uw offerte is. De pagina verdeelt hem over de ingeschrevenen.",go:"Vertrek aanmaken",a_go:"Maakt het vertrek en het deelpakket aan.",a_lg:"Toont de pagina in het %s.",
 pour:"Voor %s.",lien:"Onvolledige link: vraag uw persoonlijke link aan de ACRB.",reseau:"Geen verbinding. Probeer opnieuw.",tous:"Vul alle velden in.",creation:"Bezig…",copie:"✓ Gekopieerd.",prep:"Affiche wordt gemaakt…",aff_ko:"Affiche mislukt: ",apercu:"Per persoon: %1 bij %2 inschrijvingen, %3 als de bus vol is.",
 l_insc:"%1 ingeschreven op %2 · minimum %3",l_auj:"%s per persoon vandaag",l_min:"%s per persoon bij het minimum",vk:"Deelpakket bekijken",a_vk:"Toont de link, de QR-code, de berichten en de affiche van deze reis.",a_confirmer:"nog te bevestigen",confirmee:"bevestigd",annulee:"geannuleerd",
-offres:"Voor de passagiers zijn er bonnen van handelaars, in beperkte hoeveelheid.",e_autre:"Dat lukt niet. Controleer de gegevens en probeer opnieuw.",
+offres:"Voor de passagiers zijn er bonnen van handelaars, in beperkte hoeveelheid.",
+pg_h:"Uw ruimte",st_d:"reis/reizen aangemaakt",st_p:"passagier(s) ingeschreven",st_c:"bus(sen) met minimum bereikt",e1:"Groep ingeschreven",e2:"Eerste vertrek aangemaakt",e3:"Minimum bereikt: de bus kan vertrekken",e4:"Bus volzet: laagste prijs voor iedereen",
+pg_0:"Maak uw eerste vertrek aan: u hebt alleen de offerte van uw busmaatschappij nodig. Twee minuten volstaan.",pg_min:"Vertrek van %1: nog %2 inschrijving(en) om het minimum te bereiken (%3 per persoon).",pg_pal:"Vertrek van %1: nog %2 inschrijving(en) en de prijs daalt van %3 naar %4 per persoon.",pg_plein:"Uw bus van %s is volzet. Nog een vertrek?",
+pg_n:"Elke extra inschrijving verlaagt de prijs voor de hele bus: deel de link van uw reizen.",autre:"Nog een vertrek aanmaken",autre0:"Mijn eerste vertrek aanmaken",a_autre:"Neemt uw laatste vertrek over (stad, plaats, uur, plaatsen, prijs): u controleert alleen de datum en de prijs van de offerte.",
+refaire:"Dit vertrek herhalen",a_refaire:"Bereidt een nieuw vertrek voor met dezelfde instellingen: u controleert de datum en de prijs en maakt het aan.",re_n:"Kopie van uw vertrek van %s. Controleer de datum en de prijs van uw offerte en tik op « Vertrek aanmaken ».",a_sug:"Neemt deze stad over.",a_puce:"Neemt deze verzamelplaats over, al gebruikt voor een van uw reizen.",e_autre:"Dat lukt niet. Controleer de gegevens en probeer opnieuw.",
 pdf:{"Aperçu":["Voorbeeld",""],"Télécharger le PDF":["PDF downloaden",""],"Imprimer":["Afdrukken","Opent het afdrukvenster."],"Partager":["Delen","Deelt de PDF vanaf dit toestel."]},
 bons:{"Combinaisons de bons":"Combinaties van bonnen","Réservation et paiement directement auprès de chaque partenaire ; l’ACRB n’encaisse rien.":"Reserveren en betalen rechtstreeks bij elke partner; de ACRB int niets.","Aucun prix total n’est affiché.":"Er wordt geen totaalprijs getoond.",
 "Il faut au moins deux bons en ligne, de deux partenaires différents, pour composer une combinaison.":"Er zijn minstens twee bonnen van twee verschillende partners nodig om een combinatie samen te stellen.",
@@ -108,8 +123,30 @@ function affiche(l){var x=K,N=l==="nl";
   return DOCACRB.pdf(b,(N?"Affiche vertrek ":"Affiche départ ")+x.ville+" "+x.jour,{langue:l});}
 window.__affiche=affiche;
 function liste(){var D=O.departs||[];$("liste_box").hidden=!D.length;
-  $("liste").innerHTML=D.map(function(x,i){return '<div class="dep"><div><b>'+esc(x.ville)+'</b> · '+esc(dl(x.jour))+' · '+esc(x.heure)+'<br><span class="petit">'+esc(t("l_insc",x.inscrits,x.capacite,x.seuil))+(x.statut==="annule"?' · '+esc(t("annulee")):'')+' · '+esc(x.inscrits?t("l_auj",eur(x.prix_par_personne)):t("l_min",eur(x.prix_au_seuil)))+'</span></div><button type="button" class="btn" data-k="'+i+'" data-aide="'+esc(t("a_vk"))+'">'+esc(t("vk"))+'</button></div>';}).join("");
+  $("liste").innerHTML=D.map(function(x,i){return '<div class="dep"><div><b>'+esc(x.ville)+'</b> · '+esc(dl(x.jour))+' · '+esc(x.heure)+'<br><span class="petit">'+esc(t("l_insc",x.inscrits,x.capacite,x.seuil))+(x.statut==="annule"?' · '+esc(t("annulee")):'')+' · '+esc(x.inscrits?t("l_auj",eur(x.prix_par_personne)):t("l_min",eur(x.prix_au_seuil)))+'</span><div class="jauge" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(x.inscrits*100/x.capacite))+'%"></i><u style="left:'+Math.round(x.seuil*100/x.capacite)+'%"></u></div></div><div class="row"><button type="button" class="btn" data-k="'+i+'" data-aide="'+esc(t("a_vk"))+'">'+esc(t("vk"))+'</button><button type="button" class="btn" data-re="'+i+'" data-aide="'+esc(t("a_refaire"))+'">'+esc(t("refaire"))+'</button></div></div>';}).join("");
+  $("liste").querySelectorAll("[data-re]").forEach(function(b){b.onclick=function(){refaire(O.departs[+b.dataset.re]);};});
   $("liste").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){kit(O.departs[+b.dataset.k]);$("kit").scrollIntoView({block:"start"});};});}
+/* ---- espace incitatif : progression réelle, prochain palier de prix, « créer un autre départ » en un geste ---- */
+function auj(){return new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Brussels"});}
+function court(j){return new Date(j+"T12:00:00").toLocaleDateString(L==="nl"?"nl-BE":"fr-BE",{day:"numeric",month:"long"}).replace(L==="fr"?/^1 /:/$^/,"1er ");}
+/* le but le plus proche : le minimum tant qu'il n'est pas atteint (jamais un palier trompeur en dessous), sinon le prochain palier de prix */
+function reste(d){return d.inscrits<d.seuil?d.seuil-d.inscrits:d.prochain.encore;}
+function progression(){var D=(O.departs||[]).filter(function(d){return d.statut!=="annule";}),V=D.filter(function(d){return !d.passe;});
+  $("st_d").textContent=D.length;$("st_p").textContent=D.reduce(function(s,d){return s+d.inscrits;},0);$("st_c").textContent=D.filter(function(d){return d.inscrits>=d.seuil;}).length;
+  var E=[true,D.length>0,D.some(function(d){return d.inscrits>=d.seuil;}),D.some(function(d){return d.inscrits>=d.capacite;})];
+  $("etapes").innerHTML=E.map(function(ok,i){return '<li'+(ok?' class="ok"':'')+'><i>'+(ok?"✓":"")+'</i><span>'+esc(t("e"+(i+1)))+'</span></li>';}).join("");
+  var pl=$("pg_pal"),d=V.filter(function(x){return x.ouvert&&x.prochain;}).sort(function(a,b){return reste(a)-reste(b);})[0],plein=V.filter(function(x){return x.inscrits>=x.capacite;})[0];
+  pl.hidden=false;
+  if(!D.length)pl.textContent=t("pg_0");
+  else if(d)pl.textContent=d.inscrits<d.seuil?t("pg_min",court(d.jour),d.seuil-d.inscrits,eur(d.prix_au_seuil)):t("pg_pal",court(d.jour),d.prochain.encore,eur(d.prix_par_personne),eur(d.prochain.prix));
+  else if(plein)pl.textContent=t("pg_plein",court(plein.jour));else pl.hidden=true;
+  $("pg_n").textContent=D.length?t("pg_n"):"";$("autre").textContent=t(D.length?"autre":"autre0");}
+function refaire(x){var f=$("f"),j=new Date(x.jour+"T12:00:00"),a=auj();do{j.setDate(j.getDate()+7);}while(j.toLocaleDateString("sv-SE")<=a);
+  $("jour").value=j.toLocaleDateString("sv-SE");$("heure_depart").value=x.heure;$("ville_depart").value=x.ville;$("lieu_depart").value=x.lieu;$("capacite").value=x.capacite;$("seuil").value=x.seuil;$("prix_total_car").value=String(x.prix_total).replace(".",L==="nl"?",":",");
+  apercu();$("m").textContent="";$("re_n").hidden=false;$("re_n").textContent=t("re_n",court(x.jour));$("re_n").dataset.j=x.jour;f.scrollIntoView({block:"start"});$("jour").focus({preventScroll:true});}
+$("autre").onclick=function(){var D=(O.departs||[]).filter(function(d){return d.statut!=="annule";});if(D.length)refaire(D[D.length-1]);else{$("f").scrollIntoView({block:"start"});$("jour").focus({preventScroll:true});}};
+function lieuxConnus(){var z=$("lieux"),u=[];(O.departs||[]).forEach(function(d){if(d.lieu&&u.indexOf(d.lieu)<0)u.push(d.lieu);});u=u.slice(-3);z.hidden=!u.length;z.innerHTML="";
+  u.forEach(function(x){var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=x;b.setAttribute("data-aide",t("a_puce"));b.onclick=function(){$("lieu_depart").value=x;};z.appendChild(b);});}
 function aVenir(){var j=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Brussels"});return (O.departs||[]).filter(function(d){return d.statut!=="annule"&&d.jour>=j;});}
 /* ---- combinaisons de bons pour les passagers : composées par l'association, pour un de ses départs ---- */
 function combis(){var z=$("cbox");if(!window.BONS||!aVenir().length){z.hidden=true;return Promise.resolve();}
@@ -133,7 +170,7 @@ function textes(){document.documentElement.lang=L;
   $("sous").textContent=t("pour",O.organisation);
   var J=O.journees||[];$("jz").hidden=!J.length;$("journees").innerHTML=J.map(function(j){return '<button type="button" class="btn" data-j="'+j.jour+'" data-aide="'+esc(t("a_j"))+'">'+esc(dl(j.jour))+' · '+esc(t(j.statut))+'</button>';}).join("");
   $("journees").querySelectorAll("[data-j]").forEach(function(b){b.onclick=function(){$("jour").value=b.dataset.j;};});
-  liste();if(K){$("kit_t").textContent=K.ville+" · "+dl(K.jour)+" · "+K.heure;}fermer();combis();}
+  liste();progression();lieuxConnus();if($("re_n").dataset.j)$("re_n").textContent=t("re_n",court($("re_n").dataset.j));if(K){$("kit_t").textContent=K.ville+" · "+dl(K.jour)+" · "+K.heure;}fermer();combis();}
 function charger(){return rpc("acrb_depart_organiser",{p_jeton_groupe:g}).then(function(x){var premiere=!O;O=x;$("corps").hidden=false;$("lg").hidden=false;
   if(premiere&&!/[?&]lang=/.test(location.search))L=x.langue==="nl"?"nl":"fr";
   if(!$("ville_depart").value&&x.ville)$("ville_depart").value=x.ville;textes();});}
@@ -143,7 +180,7 @@ function apercu(){var p=parseFloat($("prix_total_car").value.replace(",",".")),c
 $("jour").min=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Brussels"});
 $("f").onsubmit=function(e){e.preventDefault();var m=$("m"),b=$("go"),p={};["jour","heure_depart","ville_depart","lieu_depart","capacite","seuil","prix_total_car"].forEach(function(k){p[k]=$(k).value.trim();});
   m.textContent="";if(Object.keys(p).some(function(k){return !p[k];})){m.textContent=t("tous");return;}
-  b.disabled=true;b.textContent=t("creation");rpc("acrb_depart_creer",{p_jeton_groupe:g,p:p}).then(function(x){b.disabled=false;b.textContent=t("go");kit(x);$("kit").scrollIntoView({block:"start"});return charger();}).catch(function(x){b.disabled=false;b.textContent=t("go");m.textContent=err(x);});};
+  b.disabled=true;b.textContent=t("creation");rpc("acrb_depart_creer",{p_jeton_groupe:g,p:p}).then(function(x){b.disabled=false;b.textContent=t("go");$("re_n").hidden=true;delete $("re_n").dataset.j;kit(x);$("kit").scrollIntoView({block:"start"});return charger();}).catch(function(x){b.disabled=false;b.textContent=t("go");m.textContent=err(x);});};
 document.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){var c=$(b.dataset.c),ok=function(){$("copie").textContent=t("copie");b.parentNode.appendChild($("copie"));};
   function repli(){c.focus();c.select();try{document.execCommand("copy");ok();}catch(e){}}
   if(navigator.clipboard)navigator.clipboard.writeText(c.value).then(ok,repli);else repli();};});
@@ -153,6 +190,7 @@ document.querySelectorAll("[data-pdf]").forEach(function(b){b.onclick=function()
 function neerlandais(z){[].forEach.call(z.querySelectorAll(".dacts>*"),function(b){var x=T.nl.pdf[b.textContent];if(x){b.textContent=x[0];if(b.hasAttribute("data-aide"))b.setAttribute("data-aide",x[1]);}});}
 $("lg").onclick=function(e){var b=e.target.closest("button");if(!b)return;L=b.dataset.l;$("m").textContent="";$("copie").textContent="";$("pdf_z").innerHTML="";$("cm").textContent="";textes();};
 if((new URLSearchParams(location.search).get("lang")||(/^nl/i.test(navigator.language||"")?"nl":""))==="nl")L="nl";
+if(window.VILLES)VILLES.brancher($("ville_depart"),{langue:function(){return L;},aide:function(){return t("a_sug");}});
 textes();if(g)charger().catch(function(e){$("sous").textContent=err(e);});
 })();
 </script><script>/* Aide intégrée ACRB (demande 18) : discrète, commune à tous les écrans.

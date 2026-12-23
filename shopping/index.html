@@ -52,7 +52,7 @@ fetch("https://movoukcjirtjnqjgwndw.supabase.co/rest/v1/acrb_reglages?select=val
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="polices/polices.css">
-<link rel="preload" as="fetch" href="commerces.json?v=410d5b27fd" crossorigin>
+<link rel="preload" as="fetch" href="commerces.json?v=22b4f35674" crossorigin>
 <style>
 :root{--bg:#fff;--bg2:#f4f4f2;--card:#fff;--fg:#111;--muted:#6b6b6b;--line:#e3e3e0;--accent:#b23a2b;--accent-d:#8e2d21;--green:#1a7a4a;--green-l:#e6f3ec;--gold:#b08a3c;--ink:#111;
 --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow","Segoe UI",Arial,sans-serif;--r:2px;--sh:none}
@@ -584,7 +584,7 @@ html[data-saison] .sz.sc{display:block}
   </div>
 
   <section class="wrap sec" id="pratique" data-page="pratique"><h2 data-t="practical"></h2><p class="sub" data-t="q_lead"></p>
-    <div class="pract"><div class="pcard"><b data-t="p1t"></b><p data-t="p1"></p></div><div class="pcard"><b data-t="p2t"></b><p data-t="p2"></p><p style="margin-top:4px"><a href="https://www.interparking.be/fr/find-parking/BrabantGareduNord/" target="_blank" rel="noopener" data-t="p2l" style="display:inline-flex;align-items:center;min-height:44px" data-aide="Ouvre le site du parking Brabant Gare du Nord : tarifs et places libres"></a></p></div><div class="pcard"><b data-t="p5t"></b><p data-t="p5"></p></div><div class="pcard"><b data-t="p3t"></b><p data-t="p3"></p></div><div class="pcard"><b data-t="p4t"></b><p data-t="p4"></p></div><div class="pcard pgrp"><b data-t="p6t"></b><p data-t="p6"></p><p style="margin-top:8px"><a href="../acrb/#groupes" data-t="p6l"></a> · <a href="#association" data-t="p6n"></a></p></div></div>
+    <div class="pract"><div class="pcard"><b data-t="p1t"></b><p data-t="p1"></p></div><div class="pcard"><b data-t="p2t"></b><p data-t="p2"></p><p style="margin-top:4px"><a href="https://www.interparking.be/fr/find-parking/BrabantGareduNord/" target="_blank" rel="noopener" data-t="p2l" style="display:inline-flex;align-items:center;min-height:44px" data-aide="Ouvre le site du parking Brabant Gare du Nord : tarifs et places libres"></a></p></div><div class="pcard"><b data-t="p5t"></b><p data-t="p5"></p></div><div class="pcard"><b data-t="p3t"></b><p data-t="p3"></p></div><div class="pcard"><b data-t="p4t"></b><p data-t="p4"></p></div><div class="pcard pgrp"><b data-t="p6t"></b><p data-t="p6"></p><p style="margin-top:8px"><a href="../groupe.html" id="p6l" data-t="p6l" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700" data-aide="Ouvre directement le formulaire d'inscription de votre groupe" onclick="this.href='../groupe.html'+(document.documentElement.lang==='nl'?'?lang=nl':'')"></a> · <a href="#association" data-t="p6n"></a></p></div></div>
     <p class="sub" style="margin-top:14px;font-size:13px" data-t="p_src"></p>
   </section>
 
@@ -608,7 +608,7 @@ var RLABEL={"RUE DE BRABANT": "Rue de Brabant", "PLACE LIEDTS": "Place Liedts", 
 /* Direction A (22/12/2026) : la liste des commerces (585 Ko) et les traductions des autres langues ne sont plus dans la page :
    elles arrivent juste après l'affichage. Tout ce qui a besoin des commerces attend « quandPret ». */
 var PRET=false,PRETQ=[];function quandPret(f){if(PRET){try{f();}catch(e){setTimeout(function(){throw e;});}}else PRETQ.push(f);}window.quandPret=quandPret;
-function chargerCommerces(n){fetch("commerces.json?v=410d5b27fd").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){SHOPS=d;d.forEach(function(s){BY[s.id]=s;});PRET=true;var l=PRETQ;PRETQ=[];l.forEach(function(f){try{f();}catch(e){setTimeout(function(){throw e;});}});})
+function chargerCommerces(n){fetch("commerces.json?v=22b4f35674").then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){SHOPS=d;d.forEach(function(s){BY[s.id]=s;});PRET=true;var l=PRETQ;PRETQ=[];l.forEach(function(f){try{f();}catch(e){setTimeout(function(){throw e;});}});})
   .catch(function(){if((n||0)<3)setTimeout(function(){chargerCommerces((n||0)+1);},1500*((n||0)+1));});}
 var LFL=0,LFLQ=[];/* carte Leaflet chargée seulement quand on ouvre la carte ou une fiche */
 function chargerCarte(cb){if(window.L){cb();return;}LFLQ.push(cb);if(LFL)return;LFL=1;var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
@@ -680,9 +680,10 @@ function trd(f,c){var x=f&&TRAD[f.id];return (x&&x[c]&&x[c][L_])||(f&&f[c])||"";
 function trl(f,c){var x=f&&TRAD[f.id];return (x&&x[c]&&x[c][L_])?' lang="'+L_+'"':(x&&x[c]&&x[c]._src?' lang="'+x[c]._src+'" dir="auto"':' dir="auto"');}
 function loadTrad(){if(!TRADV)return;fetch(SB+"/rest/v1/acrb_vitrine_trad?select=id,champ,langue,texte,langue_source",{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY}}).then(function(r){return r.ok?r.json():[];}).then(function(rows){if(!rows.length)return;quandPret(function(){rows.forEach(function(x){var a=TRAD[x.id]=TRAD[x.id]||{},b=a[x.champ]=a[x.champ]||{};b[x.langue]=x.texte;if(x.langue_source)b._src=x.langue_source;});render();route();});}).catch(function(){});}
 function loadForm(){loadPhotos();loadTrad();
-  fetch(SB+"/rest/v1/acrb_vitrine_public?select=*&order=created_at.desc",{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY}}).then(function(r){return r.ok?r.json():[];}).then(function(rows){quandPret(function(){
-    var BYUE={};rows.forEach(function(f){var k=keyOf(f.bce_num||"",f.numero||"");if(!FORM[k])FORM[k]=f;if(f.ue){var u=String(f.ue).replace(/\D/g,"");if(!BYUE[u])BYUE[u]=f;}});
-    var n=0,feat=[];SHOPS.forEach(function(s){var f=BYUE[s.id]||FORM[keyOf(s.bn,s.num)];if(f){s.f=f;n++;if(f.enseigne)s.n=f.enseigne;feat.push(s);}});
+  fetch(SB+"/rest/v1/acrb_vitrine_public?select=id,created_at,enseigne,rue,numero,code_postal,commune,categorie,articles,description,debut_activite,horaires_json,jours_ouverture,langues,tel,email,site_web,instagram,facebook,tiktok,google_maps,logo_url,photo_url,priere_vendredi,priere_fermeture,priere_reouverture,priere_ete_decalage,ferme_aid_fitr,ferme_aid_adha,fermetures_autres,ue,masquer_depuis&order=created_at.desc",{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY}}).then(function(r){return r.ok?r.json():[];}).then(function(rows){quandPret(function(){
+    /* signalement n° 23 : la fiche se rattache par le numéro d'établissement seul ; ni dénomination ni n° BCE ne sont demandés à la base */
+    var BYUE={};rows.forEach(function(f){if(f.ue){var u=String(f.ue).replace(/\D/g,"");if(!BYUE[u])BYUE[u]=f;}});
+    var n=0,feat=[];SHOPS.forEach(function(s){var f=BYUE[s.id];if(f){s.f=f;n++;if(f.enseigne)s.n=f.enseigne;feat.push(s);}});
     document.getElementById("kpi3").textContent=n;
     feat=feat.filter(function(s){return !HIDDEN[s.id];}).sort(function(a,b){return (vphoto(b)?1:0)-(vphoto(a)?1:0);});
     if(feat.length){document.getElementById("featured").hidden=!!(q.value.trim()||st.value||cat||ray);document.getElementById("feat").innerHTML=feat.map(function(s){return vcard(s);}).join("");}
@@ -733,7 +734,7 @@ function heroStreet(force){var el=document.getElementById("herost");if(!el||!PRE
 function visible(x,k,s,showAll,onlyOpen){
   if(HIDDEN[x.id])return false;if(!showAll&&!x.v&&!k)return false;if(s&&x.rue!==s)return false;if(ray&&RAY[ray].indexOf(x.cat)<0)return false;if(cat&&x.cat!==cat)return false;
   if(onlyOpen){var stt=status(x);if(!stt||!stt.open)return false;}
-  if(k){var hay=" "+norm(x.n+" "+x.soc+" "+x.num+" "+x.rue+" "+x.cp+" "+x.acts.join(" ")+" "+T.cats[x.cat]+" "+(x.f?(x.f.enseigne||"")+" "+(x.f.categorie||"")+" "+(x.f.articles||"")+" "+(x.f.description||""):"")+" "+x.p.map(function(p){return p.n;}).join(" ")).replace(/[^a-z0-9]+/g," ")+" ";
+  if(k){var hay=" "+norm(x.n+" "+x.num+" "+x.rue+" "+x.cp+" "+x.acts.join(" ")+" "+T.cats[x.cat]+" "+(x.f?(x.f.enseigne||"")+" "+(x.f.categorie||"")+" "+(x.f.articles||"")+" "+(x.f.description||""):"")+" "+x.p.map(function(p){return p.n;}).join(" ")).replace(/[^a-z0-9]+/g," ")+" ";
     /* 23/11/2026 : « 224 rue de Brabant » doit trouver le 224 ; chaque mot doit figurer, le numéro doit correspondre exactement, les petits mots sont ignorés */
     var mots=k.replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(function(w){return w&&!/^(rue|de|du|des|la|le|les|l|d|au|aux|et|place|pl|chaussee|ch|avenue|av|bd|boulevard|n|no|numero|bruxelles|brussel)$/.test(w);});
     if(mots.length&&!mots.every(function(w){return /^\d+$/.test(w)?String(x.num)===w||x.cp===w:hay.indexOf(" "+w)>=0;}))return false;}
@@ -994,10 +995,12 @@ function fiche(id){
   o.push('<section class="fx-card"><h2>'+T.address+'</h2><p class="fx-addr">'+esc(addr)+'</p>'+(s.ll?'<div id="fmap"></div>':'')+'<a class="fx-btn" href="'+esc(maps)+'" target="_blank" rel="noopener" data-cpt="itineraire">'+ico('route')+T.route+'</a>'+
     (em||(f&&(f.instagram||f.facebook||f.tiktok))?'<div class="fx-links">'+(em?'<a href="mailto:'+esc(em)+'">'+esc(em)+'</a>':'')+(f&&f.instagram?'<a href="https://instagram.com/'+esc(f.instagram.replace(/^@/,"").replace(/^https?:\/\/(www\.)?instagram\.com\//,""))+'" target="_blank" rel="noopener">Instagram</a>':'')+(f&&f.facebook&&/^https?:/.test(f.facebook)?'<a href="'+esc(f.facebook)+'" target="_blank" rel="noopener">Facebook</a>':'')+(f&&f.tiktok?'<span>TikTok '+esc(f.tiktok)+'</span>':'')+'</div>':'')+'</section>');
   /* 6. confiance, 7. responsables */
-  var tr='<div class="kv">'+(s.soc?'<span>'+T.name+'</span><span>'+esc(s.soc)+'</span>':'')+(s.forme?'<span>'+T.form+'</span><span>'+esc(s.forme)+'</span>':'')+(s.bce?'<span>N° BCE</span><span>'+esc(s.bce)+'</span>':'')+(s.ye&&!(f&&f.masquer_depuis)?'<span>'+T.created+'</span><span>'+s.ye+'</span>':'')+'</div>';
+  /* signalement n° 23 (23/12/2026) : dénomination, forme, n° BCE, année de création et lien vers la BCE ne paraissent plus sur la fiche publique ;
+     ces mentions légales iront dans les conditions de vente du magasin le jour où sa boutique en ligne sera activée (plans/sig19_fable.md, partie B) */
+  var tr='';
   var pp=s.p.length?'<div class="people">'+s.p.map(function(p){return '<div class="person"><b>'+(p.n?esc(p.n):'<span class="rv-mask">'+esc(T.rev_masque)+'</span>')+'</b><span>'+esc(T.roles[p.r]||T.rev_resp)+(p.d?' · '+T.since.toLowerCase()+' '+p.d:'')+'<br><button type="button" class="rv-p" data-rev="'+s.id+'"'+(p.i!=null?' data-rev-i="'+p.i+'"':'')+' data-aide="'+esc(T.rev_aide_p)+'">'+esc(T.rev_btn_p)+'</button></span></div>';}).join("")+'</div><p class="note">'+T.people_note+'</p>':'';
   var acts=s.acts.length>1||f?'<details class="fx-mini"><summary>'+T.activities+' ('+s.acts.length+')</summary><ul>'+s.acts.map(function(a){return "<li>"+esc(a)+"</li>";}).join("")+'</ul></details>':'';
-  o.push('<section class="fx-card"><h2>'+T.trust+'</h2><button type="button" class="rv-claim" data-rev="'+s.id+'" data-aide="'+esc(T.rev_aide)+'">👤 '+esc(T.rev_btn)+'</button>'+tr+pp+acts+(s.lien?'<a class="fx-lnk" href="'+esc(s.lien)+'" target="_blank" rel="noopener">'+T.see_bce+' ↗</a>':'')+'</section>');
+  o.push('<section class="fx-card"><h2>'+T.trust+'</h2><button type="button" class="rv-claim" data-rev="'+s.id+'" data-aide="'+esc(T.rev_aide)+'">👤 '+esc(T.rev_btn)+'</button>'+tr+pp+acts+'</section>');
   /* 9. à proximité */
   var near=SHOPS.filter(function(x){return x.id!==s.id&&!HIDDEN[x.id]&&x.v&&x.rk===s.rk;}).sort(function(a,b){return ((a.cat===s.cat?0:1000)+Math.abs(a.num-s.num))-((b.cat===s.cat?0:1000)+Math.abs(b.num-s.num));}).slice(0,3)
     .concat(SHOPS.filter(function(x){return x.id!==s.id&&!HIDDEN[x.id]&&x.v&&x.rk===s.rk;}).sort(function(a,b){return Math.abs(a.num-s.num)-Math.abs(b.num-s.num);}));
@@ -1011,7 +1014,7 @@ function fiche(id){
   FXID=s.id;cpt(s.id,"vue");if(!v.dataset.cpt){v.dataset.cpt="1";v.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-cpt]");if(a&&FXID)cpt(FXID,a.getAttribute("data-cpt"));});}
   if(window.ARTFICHE)ARTFICHE.charger(document.getElementById("fx_art"),s.id,{sb:SB,cle:KEY,langue:L_});
   if(window.CATFICHE&&!window.ACRB_SANS_CATALOGUE)CATFICHE.charger(document.getElementById("fx_cat"),s.id,{sb:SB,cle:KEY,langue:L_});
-  var fu=document.getElementById("fuc");if(fu&&window.UNCLIC){var ctx=[["Commerce",s.n],["Adresse",addr],["N° BCE",s.bce]];fu.innerHTML='<div id="fuc_e"></div><div id="fuc_c"></div>';
+  var fu=document.getElementById("fuc");if(fu&&window.UNCLIC){var ctx=[["Commerce",s.n],["Adresse",addr],["N° d'établissement",s.id]];fu.innerHTML='<div id="fuc_e"></div><div id="fuc_c"></div>';
     UNCLIC.rendre(document.getElementById("fuc_e"),{sujet:"Erreur sur la fiche "+s.n+" — Shopping Brabant",label:"Signaler une erreur en un toucher :",intro:"Une information est fausse ou manque sur cette fiche.",champs:ctx.concat([["Ce qui est faux",""],["La bonne information",""]])});
     UNCLIC.rendre(document.getElementById("fuc_c"),{sujet:"Je suis le commerçant — "+s.n,label:"Vous êtes ce commerçant ?",intro:"Je gère ce commerce et je souhaite mettre ma fiche à jour.",champs:ctx.concat([["Votre nom",""],["Téléphone (GSM)",""]])});}
   if(s.ll)chargerCarte(function(){if(FXID!==s.id||!document.getElementById("fmap")||document.getElementById("fmap")._leaflet_id)return;var fm=L.map("fmap",{scrollWheelZoom:false,dragging:false,zoomControl:false,attributionControl:true}).setView(s.ll,17);L.tileLayer(TILES[tileIdx],{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(fm);L.marker(s.ll,{icon:L.divIcon({className:"",html:'<div class="mk" style="background:'+c+';width:18px;height:18px"></div>',iconSize:[18,18]})}).addTo(fm);});
@@ -1025,7 +1028,7 @@ function fiche(id){
     e.preventDefault();var m=document.getElementById("motif").value;var msg=document.getElementById("repmsg");
     if(!m){msg.textContent=T.r_choose;return;}
     fetch(SB+"/rest/v1/acrb_signalements",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
-      body:JSON.stringify({ue:s.id,bce:s.bce,enseigne:s.n,motif:m,commentaire:document.getElementById("comm").value||null,contact:document.getElementById("contact").value||null,user_agent:navigator.userAgent.slice(0,200)})})
+      body:JSON.stringify({ue:s.id,enseigne:s.n,motif:m,commentaire:document.getElementById("comm").value||null,contact:document.getElementById("contact").value||null,user_agent:navigator.userAgent.slice(0,200)})})
     .then(function(r){msg.innerHTML=r.ok?'<span class="ok">'+T.r_ok+'</span>':T.r_ko;}).catch(function(){msg.textContent=T.r_ko;});
   });
   document.title=s.n+" · "+s.rue+" "+s.num+" · Shopping Brabant";
@@ -1597,7 +1600,7 @@ function seasonCats(){var k=h.getAttribute("data-saison");var pr=k?SZ[k].cats:[]
 function byCat(c){return base().filter(function(x){return x.cat===c;});}
 function rich(a){return a.slice().sort(function(x,y){return ((y.f?2:0)+(y.f&&y.f.photo_url?1:0))-((x.f?2:0)+(x.f&&x.f.photo_url?1:0));});}
 function query(){var k=norm((document.getElementById("q")||{}).value||"").trim();return k;}
-function filtered(){var k=query(),arr=base();if(VXC)arr=arr.filter(function(x){return x.cat===VXC;});if(k)arr=arr.filter(function(x){return norm(x.n+" "+x.soc+" "+x.num+" "+x.acts.join(" ")+" "+T.cats[x.cat]+" "+(x.f?(x.f.articles||"")+" "+(x.f.description||""):"")).indexOf(k)>=0;});return arr;}
+function filtered(){var k=query(),arr=base();if(VXC)arr=arr.filter(function(x){return x.cat===VXC;});if(k)arr=arr.filter(function(x){return norm(x.n+" "+x.num+" "+x.acts.join(" ")+" "+T.cats[x.cat]+" "+(x.f?(x.f.articles||"")+" "+(x.f.description||""):"")).indexOf(k)>=0;});return arr;}
 function results(){var arr=filtered(),n=arr.length,LM=arr.slice(0,VXLIM);return '<div class="vx-head"><h2 class="vx-h2">'+(VXC?esc(T.cats[VXC]):"«"+esc((document.getElementById("q")||{}).value)+"»")+' · '+n+' '+L().results+'</h2><button type="button" data-vx-clear>'+L().clear+'</button></div><div class="vx-res">'+LM.map(function(s){return '<a href="#c-'+s.id+'">'+img(s)+'<b>'+esc(s.n)+'</b><div class="vx-meta">'+esc(T.cats[s.cat])+' · '+L().no+' '+s.num+'</div>'+stt(s)+'</a>';}).join("")+'</div>'+(n>VXLIM?'<button class="vx-more" type="button" data-vx-more>'+L().more+'</button>':"");}
 /* ---------- 1. Grand marché ---------- */
 function marche(){var t=L(),k=h.getAttribute("data-saison"),hero=k?t.s[k]:[t.hello,base().length+" "+t.hello_sub],cats=seasonCats(),o=[];

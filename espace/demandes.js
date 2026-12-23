@@ -1,7 +1,9 @@
 /* « Demander une modification » depuis n'importe quel écran (Amir, conseil, bénévoles administratifs),
    et la rubrique « Demandes et coûts » : suivi des demandes + registre des coûts en ajout seul (3 colonnes jamais additionnées). */
 (function(){
-var sb,peutCouts=false,lie=false;
+var sb,peutCouts=false,peutFiches=false,lie=false;
+/* « À traiter » en tête de la rubrique (Karim, 23/12/2026) : signalements et demandes ouverts ; null = liste pas encore lue */
+var AT={d:null,e:null,f:null,pb:{}};
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function dt(s){if(!s)return "";var d=new Date(s);return d.toLocaleDateString("fr-BE")+(String(s).length>10?" "+d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"}):"");}
@@ -14,6 +16,8 @@ var CSS='#dm_btn{position:fixed;right:62px;bottom:14px;z-index:60;background:var
 '#dm_pan select,#dm_pan textarea{width:100%;padding:10px;border:1px solid #c6ccd6;font:16px "Source Sans 3",sans-serif;margin-bottom:8px}#dm_pan textarea{min-height:120px}'+
 '#dm_pan .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#dm_pan .r button{padding:11px 14px;font:700 15px "Libre Franklin",Arial,sans-serif;border:1px solid var(--navy,#14233c);background:var(--navy,#14233c);color:#fff;cursor:pointer}#dm_pan .r button.o{background:#fff;color:var(--navy,#14233c)}'+
 '#dm_ok{font-size:14.5px;font-weight:600;margin-top:8px}#dm_ok.ok{color:var(--green,#1f8a4c)}#dm_ok.bad{color:var(--brick,#b23a2b)}#dm_pan label.e{font-size:13px;color:var(--muted,#5f6675);display:flex;gap:6px;align-items:center;margin:0 0 8px}'+
+'#dm_top{border:1px solid var(--line,#dfe3ea);border-left:4px solid var(--brick,#b23a2b);background:#fff;margin:10px 0 16px;padding:12px 14px}#dm_top h3{margin:0;font:800 18px "Libre Franklin",Arial,sans-serif}#dm_top>p{margin:2px 0 0;font-size:14.5px}#dm_top h4{margin:14px 0 0;font:800 12px "Libre Franklin",Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#5f6675)}'+
+'#dm_top ul{list-style:none;margin:0;padding:0}#dm_top li{border-top:1px solid #eef0f4;padding:9px 0;font-size:15px;overflow-wrap:anywhere}#dm_top li .m{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13.5px;color:var(--muted,#5f6675)}#dm_top li .m b{color:var(--navy,#14233c);font-size:14px}#dm_top li .e{font-weight:700;color:#7a5410}#dm_top li p{margin:3px 0 0}#dm_top summary{cursor:pointer;font-size:13.5px;color:var(--navy,#14233c);padding:6px 0}#dm_top .err{color:var(--brick,#b23a2b);font-weight:600}'+
 '.dmt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.dmt th,.dmt td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}.dmt th{font:700 12px "Libre Franklin",Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#5f6675)}'+
 '.dmt .num{text-align:right;white-space:nowrap}.dmtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.dmtot div{background:#f7f8fa;border:1px solid var(--line,#dfe3ea);padding:10px}.dmtot b{display:block;font:800 20px "Libre Franklin",Arial,sans-serif}.dmtot span{font-size:12.5px;color:var(--muted,#5f6675)}'+
 '#c_dem{min-width:0}.dmscroll{overflow-x:auto;max-width:100%}.dmt td{word-break:break-word}@media(max-width:700px){#dm_list .dmscroll{overflow:visible}#dm_list .dmt,#dm_list .dmt tbody,#dm_list .dmt tr,#dm_list .dmt td{display:block;width:auto}#dm_list .dmt tr:first-child{display:none}#dm_list .dmt tr{border:1px solid var(--line,#dfe3ea);margin:0 0 10px;padding:6px 10px;background:#fff}#dm_list .dmt td{border:0;padding:3px 0;white-space:normal!important}#dm_list .dmt td:nth-child(1)::before{content:"Demande n° ";font-weight:700}#dm_list .dmt td:nth-child(2)::before{content:"Le ";color:#5b6577}#dm_list .dmt td:nth-child(3)::before{content:"Par ";color:#5b6577}#dm_list .dmt td:nth-child(4)::before{content:"Écran : ";color:#5b6577}#dm_list .dmt td:nth-child(5){font-weight:600;font-size:15px}#dm_list .dmt td:nth-child(6){background:#f7f8fa;padding:6px 8px;margin:4px 0}#dm_list .dmt td:nth-child(6)::before{content:"Échéance : ";font-weight:700}.dmtot{grid-template-columns:1fr}#dm_btn{right:58px;bottom:12px;padding:11px 13px;font-size:14px}}';
@@ -39,21 +43,55 @@ function bouton(admin){
 }
 function nommer(em){var ok=$("dm_nom_ok");ok.className="dmok";ok.textContent="…";
   sb.rpc("acrb_mainteneur_nommer",{p_email:em}).then(function(x){if(x.error){ok.className="dmok bad";ok.textContent="Non enregistré : "+x.error.message;return;}charger();setTimeout(function(){var o=$("dm_nom_ok");if(o)o.textContent=em?"✓ "+em+" est nommé(e)":"✓ Responsable retiré";},400);});}
+var ET2={nouvelle:"Reçue",verification:"En vérification",non_reproduite:"Non reproduite",confirmee:"Confirmée, correction en cours",corrigee:"Corrigée et en ligne",a_valider:"Corrigée, à valider",refusee:"Écartée"};
+function pl(n,un){return n+" "+un+(n>1?"s":"");}
+function recents(a,b){return a.le<b.le?1:a.le>b.le?-1:0;}
+function ligne(x){var t=String(x.texte||""),long=t.length>220;
+  return '<li data-at="'+x.k+'-'+esc(x.id)+'"><div class="m"><b>'+esc(x.titre)+'</b><span>'+esc(dt(x.le))+'</span><span class="e">'+esc(x.etat)+'</span></div>'+
+    '<p>'+esc(long?t.slice(0,200).replace(/\s+\S*$/,"")+"…":t)+'</p>'+(long?'<details><summary data-aide="Affiche le texte en entier.">Lire en entier</summary><p>'+esc(t).replace(/\n/g,"<br>")+'</p></details>':'')+
+    (x.lien?'<a href="'+x.lien+'" data-aide="Ouvre la rubrique « Signalements » pour répondre à celui-ci.">Traiter →</a>':'')+'</li>';}
+function aTraiter(){
+  var z=$("dm_top");if(!z)return;
+  var pb=Object.keys(AT.pb).map(function(k){return AT.pb[k];}),lu=AT.d!==null&&AT.e!==null&&(!peutFiches||AT.f!==null);
+  if(!lu&&!pb.length){z.innerHTML='<h3>À traiter</h3><p class="soon">Chargement…</p>';return;}
+  var sig=(AT.e||[]).concat(AT.f||[]).sort(recents),dem=(AT.d||[]).slice().sort(recents),tot=sig.length+dem.length;
+  var detail=pl(sig.length,"signalement")+" et "+pl(dem.length,"demande")+" de modification";
+  z.innerHTML='<h3>À traiter'+(lu&&!pb.length?' ('+tot+')':'')+'</h3>'+pb.map(function(m){return '<p class="err">'+esc(m)+'</p>';}).join("")+
+    (tot?'<p>'+detail+(pb.length?" (compte incomplet)":"")+'.</p>':(pb.length?'':'<p>Rien à traiter : aucun signalement ni aucune demande en attente.</p>'))+
+    (sig.length?'<h4>Signalements</h4><ul>'+sig.map(ligne).join("")+'</ul>':'')+(dem.length?'<h4>Demandes de modification</h4><ul>'+dem.map(ligne).join("")+'</ul>':'');
+  if(!window.ESPNAV||(!lu&&!pb.length))return;
+  if(ESPNAV.badge)ESPNAV.badge("c_dem",tot);
+  if(ESPNAV.info)ESPNAV.info("c_dem",pb.length?"Liste incomplète : ouvrez pour voir":tot?pl(sig.length,"signalement")+" · "+pl(dem.length,"demande"):"Rien à traiter",pb.length>0);
+}
+function aFaireAccueil(lo,jr){
+  if(!window.ESPNAV||!ESPNAV.aFaire)return;
+  var sig=(AT.e||[]).length+(AT.f||[]).length,dem=(AT.d||[]).length,L=[];
+  if(sig+dem)L.push({p:1,n:sig?"r":"w",t:"À traiter : "+pl(sig,"signalement")+" et "+pl(dem,"demande")+" de modification",h:"#/association/demandes"});
+  ESPNAV.aFaire("demandes",L.concat(lo.slice(0,3).map(function(d){return {n:jr(d.echeance_calc)<0?"r":"w",t:"Demande n° "+d.id+" : "+String(d.texte||"").replace(/\s+/g," ").slice(0,70)+(String(d.texte||"").length>70?"…":""),d:String(d.echeance_calc).slice(0,10),h:"#/association/demandes"};})));
+}
+var OUVERTES=[],JR=null;
+function majAccueil(){aTraiter();if(JR)try{aFaireAccueil(OUVERTES,JR);}catch(e){}}
 function charger(){
   if(!$("dm_list"))return;
-  sb.rpc("acrb_demandes_liste").then(function(x){if(x.error){$("dm_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}
+  if(peutFiches)sb.rpc("acrb_signalements_liste",{p_etat:null}).then(function(x){
+    if(x.error){AT.pb.f="Signalements des fiches non lus : "+x.error.message;AT.f=AT.f||[];}else{delete AT.pb.f;var l=(x.data&&x.data.lignes)||[];
+      AT.f=l.filter(function(s){return s.etat==="nouveau";}).map(function(s){return {k:"fiche",id:s.id,titre:"Fiche « "+(s.enseigne||"Commerce sans nom")+" »",le:s.cree_le||"",etat:"À traiter",texte:[s.motif,s.commentaire].filter(Boolean).join(" : "),lien:"#/commercants/signalements"};});}
+    majAccueil();});
+  sb.rpc("acrb_demandes_liste").then(function(x){if(x.error){$("dm_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';AT.pb.d="Demandes non lues : "+x.error.message;AT.d=[];majAccueil();return;}
+    delete AT.pb.d;AT.d=((x.data&&x.data.demandes)||[]).filter(function(d){return d.statut==="nouvelle"||d.statut==="en_cours";}).map(function(d){return {k:"demande",id:d.id,titre:"Demande n° "+d.id+(d.essai?" (essai)":""),le:d.cree_le||"",etat:ST[d.statut],texte:d.texte};});
     var D=x.data||{},l=D.demandes||[],tr=D.peut_traiter;
     // INV-003 (27/11) : chaque demande ouverte porte son échéance et son coût ; les ouvertes d'abord, la plus urgente en tête.
     var ouv=function(d){return d.statut!=="faite"&&d.statut!=="refusee";},auj=new Date().toISOString().slice(0,10),jr=function(e){return Math.round((new Date(e+"T12:00:00")-new Date(auj+"T12:00:00"))/864e5);};
     var eu=function(n){return (+n||0).toFixed(2).replace(".",",")+" €";},us=function(n){return (+n||0).toFixed(2).replace(".",",")+" $";},fd=function(e){var p=String(e).slice(0,10).split("-");return p[2]+"/"+p[1]+"/"+p[0];};
     l=l.slice().sort(function(a,b){var oa=ouv(a)?0:1,ob=ouv(b)?0:1;if(oa!==ob)return oa-ob;if(oa===0)return a.echeance_calc<b.echeance_calc?-1:a.echeance_calc>b.echeance_calc?1:0;return a.cree_le<b.cree_le?1:-1;});
     var lo=l.filter(ouv),ret=lo.filter(function(d){return d.echeance_calc&&jr(d.echeance_calc)<0;}).length,teur=lo.reduce(function(t,d){return t+(+d.cout_eur||0);},0),tusd=lo.reduce(function(t,d){return t+(+d.cout_usd||0);},0);
-    try{if(window.ESPNAV&&ESPNAV.aFaire)ESPNAV.aFaire("demandes",lo.slice(0,3).map(function(d){return {n:jr(d.echeance_calc)<0?"r":"w",t:"Demande n° "+d.id+" : "+String(d.texte||"").replace(/\s+/g," ").slice(0,70)+(String(d.texte||"").length>70?"…":""),d:String(d.echeance_calc).slice(0,10),h:"#/association/demandes",c:eu(d.cout_eur),m:+d.cout_eur||0};}));}catch(e){}
-    var ech=function(d){if(!ouv(d)){return '<span class="soon">'+(+d.cout_eur||+d.cout_usd?'Coût : '+eu(d.cout_eur)+(+d.cout_usd?' + IA '+us(d.cout_usd):''):'Coût : 0 €')+'</span>';}var j=jr(d.echeance_calc),c=j<0?'#9b1c1c':j<=3?'#8a5f14':'#34405a';
-      return '<b style="color:'+c+'">'+fd(d.echeance_calc)+'</b><br><span style="color:'+c+';font-weight:600">'+(j<0?'dépassée de '+(-j)+' j':j===0?'aujourd\u2019hui':'dans '+j+' j')+'</span>'+(d.echeance_fixee?'':'<br><span class="soon">objectif : 7 jours</span>')+'<br>Coût : '+eu(d.cout_eur)+(+d.cout_usd?' + IA '+us(d.cout_usd):'')+(tr?'<br><input type="date" data-dmech="'+d.id+'" value="'+esc(String(d.echeance_calc).slice(0,10))+'" aria-label="Échéance de la demande '+d.id+'" data-aide="Fixe la date limite de cette demande ; elle remonte en tête quand elle approche."><span class="dmok" id="dm_eok_'+d.id+'" role="status"></span>':'');};
+    OUVERTES=lo;JR=jr;majAccueil();
+    var cout=function(d){var p=[];if(+d.cout_eur)p.push(eu(d.cout_eur));if(+d.cout_usd)p.push('IA '+us(d.cout_usd));return p.length?'Coût : '+p.join(' + '):'';};
+    var ech=function(d){if(!ouv(d)){return cout(d)?'<span class="soon">'+cout(d)+'</span>':'';}var j=jr(d.echeance_calc),c=j<0?'#9b1c1c':j<=3?'#8a5f14':'#34405a';
+      return '<b style="color:'+c+'">'+fd(d.echeance_calc)+'</b><br><span style="color:'+c+';font-weight:600">'+(j<0?'dépassée de '+(-j)+' j':j===0?'aujourd\u2019hui':'dans '+j+' j')+'</span>'+(d.echeance_fixee?'':'<br><span class="soon">objectif : 7 jours</span>')+(cout(d)?'<br>'+cout(d):'')+(tr?'<br><input type="date" data-dmech="'+d.id+'" value="'+esc(String(d.echeance_calc).slice(0,10))+'" aria-label="Échéance de la demande '+d.id+'" data-aide="Fixe la date limite de cette demande ; elle remonte en tête quand elle approche."><span class="dmok" id="dm_eok_'+d.id+'" role="status"></span>':'');};
     var h='<div class="dmresp"><b>Responsable des mises à jour :</b> '+(D.mainteneur?esc(D.mainteneur):'<i>personne pour l\u2019instant</i>')+
       (D.peut_nommer?'<form id="dm_nom" class="dmnom"><input type="email" id="dm_nom_em" placeholder="Adresse Google de la personne choisie" value="'+esc(D.mainteneur||"")+'"><button type="submit">Nommer</button>'+(D.mainteneur?'<button type="button" class="o" id="dm_nom_x">Retirer</button>':'')+'<span id="dm_nom_ok" class="dmok"></span></form><p class="soon">Cette personne voit toutes les demandes, les fait avancer (en cours, à valider, faite, refusée) et répond au demandeur. Elle se connecte avec cette adresse Google ; aucun autre accès ne lui est donné.</p>':'')+'</div>';
-    h+='<p style="font-weight:700;margin:10px 0">'+(lo.length?lo.length+' demande'+(lo.length>1?'s':'')+' ouverte'+(lo.length>1?'s':'')+(ret?' · <span style="color:#9b1c1c">'+ret+' en retard</span>':'')+(lo[0]?' · prochaine échéance le '+fd(lo[0].echeance_calc):'')+' · coût engagé '+eu(teur)+(tusd?' + IA '+us(tusd):''):'Aucune demande ouverte')+'</p>';
+    h+='<p style="font-weight:700;margin:10px 0">'+(lo.length?lo.length+' demande'+(lo.length>1?'s':'')+' ouverte'+(lo.length>1?'s':'')+(ret?' · <span style="color:#9b1c1c">'+ret+' en retard</span>':'')+(lo[0]?' · prochaine échéance le '+fd(lo[0].echeance_calc):'')+(teur||tusd?' · '+cout({cout_eur:teur,cout_usd:tusd}).replace('Coût :','coût engagé'):''):'Aucune demande ouverte')+'</p>';
     h+=l.length?'<div class="dmscroll"><table class="dmt"><tr><th>N°</th><th>Date</th><th>Demandeur</th><th>Écran</th><th>Demande</th><th>Échéance et coût</th><th>État</th></tr>'+l.map(function(d){
       var etat=tr?'<select data-dmst="'+d.id+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===d.statut?' selected':'')+'>'+ST[k]+'</option>';}).join("")+'</select><textarea data-dmrep="'+d.id+'" rows="2" placeholder="Réponse au demandeur">'+esc(d.reponse||"")+'</textarea><button type="button" data-dmgo="'+d.id+'">Enregistrer</button><span class="dmok" id="dm_ok_'+d.id+'"></span>':esc(ST[d.statut]||d.statut)+(d.reponse?'<br><i>'+esc(d.reponse)+'</i>':'');
       return '<tr><td>'+d.id+(d.essai?' <span class="st">essai</span>':'')+'</td><td>'+esc(dt(d.cree_le))+'</td><td>'+esc(d.auteur_nom||d.auteur_email)+'</td><td>'+esc(d.page||"")+'</td><td>'+esc(d.texte).replace(/\n/g,"<br>")+'</td><td style="white-space:nowrap;font-size:13px">'+ech(d)+'</td><td class="dmet">'+etat+'</td></tr>';}).join("")+'</table></div>':'<p class="soon">Aucune demande pour l\u2019instant. Le bouton rouge « ✎ Demander une modification », en bas à droite de chaque écran, en crée une.</p>';
@@ -63,15 +101,15 @@ function charger(){
       sb.rpc("acrb_modif_echeance",{p_id:+id,p_date:i.value}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistrée : "+y.error.message:"✓ Échéance enregistrée";if(!y.error)setTimeout(charger,1500);});};});
     $("dm_list").querySelectorAll("[data-dmgo]").forEach(function(b){b.onclick=function(){var id=b.dataset.dmgo,ok=$("dm_ok_"+id);b.disabled=true;b.textContent="…";
       sb.rpc("acrb_modif_traiter",{p_id:+id,p_statut:document.querySelector('[data-dmst="'+id+'"]').value,p_reponse:document.querySelector('[data-dmrep="'+id+'"]').value}).then(function(y){b.disabled=false;b.textContent="Enregistrer";
-        ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+y.error.message:"✓ Enregistré à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});});};});
+        ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+y.error.message:"✓ Enregistré à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});if(!y.error)setTimeout(charger,1500);});};});
   });
-  var ET2={nouvelle:"Reçue",verification:"En vérification",non_reproduite:"Non reproduite",confirmee:"Confirmée, correction en cours",corrigee:"Corrigée et en ligne",a_valider:"Corrigée, à valider",refusee:"Écartée"};
-  if($("dm_err"))sb.rpc("acrb_erreurs_liste").then(function(x){if(x.error){$("dm_err").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}var l=x.data||[];
+  if($("dm_err"))sb.rpc("acrb_erreurs_liste").then(function(x){if(x.error){$("dm_err").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';AT.pb.e="Erreurs signalées non lues : "+x.error.message;AT.e=[];majAccueil();return;}var l=x.data||[];
+    delete AT.pb.e;AT.e=l.filter(function(e){return e.etat!=="corrigee"&&e.etat!=="refusee";}).map(function(e){return {k:"erreur",id:e.id,titre:"Signalement n° "+e.id,le:e.cree_le||"",etat:ET2[e.etat]||e.etat,texte:e.texte};});majAccueil();
     $("dm_err").innerHTML=l.length?'<div class="dmscroll"><table class="dmt"><tr><th>N°</th><th>Date</th><th>Par</th><th>Page</th><th>Erreur</th><th>État</th></tr>'+l.map(function(e){
       return '<tr><td>'+e.id+'</td><td>'+esc(dt(e.cree_le))+'</td><td>'+esc(e.qui)+'</td><td>'+esc(String(e.url||"").replace(/^https?:\/\/[^/]+/,""))+(e.largeur?'<br><span class="soon">écran '+esc(e.largeur)+' px</span>':'')+'</td><td>'+esc(e.texte).replace(/\n/g,"<br>")+'</td><td>'+esc(ET2[e.etat]||e.etat)+(e.reponse?'<br><span class="soon">'+esc(e.reponse)+'</span>':'')+(e.faute?'<br><span class="soon">Faute : '+esc(e.faute)+'</span>':'')+'</td></tr>';}).join("")+'</table></div>':'<p class="soon">Aucune erreur signalée pour l\u2019instant.</p>';});
   if(!peutCouts){$("dm_couts").innerHTML='<p class="soon">Le registre des coûts est lu par le conseil.</p>';return;}
   sb.rpc("acrb_couts_liste").then(function(x){if(x.error){$("dm_couts").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}var d=x.data||{},t=d.totaux||{},l=d.lignes||[];
-    $("dm_couts").innerHTML='<div class="dmtot"><div><b>'+n(t.decaisse_eur,2)+' €</b><span>Décaissé réel</span></div><div><b>'+n(t.equivalent_api_usd,2)+' $</b><span>Équivalent au tarif API (valeur de remplacement, pas une dépense)</span></div><div><b>'+n(t.heures,1)+' h</b><span>Heures bénévoles (non valorisées tant qu’aucun taux n’est voté)</span></div></div>'+
+    $("dm_couts").innerHTML='<div class="dmtot">'+(+t.decaisse_eur?'<div><b>'+n(t.decaisse_eur,2)+' €</b><span>Décaissé réel</span></div>':'')+(+t.equivalent_api_usd?'<div><b>'+n(t.equivalent_api_usd,2)+' $</b><span>Équivalent au tarif API (valeur de remplacement, pas une dépense)</span></div>':'')+'<div><b>'+n(t.heures,1)+' h</b><span>Heures bénévoles (non valorisées tant qu’aucun taux n’est voté)</span></div></div>'+
       '<p class="soon">Ces trois colonnes ne s’additionnent jamais. Chaque ligne dit si elle est mesurée, estimée ou conventionnelle. Registre en ajout seul : une erreur se corrige par une contre-écriture.</p>'+
       '<div class="dmscroll"><table class="dmt"><tr><th>Date</th><th>Demandeur</th><th>Nature</th><th class="num">Décaissé</th><th class="num">Équiv. API</th><th class="num">Heures</th><th>Type</th></tr>'+
       l.map(function(c){return '<tr><td>'+esc(dt(c.quand))+'</td><td>'+esc(c.demandeur)+(c.paye_par?'<br><span class="soon">payé par '+esc(c.paye_par)+'</span>':'')+'</td><td>'+esc(c.nature)+(c.quantite?'<br><span class="soon">'+esc(c.quantite)+'</span>':'')+(c.tarif?'<br><span class="soon">Tarif : '+esc(c.tarif)+'</span>':'')+(c.preuve?'<br><span class="soon">Preuve : '+esc(c.preuve)+'</span>':'')+'</td><td class="num">'+(c.decaisse_eur==null?'—':n(c.decaisse_eur,2)+' €')+'</td><td class="num">'+(c.equivalent_api_usd==null?'—':n(c.equivalent_api_usd,2)+' $')+'</td><td class="num">'+(c.heures==null?'—':n(c.heures,1))+'</td><td>'+esc(ET[c.etiquette]||c.etiquette)+'</td></tr>';}).join("")+'</table></div>';});
@@ -79,5 +117,6 @@ function charger(){
 window.DEMANDES={init:function(_sb,roles){sb=_sb;
   if(!lie){lie=true;var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);}
   peutCouts=roles.some(function(r){return ["admin","ca","tresorier"].indexOf(r)>=0;});
-  bouton(roles.indexOf("admin")>=0);charger();},recharger:charger};
+  peutFiches=roles.some(function(r){return ["fondateur","admin","ca"].indexOf(r)>=0;});AT={d:null,e:null,f:null,pb:{}};
+  bouton(roles.indexOf("admin")>=0);aTraiter();charger();},recharger:function(){if(sb)charger();}};
 })();
