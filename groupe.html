@@ -1,0 +1,219 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Venir en groupe rue de Brabant — ACRB</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>:root{--navy:#14233c;--line:#dfe3ea;--muted:#4f5666;--green:#1f8a4c;--rouge:#af4057}*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:#222;font:17px/1.5 "Source Sans 3","Segoe UI",Arial,sans-serif;padding-bottom:70px}
+.hd{background:#fff;border-bottom:3px solid var(--rouge);padding:10px 14px;display:flex;gap:10px;align-items:center}.hd img{height:46px;width:auto}.hd div{flex:1;min-width:0}.hd b{display:block;font:800 13px "Libre Franklin",Arial,sans-serif;color:var(--rouge);line-height:1.25}
+.lg{display:flex;gap:4px}.lg button{min-width:42px;min-height:36px;border:1px solid var(--line);background:#fff;font:700 13px "Libre Franklin",Arial,sans-serif;cursor:pointer}.lg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wrap{max-width:620px;margin:0 auto;padding:16px 14px}h1{font:800 clamp(23px,6vw,30px)/1.15 "Libre Franklin",Arial,sans-serif;margin:0 0 8px;color:var(--navy)}h2{font:800 16.5px "Libre Franklin",Arial,sans-serif;margin:0 0 4px;color:var(--navy)}
+.sub{margin:0 0 6px}.petit{font-size:14px;color:var(--muted);margin:4px 0 0}.box{background:#fff;border:1px solid var(--line);padding:14px;margin-top:12px}[hidden]{display:none!important}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 3px}input,select,textarea{width:100%;min-height:46px;padding:9px 11px;border:1px solid #b9c0cc;font:17px "Source Sans 3",sans-serif;background:#fff}textarea{min-height:70px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}.g2>*{min-width:0}
+.cases{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.cases label{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border:1px solid #b9c0cc;font-weight:400;min-height:46px;cursor:pointer}.cases input{width:32px;height:32px;min-height:32px;margin:0;flex:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15.5px;margin:0 0 12px}.chk input{width:32px;height:32px;min-height:32px;flex:none;margin:0}.chk a{color:var(--rouge);display:inline-block;padding:6px 0}
+.go{display:block;width:100%;min-height:52px;border:1px solid var(--green);background:var(--green);color:#fff;font:700 17px "Libre Franklin",Arial,sans-serif;cursor:pointer;text-align:center;text-decoration:none;padding:14px}.go:disabled{opacity:.55}
+.stop{display:block;margin:18px auto 0;min-height:44px;padding:10px 16px;background:none;border:1px solid #b9c0cc;color:var(--muted);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+#p_txt{min-height:230px;font-size:15.5px;margin:8px 0}#offres .stop{margin-top:8px}#p_wa{display:flex;justify-content:center;align-items:center}.msg{margin-top:10px;font-weight:700;color:#a02d20}.fin{border-left:4px solid var(--green)}</style><style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
+   fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
+.topbar a,.top a,.top .l a,#lang a,.langs a,nav#nav a,footer a[href]{min-height:32px;display:inline-flex;align-items:center}
+#lang a,.langs a,.top .l a,.topbar .r a[lang]{min-width:32px;justify-content:center}
+@media(max-width:640px){.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:flex-end}}
+.toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
+.kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
+.consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
+</style></head><body>
+<div class="hd"><img src="espace/img/acrb-logo.png" alt="Logo de l'ACRB"><div><b>Association des Commerçants des rues de Brabant, Liedts et Gallait</b></div><div class="lg" id="lg" hidden><button type="button" data-l="fr">FR</button><button type="button" data-l="nl">NL</button></div></div>
+<div class="wrap">
+<h1 id="bonjour">…</h1>
+<div id="corps" hidden>
+<p class="sub" data-t="intro"></p><p class="petit" data-t="intro2"></p>
+<form id="f" novalidate>
+<div class="box"><h2 data-t="q1"></h2><label for="ville_depart" data-t="ville"></label><input id="ville_depart" maxlength="80" data-a="a_champ"><label for="lieu_depart" data-t="lieu"></label><input id="lieu_depart" maxlength="160" data-a="a_champ"></div>
+<div class="box"><h2 data-t="q2"></h2><div class="g2"><div><label for="taille" data-t="taille"></label><input id="taille" inputmode="numeric" maxlength="4" data-a="a_champ"></div><div><label for="cars_an" data-t="cars"></label><input id="cars_an" inputmode="numeric" maxlength="3" data-a="a_champ"></div></div></div>
+<div class="box"><h2 data-t="q3"></h2><div class="cases"><label><input type="checkbox" name="dates" value="samedi" data-a="a_case"><span data-t="samedi"></span></label><label><input type="checkbox" name="dates" value="lundi" data-a="a_case"><span data-t="lundi"></span></label><label><input type="checkbox" name="dates" value="journee" data-a="a_case"><span data-t="journee"></span></label></div><p class="petit" id="journees"></p></div>
+<div class="box"><h2 data-t="q4"></h2><label for="autocariste" data-t="autocariste"></label><input id="autocariste" maxlength="160" data-a="a_champ"><label for="prix_car" data-t="prix"></label><input id="prix_car" inputmode="decimal" maxlength="12" data-a="a_champ"></div>
+<div class="box"><h2 data-t="q5"></h2><div class="cases" id="besoins"></div><label for="besoins_libre" data-t="autre"></label><textarea id="besoins_libre" maxlength="500" data-a="a_champ"></textarea></div>
+<div class="box"><h2 data-t="q6"></h2><label for="decideur" data-t="decideur"></label><input id="decideur" maxlength="160" data-a="a_champ"><label for="langue" data-t="langue"></label><select id="langue" data-a="a_langue"><option value="fr">Français</option><option value="nl">Nederlands</option></select></div>
+<div class="box"><label class="chk"><input type="checkbox" id="accord" data-a="a_accord"><span><b data-t="accord"></b> <a id="conf" target="_blank" rel="noopener" data-t="conf" data-a="a_conf"></a></span></label><button class="go" type="submit" id="go" data-t="go" data-a="a_go"></button><div class="msg" id="m" role="alert"></div></div>
+</form>
+<button type="button" class="stop" id="stop" data-t="stop" data-a="a_stop"></button>
+</div>
+<div class="box fin" id="fin" hidden><p id="fin_t" style="margin:0 0 12px;font-weight:700"></p><a class="go" id="orga" data-a="a_orga" data-t="orga" hidden></a><p class="petit" id="orga_n" data-t="orga_n" hidden></p></div>
+<div id="offres" hidden><div class="box" id="avantages" hidden></div>
+<div class="box" id="partage" hidden><h2 data-t="p_titre"></h2><p class="petit" data-t="p_note"></p><textarea id="p_txt" data-a="a_ptxt"></textarea><a class="go" id="p_wa" target="_blank" rel="noopener" data-t="p_wa" data-a="a_pwa"></a><button type="button" class="stop" id="p_cp" data-t="p_cp" data-a="a_pcp"></button><p class="petit" id="p_ok" role="status"></p></div></div>
+</div>
+<script>
+(function(){var SB="https://movoukcjirtjnqjgwndw.supabase.co",KEY="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6",q=new URLSearchParams(location.search),g=(q.get("g")||"").trim(),O=null,L="fr",fin="",sur=false;
+var T={fr:{loc:"fr-BE",bonjour:"Bonjour %s",intro:"L'association des commerçants de la rue de Brabant, à Bruxelles (à deux pas de la gare du Nord), prépare l'accueil de groupes en autocar.",
+intro2:"Accueil sur place, bon repas, prix du car partagé entre les participants. L'ACRB ne vend aucune place. Une minute suffit ; seule la case d'accord est obligatoire.",
+q1:"D'où partiriez-vous ?",ville:"Ville de départ",lieu:"Lieu de départ",q2:"Votre groupe",taille:"Personnes par voyage",cars:"Cars par an",q3:"Quels jours préférez-vous ?",samedi:"Samedi",lundi:"Lundi",journee:"Journées commerçantes",journees:"Journées commerçantes : %s.",a_confirmer:"à confirmer",confirmee:"confirmée",
+q4:"Votre autocar (facultatif)",autocariste:"Autocariste habituel",prix:"Prix total d'un car aller-retour (€)",q5:"De quoi avez-vous besoin sur place ?",repas:"Repas",stationnement:"Stationnement du car",guide:"Guide",priere:"Lieu de prière",toilettes:"Toilettes",autre:"Autre chose ?",
+q6:"Qui décide ?",decideur:"Nom de la personne qui décide",langue:"Langue préférée",accord:"J'accepte que l'ACRB garde mes coordonnées et m'écrive au sujet des visites de groupe ; je peux arrêter à tout moment.",conf:"Confidentialité",
+go:"Envoyer et m'inscrire",att:"Envoi…",coche:"Cochez la case d'accord pour envoyer.",stop:"Ne plus me contacter",stop2:"Toucher encore pour confirmer",
+merci:"Merci ! Vos réponses sont enregistrées et vous êtes inscrit.",stoppe:"C'est noté : nous ne vous contacterons plus.",orga:"Organiser un départ",orga_n:"Quand vous aurez le devis de votre autocariste, créez votre départ et partagez le lien avec votre groupe.",
+invalide:"Ce lien n'est pas valable. Pour nous écrire : info@shoppingbrabant.be",reseau:"Connexion impossible. Réessayez.",
+a_champ:"Facultatif.",a_case:"Cochez tout ce qui convient.",a_langue:"La langue dans laquelle nous vous écrirons.",a_accord:"Obligatoire pour envoyer.",a_conf:"Ouvre la page qui explique l'usage de vos données.",a_go:"Envoie vos réponses et vous inscrit.",a_stop:"Retire votre accord : plus aucun message.",a_orga:"Ouvre la page pour créer votre départ en autocar.",a_lg:"Affiche la page en %s.",
+av:"Ce que les commerçants réservent à vos passagers",p_titre:"À partager avec votre groupe",p_note:"Message prêt à envoyer : vous pouvez le modifier. Il ne contient pas votre lien personnel.",p_wa:"Partager sur WhatsApp",p_cp:"Copier le message",p_copie:"Message copié.",p_a_copier:"Sélectionnez le texte et copiez-le.",
+p_debut:"Nous préparons une visite en autocar rue de Brabant, à Bruxelles.",p_offres:"Ce que les commerçants réservent aux passagers, en quantité limitée :",p_depart:"Réservez votre place : %s",p_rue:"Les commerces de la rue : %s",p_legal:"Réservation et paiement directement auprès de chaque partenaire ; l'ACRB n'encaisse rien.",
+a_ptxt:"Le message à envoyer à votre groupe.",a_pwa:"Ouvre WhatsApp avec ce message ; vous choisissez à qui l'envoyer.",a_pcp:"Copie le message."},
+nl:{loc:"nl-BE",bonjour:"Dag %s",intro:"De vereniging van handelaars van de Brabantstraat in Brussel (vlak bij het Noordstation) bereidt de ontvangst van groepen per autocar voor.",
+intro2:"Onthaal ter plaatse, maaltijdbon, busprijs verdeeld over de deelnemers. De ACRB verkoopt geen plaatsen. Eén minuut volstaat; alleen het akkoord is verplicht.",
+q1:"Van waar zou u vertrekken?",ville:"Vertrekstad",lieu:"Vertrekplaats",q2:"Uw groep",taille:"Personen per reis",cars:"Bussen per jaar",q3:"Welke dagen verkiest u?",samedi:"Zaterdag",lundi:"Maandag",journee:"Handelaarsdagen",journees:"Handelaarsdagen: %s.",a_confirmer:"nog te bevestigen",confirmee:"bevestigd",
+q4:"Uw autocar (facultatief)",autocariste:"Gebruikelijke busmaatschappij",prix:"Totaalprijs van een bus heen en terug (€)",q5:"Wat hebt u ter plaatse nodig?",repas:"Maaltijd",stationnement:"Parkeerplaats voor de bus",guide:"Gids",priere:"Gebedsruimte",toilettes:"Toiletten",autre:"Nog iets?",
+q6:"Wie beslist?",decideur:"Naam van de persoon die beslist",langue:"Voorkeurtaal",accord:"Ik ga akkoord dat de ACRB mijn contactgegevens bewaart en mij schrijft over groepsbezoeken; ik kan op elk moment stoppen.",conf:"Privacy",
+go:"Versturen en inschrijven",att:"Bezig…",coche:"Vink het akkoord aan om te versturen.",stop:"Contacteer mij niet meer",stop2:"Tik nogmaals om te bevestigen",
+merci:"Bedankt! Uw antwoorden zijn geregistreerd en u bent ingeschreven.",stoppe:"Genoteerd: we contacteren u niet meer.",orga:"Een vertrek organiseren",orga_n:"Zodra u de offerte van uw busmaatschappij hebt, maakt u uw vertrek aan en deelt u de link met uw groep. (Deze pagina is in het Frans.)",
+invalide:"Deze link is niet geldig. Schrijf ons: info@shoppingbrabant.be",reseau:"Geen verbinding. Probeer opnieuw.",
+a_champ:"Facultatief.",a_case:"Vink alles aan wat past.",a_langue:"De taal waarin we u schrijven.",a_accord:"Verplicht om te versturen.",a_conf:"Opent de pagina over het gebruik van uw gegevens.",a_go:"Verstuurt uw antwoorden en schrijft u in.",a_stop:"Trekt uw akkoord in: geen berichten meer.",a_orga:"Opent de pagina om uw autocarreis aan te maken.",a_lg:"Toont de pagina in het %s.",
+av:"Wat de handelaars voor uw passagiers reserveren",p_titre:"Delen met uw groep",p_note:"Bericht klaar om te versturen; u kunt het aanpassen. Uw persoonlijke link staat er niet in.",p_wa:"Delen via WhatsApp",p_cp:"Bericht kopiëren",p_copie:"Bericht gekopieerd.",p_a_copier:"Selecteer de tekst en kopieer hem.",
+p_debut:"We bereiden een bezoek per autocar voor aan de Brabantstraat in Brussel.",p_offres:"Wat de handelaars voor de passagiers reserveren, in beperkte hoeveelheid:",p_depart:"Reserveer uw plaats: %s",p_rue:"De winkels van de straat: %s",p_legal:"Reserveren en betalen rechtstreeks bij elke partner; de ACRB int niets.",
+a_ptxt:"Het bericht voor uw groep.",a_pwa:"Opent WhatsApp met dit bericht; u kiest de ontvangers.",a_pcp:"Kopieert het bericht."}};
+var BES=["repas","stationnement","guide","priere","toilettes"];
+var $=function(i){return document.getElementById(i);};
+function t(k,v){var s=T[L][k]||k;return v==null?s:s.replace("%s",function(){return v;});}
+function rpc(n,b){return fetch(SB+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(x){if(!r.ok){var e=new Error(x.message||"erreur");e.hint=x.hint;throw e;}return x;});});}
+function err(e){if(e instanceof TypeError)return t("reseau");if(e.hint==="lien")return t("invalide");if(e.hint==="accord")return t("coche");return e.message;}
+$("besoins").innerHTML=BES.map(function(b){return '<label><input type="checkbox" name="besoins" value="'+b+'" data-a="a_case"><span data-t="'+b+'"></span></label>';}).join("");
+function textes(){document.documentElement.lang=L;
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t(e.dataset.t);});
+  document.querySelectorAll("[data-a]").forEach(function(e){e.setAttribute("data-aide",t(e.dataset.a));});
+  document.querySelectorAll(".lg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L?"true":"false");b.setAttribute("data-aide",t("a_lg",b.dataset.l==="fr"?(L==="fr"?"français":"Frans"):(L==="fr"?"néerlandais":"Nederlands")));});
+  $("conf").href="acrb/confidentialite.html?lang="+L+"#groupes-"+L;if(sur)$("stop").textContent=t("stop2");
+  if(!O)return;$("bonjour").textContent=t("bonjour",O.nom);
+  var J=O.journees||[];$("journees").textContent=J.length?t("journees",J.map(function(j){return new Date(j.jour+"T12:00:00").toLocaleDateString(T[L].loc,{day:"numeric",month:"long",year:"numeric"}).replace(L==="fr"?/^1 /:/$^/,"1er ")+" ("+t(j.statut)+")";}).join(", ")):"";
+  if(fin)$("fin_t").textContent=t(fin);
+  if(AV)AV.dessiner();partager();}
+/* bons et combinaisons réservés aux passagers : rien n'est montré s'il n'y en a aucun de réel */
+var AV=null,B=[],C=[],DEP="";
+function partager(){var l=window.BONSPUB?BONSPUB.resume(B,C,L):[],z=$("partage");z.hidden=!l.length;if(!l.length)return;
+  var url=DEP?location.origin+"/depart.html?d="+DEP+(L==="nl"?"&lang=nl":""):location.origin+"/shopping/";
+  $("p_txt").value=[t("p_debut"),t("p_offres")].concat(l,[t(DEP?"p_depart":"p_rue",url),t("p_legal")]).join("\n");$("p_ok").textContent="";ajuster();lienWa();}
+function ajuster(){var z=$("p_txt");z.style.height="auto";z.style.height=(z.scrollHeight+4)+"px";}
+function lienWa(){$("p_wa").href="https://wa.me/?text="+encodeURIComponent($("p_txt").value);}
+function offres(){rpc("acrb_depart_organiser",{p_jeton_groupe:g}).catch(function(){return null;}).then(function(x){
+  var d=x&&x.departs&&x.departs.filter(function(y){return y.ouvert&&!y.passe;})[0];DEP=d?d.jeton:"";
+  var s=document.createElement("script");s.src="espace/bons_public.js?v=2";s.onload=function(){if(!window.BONSPUB||fin==="stoppe")return;$("offres").hidden=false;
+    AV=BONSPUB.monter($("avantages"),{filtre:DEP?{public:"passagers",depart:DEP}:{public:"passagers"},mode:"apercu",titre:function(){return t("av");},langue:function(){return L;},surListe:function(b,c){B=b;C=c;partager();}});};
+  document.head.appendChild(s);});}
+$("p_txt").oninput=function(){ajuster();lienWa();};
+$("p_cp").onclick=function(){var z=$("p_txt"),ko=function(){z.select();$("p_ok").textContent=t("p_a_copier");};
+  if(!navigator.clipboard){ko();return;}navigator.clipboard.writeText(z.value).then(function(){$("p_ok").textContent=t("p_copie");},ko);};
+function terminer(quoi){fin=quoi;$("corps").hidden=true;$("fin").hidden=false;var ok=quoi==="merci";$("offres").hidden=!ok||!AV;$("orga").hidden=$("orga_n").hidden=!ok;if(ok)$("orga").href="organiser.html?g="+encodeURIComponent(g);textes();window.scrollTo(0,0);}
+$("lg").onclick=function(e){var b=e.target.closest("button");if(!b)return;L=b.dataset.l;$("langue").value=L;$("m").textContent="";textes();};
+$("f").onsubmit=function(ev){ev.preventDefault();var m=$("m"),go=$("go");m.textContent="";
+  if(!$("accord").checked){m.textContent=t("coche");return;}
+  var p={accord:true};["ville_depart","lieu_depart","taille","cars_an","autocariste","prix_car","besoins_libre","decideur","langue"].forEach(function(k){p[k]=$(k).value.trim();});
+  ["dates","besoins"].forEach(function(n){p[n]=[].slice.call(document.querySelectorAll("input[name="+n+"]:checked")).map(function(x){return x.value;});});
+  go.disabled=true;go.textContent=t("att");
+  rpc("acrb_groupe_repondre",{p_jeton:g,p:p}).then(function(x){go.disabled=false;go.textContent=t("go");if(x.consent)terminer("merci");}).catch(function(e){go.disabled=false;go.textContent=t("go");m.textContent=err(e);});};
+$("stop").onclick=function(){var b=$("stop");if(!sur){sur=true;b.textContent=t("stop2");return;}b.disabled=true;
+  rpc("acrb_groupe_stop",{p_jeton:g}).then(function(){terminer("stoppe");}).catch(function(e){b.disabled=false;$("m").textContent=err(e);$("m").scrollIntoView({block:"center"});});};
+if(/^nl/i.test(navigator.language||""))L="nl";
+function invalide(e){textes();$("bonjour").style.fontSize="20px";$("bonjour").textContent=e?err(e):t("invalide");}
+if(!g)invalide();else rpc("acrb_groupe_fiche_public",{p_jeton:g}).then(function(x){O=x;L=x.langue==="nl"?"nl":"fr";$("langue").value=L;$("corps").hidden=false;$("lg").hidden=false;textes();offres();}).catch(invalide);
+})();
+</script><script>/* Aide intégrée ACRB (demande 18) : discrète, commune à tous les écrans.
+   - Tout élément porteur de data-aide="…" a une explication en langage simple.
+   - Un petit bouton « ? » en bas à droite active le mode aide : chaque élément expliqué est souligné,
+     et un toucher montre son explication au lieu d'agir. Un second toucher sur « ? » referme le mode aide.
+   - Sur ordinateur, survoler un élément expliqué (0,3 s) montre aussi l'explication.
+   - Les champs de saisie montrent leur explication sous le champ dès qu'on y entre. */
+(function(){
+  if(window.AIDE)return;
+  // 28/11 : libellés en néerlandais sur les pages en néerlandais (site de l'association, demande 18)
+  var TXS={nl:{t:"Hulp: waarvoor dient elke knop",q:"Hulp verlaten",a:"Hulp",m:"<b>Hulpmodus</b><div>Tik op een onderstreept element om te weten waarvoor het dient. Tik opnieuw op « ? » om verder te gaan.</div>"},fr:{t:"Aide : à quoi sert chaque bouton",q:"Quitter l'aide",a:"Aide",m:"<b>Mode aide</b><div>Touchez n'importe quel élément souligné pour savoir à quoi il sert. Touchez à nouveau « ? » pour reprendre.</div>"},tr:{t:"Yardım: her düğme ne işe yarar",q:"Yardımdan çık",a:"Yardım",m:"<b>Yardım modu</b><div>Ne işe yaradığını görmek için altı çizili bir öğeye dokunun. Devam etmek için « ? » düğmesine yeniden dokunun.</div>"},ar:{t:"مساعدة: وظيفة كل زر",q:"الخروج من المساعدة",a:"مساعدة",m:"<b>وضع المساعدة</b><div>المس أي عنصر مسطّر لمعرفة وظيفته. المس « ? » مرة أخرى للمتابعة.</div>"},ur:{t:"مدد: ہر بٹن کس کام کا ہے",q:"مدد بند کریں",a:"مدد",m:"<b>مدد کا موڈ</b><div>کسی بھی خط کشیدہ چیز کو چھوئیں تاکہ معلوم ہو وہ کس کام کی ہے۔ جاری رکھنے کے لیے « ? » دوبارہ چھوئیں۔</div>"},en:{t:"Help: what each button is for",q:"Leave help",a:"Help",m:"<b>Help mode</b><div>Tap any underlined element to see what it is for. Tap « ? » again to carry on.</div>"}};
+  function TX(){return TXS[String(document.documentElement.lang||"fr").slice(0,2).toLowerCase()]||TXS.fr;}  // la langue suit <html lang>, même après un changement sans rechargement;
+  var on=false,bulle,btn,st=document.createElement("style");
+  st.textContent='.aide-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#fff;color:#1d1a16;font:800 17px/1 "Libre Franklin",Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer}'+
+    '.aide-btn[aria-pressed=true]{background:#1d1a16;color:#fff}'+
+    '.aide-btn.aide-dock{position:static;width:34px;height:34px;font-size:15px;box-shadow:none;flex:none}'+
+    'body.aide-on [data-aide]{outline:2px dashed #c99a3a;outline-offset:2px;cursor:help}'+
+    '.aide-bulle{position:fixed;z-index:61;pointer-events:none;max-width:min(320px,calc(100vw - 24px));background:#1d1a16;color:#fff;border-radius:12px;padding:10px 12px;font:500 14px/1.4 "Source Sans 3","Segoe UI",Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}'+
+    '.aide-bulle b{display:block;font-weight:800;margin-bottom:2px}.aide-bulle[hidden]{display:none}'+
+    '.aide-sous{font-size:12.5px;color:#6f6a62;margin:4px 2px 0}';
+  document.head.appendChild(st);
+  /* Ordre cerveau 1721 (28/11) : le titre est lu morceau par morceau (avant, un élément caché donnait « 1Place Liedts → Rue Rubensn° 1–19 »). */
+  function morceaux(el){var parts=[];(function w(n){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===3){var t=c.nodeValue.replace(/\s+/g," ").trim();if(t)parts.push(t);}else if(c.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(c.tagName)&&!c.hidden)w(c);}})(el);return parts.join(" · ");}
+  function titre(el){var t=el.getAttribute("aria-label")||el.getAttribute("placeholder")||morceaux(el);return t.length>60?t.slice(0,57)+"…":t;}  /* 28/11 : lignes séparées par « · » (avant : « 112Ambulance ») */
+  /* Ordre cerveau 1721 : une bulle ne reste jamais. Elle part au bout de 3 s, au moindre toucher ailleurs, et dès que l'élément décrit change ou disparaît
+     (avant : bulle « Fermer » restée sur le bouton retour, bulle « Rue Gallait » restée alors que l'écran montrait Rue Rogier). */
+  var tCache,suivi,obs=window.MutationObserver?new MutationObserver(function(){cacher();}):null;
+  function montrer(el,duree){if(!el||!el.isConnected||!el.getClientRects().length){cacher();return;}var r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){cacher();return;}bulle.innerHTML="";var b=document.createElement("b");b.textContent=titre(el);var p=document.createElement("div");p.textContent=el.getAttribute("data-aide");if(b.textContent)bulle.appendChild(b);bulle.appendChild(p);bulle.hidden=false;
+    var w=bulle.offsetWidth,h=bulle.offsetHeight,x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-60)y=Math.max(12,r.top-h-8);bulle.style.left=x+"px";bulle.style.top=y+"px";
+    clearTimeout(tCache);tCache=setTimeout(cacher,duree||3000);suivi=el;if(obs){obs.disconnect();try{obs.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","aria-pressed","disabled"]});if(el.parentNode)obs.observe(el.parentNode,{childList:true});}catch(e){}}}
+  function cacher(){if(bulle)bulle.hidden=true;clearTimeout(tCache);suivi=null;if(obs)obs.disconnect();}
+  function basculer(v){on=v;document.body.classList.toggle("aide-on",on);btn.setAttribute("aria-pressed",on?"true":"false");btn.title=on?TX().q:TX().t;if(!on)cacher();
+    try{localStorage.setItem("acrb_aide_vue","1");}catch(e){}}
+  /* Ordre cerveau 1761 (29/11) : « ? » et « ⚠ » ne flottent plus sur le contenu, sur AUCUNE page. Ils se rangent dans une place prévue
+     (#aide-place, #signaler-place) ; sinon dans la barre du haut de la page si elle est en ligne (flex) ; sinon dans une fine barre d'outils en tête de page. */
+  function acrbOutils(){var o=document.getElementById("outils-place");if(o)return o;
+    var cands=["body > .topbar .wrap","body > .topbar","body > .top .wrap","body > .top"];
+    for(var i=0;i<cands.length;i++){var c=document.querySelector(cands[i]);if(!c||!c.getClientRects().length)continue;var cs=getComputedStyle(c),r=c.getBoundingClientRect();
+      if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)&&r.top<8&&r.height<70){o=document.createElement("span");o.id="outils-place";o.className="acrb-outils";c.appendChild(o);break;}}
+    if(!o){o=document.createElement("div");o.id="outils-place";o.className="acrb-outils acrb-outils-barre";document.body.insertBefore(o,document.body.firstChild);}
+    if(!document.getElementById("acrb-outils-st")){var s=document.createElement("style");s.id="acrb-outils-st";s.textContent=".acrb-outils{display:inline-flex;gap:6px;align-items:center;margin-left:auto;flex:none}.acrb-outils-barre{display:flex;justify-content:flex-end;padding:6px 12px 0;max-width:1200px;margin:0 auto}@media print{.acrb-outils{display:none}}";document.head.appendChild(s);}
+    return o;}
+  
+  function init(){
+    if(!document.body)return document.addEventListener("DOMContentLoaded",init);
+    bulle=document.createElement("div");bulle.className="aide-bulle";bulle.hidden=true;bulle.setAttribute("role","tooltip");document.body.appendChild(bulle);
+    btn=document.createElement("button");btn.className="aide-btn";btn.type="button";btn.textContent="?";btn.setAttribute("aria-pressed","false");btn.setAttribute("aria-label",TX().a);btn.title=TX().t;try{new MutationObserver(function(){btn.setAttribute("aria-label",TX().a);btn.title=on?TX().q:TX().t;}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});}catch(e){}
+    btn.onclick=function(e){e.stopPropagation();basculer(!on);if(on){bulle.innerHTML=TX().m;bulle.hidden=false;var r=btn.getBoundingClientRect();bulle.style.left=Math.max(12,Math.min(r.right-bulle.offsetWidth,innerWidth-bulle.offsetWidth-12))+"px";bulle.style.top=(r.top>innerHeight/2?r.top-bulle.offsetHeight-8:r.bottom+8)+"px";}};
+    var place=document.getElementById("aide-place")||acrbOutils();
+    if(place){btn.classList.add("aide-dock");place.appendChild(btn);}else document.body.appendChild(btn);
+    document.addEventListener("click",function(e){if(!on)return;var el=e.target.closest&&e.target.closest("[data-aide]");if(e.target===btn)return;e.preventDefault();e.stopPropagation();if(el)montrer(el,Math.min(6000,3000+40*(el.getAttribute("data-aide")||"").length));else cacher();},true);
+    /* au toucher (téléphone), pas de bulle de survol : le navigateur simule un survol après chaque toucher, et la bulle restait sur l'écran suivant */
+    var tm,toucher=0,survol=!window.matchMedia||matchMedia("(hover:hover) and (pointer:fine)").matches;
+    document.addEventListener("touchstart",function(){toucher=Date.now();clearTimeout(tm);if(!on)cacher();},{capture:true,passive:true});
+    document.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")toucher=Date.now();clearTimeout(tm);if(!on&&!(bulle&&bulle.contains(e.target)))cacher();},true);
+    document.addEventListener("mouseover",function(e){var el=e.target.closest&&e.target.closest("[data-aide]");clearTimeout(tm);if(!el||on||!survol||Date.now()-toucher<1500){return;}tm=setTimeout(function(){if(el.isConnected&&el.matches(":hover"))montrer(el);},300);});
+    document.addEventListener("mouseout",function(e){clearTimeout(tm);if(!on)cacher();});
+    document.addEventListener("focusin",function(e){var el=e.target;if(!el.matches||!el.matches("input[data-aide],textarea[data-aide],select[data-aide]"))return;if(el._aideSous&&el._aideSous.parentNode)return;/* signalement 10 (05/12) : dans un tableau, l'explication glissée dans la case élargissait la colonne puis disparaissait (tableau qui saute) ; l'aide au survol suffit */if(el.closest("td,th,table"))return;/* Ordre cerveau 1122 (28/11) : dans une rangée (champ + bouton côte à côte), l'explication glissée à côté écrasait le champ et masquait le mot tapé ; elle va donc sous la rangée entière, et ne s'affiche pas dans un bandeau collant (en-tête) où le texte d'exemple du champ suffit. */var ap=el,p=el.parentNode;for(var i=0;i<3&&p&&p!==document.body;i++){var cs=getComputedStyle(p);if(/flex/.test(cs.display)&&!/column/.test(cs.flexDirection)||/grid/.test(cs.display)&&cs.gridTemplateColumns.split(" ").length>1){ap=p;}p=p.parentNode;}for(var a=el;a&&a!==document.body;a=a.parentNode){var po=getComputedStyle(a).position;if(po==="sticky"||po==="fixed")return;}var d=document.createElement("div");d.className="aide-sous";d.textContent=el.getAttribute("data-aide");ap.insertAdjacentElement("afterend",d);el._aideSous=d;});
+    /* retrait différé : sinon la page remonte entre l’appui et le relâchement, et le toucher tombe à côté du bouton visé */
+    document.addEventListener("focusout",function(e){var n=e.target._aideSous;if(n)setTimeout(function(){if(n.parentNode&&document.activeElement!==e.target){n.remove();e.target._aideSous=null;}},300);});
+    window.addEventListener("scroll",function(){if(!on)cacher();},{passive:true});
+    /* un « title » devient une explication du petit carré (même apparence partout, aussi au toucher en mode aide) */
+    function titres(r){(r.querySelectorAll?r:document).querySelectorAll("[title]:not([data-aide])").forEach(function(e){if(e===btn||/^(IFRAME|HTML|svg)$/i.test(e.tagName))return;var t=(e.getAttribute("title")||"").trim();if(t.length<4)return;e.setAttribute("data-aide",t);e.setAttribute("data-aide-titre","1");e.removeAttribute("title");});}
+    /* Demande de Karim (répétée, récidive du 25/11) : TOUT bouton, onglet, lien, liste ou volet a son petit carré.
+       Les explications écrites à la main (data-aide) priment ; sinon une explication précise est tirée du libellé et de la rubrique. */
+    var SPEC={"se deconnecter":"Ferme votre session sur cet appareil. Il faudra vous reconnecter (bouton Google) pour revenir.",
+      "acrb, l'association":"Ouvre le site public de l’association (ce que voient les visiteurs).","shopping brabant":"Ouvre l’annuaire public des commerces du quartier, tel que les clients le voient.",
+      "exporter le registre (csv)":"Télécharge le registre des membres en fichier tableur (CSV), à ouvrir dans Excel ou Google Sheets.",
+      "facturer en une fois":"Émet d’un coup la facture de cotisation à tous les commerçants de la liste choisie. Réservé au trésorier.",
+      "rappeler tous les retardataires":"Prépare un rappel pour chaque cotisation impayée après son échéance. Réservé au trésorier.",
+      "enregistrer la connexion":"Enregistre les identifiants du logiciel de facturation relié (Odoo), pour synchroniser les factures.",
+      "synchroniser maintenant":"Récupère tout de suite les factures et paiements du logiciel de facturation relié.",
+      "ouvrir le mode terrain":"Ouvre l’outil de terrain : valider commerce par commerce les enseignes, rubriques et statuts.",
+      "mode terrain":"Ouvre l’outil de terrain : valider commerce par commerce les enseignes, rubriques et statuts.",
+      "ouvrir mon espace commercant":"Ouvre votre espace commerçant : votre fiche, vos photos, vos horaires et vos avis.",
+      "nouvelle fiche":"Crée une nouvelle fiche dans le guide du quartier (adresse utile, numéro, service).",
+      "ouvrir l'acces":"Donne l’accès à cette adresse Google avec le rôle choisi. Il se retire en un clic et reste tracé.",
+      "enregistrer les reglages":"Enregistre les réglages de l’association. Chaque modification est tracée.",
+      "relier":"Relie le compte postal de l’association pour envoyer de vrais courriers par la poste.",
+      "ouvrir le vote":"Ouvre un nouveau vote du conseil avec la règle choisie ; chaque administrateur pourra voter.",
+      "ajouter a l'acte en preparation":"Ajoute cette décision à l’acte en cours de préparation (dépôt au greffe, publication au Moniteur)."};
+    var VERBES=[[/^enregistrer/,"Enregistre vos changements. Une confirmation s’affiche à côté du bouton."],[/^ajouter/,"Ajoute ce que vous venez de saisir à la liste."],[/^creer|^nouveau|^nouvelle/,"Crée un nouvel élément avec ce que vous avez saisi."],
+      [/^rechercher|^chercher/,"Lance la recherche avec le mot tapé."],[/^exporter|^telecharger/,"Télécharge le fichier sur votre appareil."],[/^imprimer/,"Ouvre l’impression du document."],[/^partager/,"Ouvre le partage (WhatsApp, courriel…) de votre téléphone."],
+      [/^retirer|^supprimer|^effacer/,"Retire cet élément. L’action est tracée."],[/^valider|^confirmer|^approuver/,"Valide cet élément. L’action est tracée à votre nom."],[/^refuser|^rejeter/,"Refuse cet élément ; vous pourrez en donner la raison."],
+      [/^envoyer|^emettre/,"Envoie ou émet le document préparé."],[/^annuler|^fermer/,"Ferme sans rien changer."],[/^modifier|^editer|^corriger/,"Ouvre cet élément pour le modifier."],[/^ouvrir|^voir|^apercu/,"Ouvre le détail."],
+      [/^synchroniser|^actualiser|^rafraichir/,"Met à jour les informations tout de suite."],[/^copier/,"Copie dans le presse-papiers, prêt à coller."],[/^suivant/,"Passe à l’étape suivante."],[/^precedent|^retour/,"Revient à l’étape précédente."],
+      [/^importer/,"Importe un fichier depuis votre appareil."],[/^voter/,"Enregistre votre voix pour ce vote."],[/^generer|^preparer|^rediger/,"Prépare le document à partir des informations déjà saisies."]];
+    function nrm(t){return (t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’]/g,"'").toLowerCase().replace(/\s+\d+$/,"").trim();}
+    function rub(e){var c=e.closest(".c,section,.card");var h=c&&c.querySelector("h2,h3");return h?h.textContent.split(" — ")[0].trim():"";}
+    function expliquer(e){if(e===btn||e.hasAttribute("data-aide")||e.closest(".aide-bulle"))return;
+      var t=(e.innerText||e.getAttribute("aria-label")||"").trim().replace(/\s+/g," "),n=nrm(t),r=rub(e),x="";
+      var sk=SPEC[n]?n:Object.keys(SPEC).filter(function(k){return k.length>6&&(n.slice(-k.length)===k||n.replace(/[^a-z0-9 ]/g,"")===k.replace(/[^a-z0-9 ]/g,""));})[0];if(sk)x=SPEC[sk];
+      else if(e.tagName==="SUMMARY")x="Déplie ou replie : "+t.replace(/\s*\(?\d+\)?$/,"")+".";
+      else if(e.tagName==="SELECT"){var l=e.getAttribute("aria-label")||"";if(!l&&e.labels&&e.labels[0]){var k=e.labels[0].cloneNode(true);k.querySelectorAll("select,option,input").forEach(function(z){z.remove();});l=k.textContent.replace(/\s+/g," ").trim();}if(!l&&e.options&&e.options[0])l="actuellement « "+e.options[e.selectedIndex<0?0:e.selectedIndex].text+" »";x="Choisissez dans la liste"+(l?" : "+l.trim():"")+(r?" (« "+r+" »)":"")+".";}
+      else if(e.tagName==="A"&&e.href&&e.host&&e.host!==location.host)x="Ouvre "+e.host.replace(/^www\./,"")+" dans un nouvel onglet.";
+      else if(e.tagName==="A"&&e.href)x="Ouvre "+(t?"« "+t.replace(/\s*→$/,"")+" »":"cette page")+(r?", depuis la rubrique « "+r+" »":"")+".";
+      else{for(var i=0;i<VERBES.length;i++)if(VERBES[i][0].test(n)){x=VERBES[i][1];break;}
+        if(x&&r)x="« "+t+" » ("+r+") : "+x.charAt(0).toLowerCase()+x.slice(1);
+        if(!x&&t)x="« "+t+" »"+(r?" dans « "+r+" »":"")+" : agit tout de suite ; le résultat s’affiche à côté.";}
+      if(x)e.setAttribute("data-aide",x);}
+    var tA;function tout(){clearTimeout(tA);tA=setTimeout(function(){document.querySelectorAll("a[href],button,summary,select,[role=tab]").forEach(expliquer);},150);}
+    tout();
+    titres(document);try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute("title"))titres(n.parentNode||document);titres(n);}});if(m.type==="attributes"&&m.target.hasAttribute&&m.target.hasAttribute("title"))titres(m.target.parentNode||document);});tout();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["title"]});}catch(e){}
+  }
+  window.AIDE={basculer:basculer,montrer:montrer};
+  init();
+})();
+</script><script src="espace/signaler.js?v=7" defer></script><script src="/espace/usage.js?v=1" defer></script></body></html>
