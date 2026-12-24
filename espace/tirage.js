@@ -94,13 +94,15 @@ function conseil(box,sb){style();box.classList.add("tg");var L=[],cur=null,D=nul
 
 /* ---------- Commerçant ---------- */
 function commercant(box,sb,surNombre){style();box.classList.add("tg");
-  function charger(){sb.rpc("acrb_jc_moi").then(function(x){if(x.error){box.innerHTML='<div class="tg_ko" role="alert">'+esc(x.error.message)+'</div>';return;}rendre(x.data||[]);});}
+  var AP=null;/* ce que le commerçant doit, toutes années confondues (bce/appurement.sql) ; absent = ancien message */
+  function charger(){Promise.all([sb.rpc("acrb_jc_moi"),window.APPUREMENT?sb.rpc("acrb_appurement_moi").then(function(y){return y&&!y.error&&y.data&&typeof y.data==="object"?y.data:null;},function(){return null;}):null]).then(function(rs){var x=rs[0];AP=rs[1];if(x.error){box.innerHTML='<div class="tg_ko" role="alert">'+esc(x.error.message)+'</div>';return;}rendre(x.data||[]);});}
   function rendre(L){var a=auj(),n=0;
     if(!L.length){box.innerHTML='<p class="tg_p">Aucune journée commerçante à venir pour l’instant.</p>';if(surNombre)surNombre(0);return;}
     var h='<div id="tg_msg" aria-live="polite"></div>';
     h+=L.map(function(j){var dt=j.dates||{},an=d10(j.jour).slice(0,4),conf=j.statut==="confirmee";
       var s='<div class="tg_cm"><h4>'+esc(longue(j.jour))+'</h4><p class="tg_p">'+(conf?'Confirmée par la commune.':'Date proposée, en attente de confirmation par la commune.')+' Façade à confirmer avant le <b>'+esc(fd(dt.facades_avant))+'</b> · tirage des emplacements vacants le <b>'+esc(fd(dt.tirage))+'</b>.</p>';
-      if(!j.en_regle)return s+'<div class="tg_alerte">Votre cotisation '+an+' n’est pas encore enregistrée comme payée. Elle donne droit à l’emplacement devant votre commerce et au tirage des emplacements vacants : réglez-la dans l’onglet « Cotisations et factures ». Le trésorier confirme le paiement dans les jours qui suivent.</div></div>';
+      if(!j.en_regle){/* demande 147 : toutes les années dues, pas seulement celle de la journée */var du=window.APPUREMENT&&AP?window.APPUREMENT.resume(AP,an):null;
+        return s+'<div class="tg_alerte">'+(du?'Votre compte n’est pas en ordre pour cette journée. '+esc(du)+' Être en ordre donne droit à l’emplacement devant votre commerce et au tirage des emplacements vacants : réglez dans l’onglet « Factures et cotisations ».':'Votre cotisation '+an+' n’est pas encore enregistrée comme payée. Elle donne droit à l’emplacement devant votre commerce et au tirage des emplacements vacants : réglez-la dans l’onglet « Factures et cotisations ».')+' Le trésorier confirme le paiement dans les jours qui suivent.</div></div>';}
       s+=(j.magasins||[]).map(function(m){var c=m.candidature,fOk=a<=d10(dt.facades_avant)&&!j.cloture,iOk=!j.cloture;
         var etat=m.facade?'<span class="tg_st ok">Façade confirmée</span>':'';
         var cand=c?((c.statut==="acceptee"?'<span class="tg_st ok">Inscrit au tirage</span>':st(c.statut))+(c.emplacement?' <b>emplacement '+esc(c.emplacement)+'</b>':'')+(c.rang&&c.statut==="attente"?' (rang '+c.rang+')':'')):'';
