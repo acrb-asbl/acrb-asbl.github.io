@@ -90,12 +90,13 @@ function dispo(){
   if(aut.length)out.push({k:"autres",l:"Autres",rs:aut});
   return out;
 }
+function demander(e){if(window.CHARGEUR)CHARGEUR.rubrique(e);}
 function toutes(){var a=[];grid.querySelectorAll(":scope > .c").forEach(function(e){a.push(e);});return a;}
 
 function rendre(){
   var ss=dispo(),n=ss.reduce(function(a,s){return a+s.rs.length;},0);
   if(n<2){ /* une seule rubrique (ou aucune) : pas de menu, tout reste affiché */
-    if(bar)bar.hidden=true;if(home)home.hidden=true;toutes().forEach(function(e){e.classList.remove("nv-off");});return;}
+    if(bar)bar.hidden=true;if(home)home.hidden=true;toutes().forEach(function(e){e.classList.remove("nv-off");if(!e.hidden)demander(e);});return;}
   if(!bar){bar=document.createElement("div");bar.className="nv";bar.setAttribute("role","navigation");bar.setAttribute("aria-label","Menu de l'espace");grid.parentNode.insertBefore(bar,grid);
     bar.addEventListener("click",function(e){var a=e.target.closest("a[href^='#/']");if(!a)return;e.preventDefault();aller(a.getAttribute("href"),true);});}
   if(!home){home=document.createElement("div");home.className="nvh c full";home.style.borderTop="0";home.style.background="transparent";home.style.border="0";home.style.padding="0";grid.insertBefore(home,grid.firstChild);
@@ -113,9 +114,11 @@ function rendre(){
   var vis=R?R.el:null;
   toutes().forEach(function(e){if(e===home)return;e.classList.toggle("nv-off",e!==vis);});
   home.hidden=sk!=="accueil";
+  if(vis)demander(vis);/* lot 6 : les modules de la rubrique ouverte arrivent maintenant */
   if(sk==="accueil"&&!home.querySelector(".q")){
     home.innerHTML='<div class="nvl-top"></div><input class="q" type="search" placeholder="Chercher un dossier : facture, vote, réunion, accès…" aria-label="Rechercher un dossier"><div class="tls"></div>';setTimeout(function(){if(cur.s==="accueil")tuiles();},2500);setTimeout(function(){if(cur.s==="accueil")tuiles();},7000);
     home.querySelector(".q").addEventListener("input",tuiles);
+    ["focus","input"].forEach(function(v){home.querySelector(".q").addEventListener(v,function(){if(window.CHARGEUR)CHARGEUR.tout();});});/* la recherche lit le contenu de toutes les cartes */
     home.querySelector(".q").addEventListener("keydown",function(e){if(e.key==="Enter"){var a=home.querySelector(".tl a");if(a){e.preventDefault();aller(a.getAttribute("href"),true);}}});
   }
   if(sk==="accueil")tuiles();
@@ -124,8 +127,9 @@ function rendre(){
   idx.innerHTML=ss.map(function(s){return s.rs.map(function(r){return '<a href="#/'+s.k+'/'+r.k+'" data-nav-go="'+esc(r.el.id||"")+'"></a>';}).join("");}).join("");
 }
 /* Accueil par rôle (plan Fable 5.2, lot 3, 23/12/2026) : 5 tuiles « Pour vous », le reste sous « Tout voir ». */
-var FAV={fondateur:["reunions","fiches","demandes","acces","reglages"],admin:["reunions","fiches","demandes","acces","reglages"],ca:["reunions","votes","plan-action","actes","statuts"],tresorier:["factures","relances","banque","comptes-annuels","domiciliation"],benevole_admin:["membres","fiches","courrier","demandes","signalements"],benevole_terrain:["terrain","journal-terrain","fiches","signalements","revendications"]};
-function favoris(){var R=window.ROLES_AFF||window.TOUS_ROLES||[],o=["fondateur","admin","ca","tresorier","benevole_admin","benevole_terrain"];for(var i=0;i<o.length;i++)if(R.indexOf(o[i])>=0)return FAV[o[i]];return null;}
+/* chaque liste porte des remplaçantes : seules les rubriques ouvertes à la personne sont retenues, les 5 premières */
+var FAV={fondateur:["reunions","fiches","demandes","acces","reglages","prix-ia","usage","sponsoring","newsletter","permissions"],admin:["reunions","fiches","demandes","acces","reglages"],ca:["reunions","votes","plan-action","actes","statuts"],tresorier:["factures","relances","banque","comptes-annuels","domiciliation"],benevole_admin:["membres","fiches","courrier","demandes","signalements","reunions","plan-action"],benevole_terrain:["terrain","journal-terrain","fiches","signalements","revendications","travail","subsides"],mainteneur:["demandes","statuts","revendications","travail","subsides"]};
+function favoris(){var R=window.ROLES_AFF||window.TOUS_ROLES||[],o=["fondateur","admin","ca","tresorier","benevole_admin","benevole_terrain","mainteneur"];for(var i=0;i<o.length;i++)if(R.indexOf(o[i])>=0)return FAV[o[i]];return null;}
 function tuiles(){
   if(!home)return;var q=norm((home.querySelector(".q")||{}).value||"").trim(),ss=dispo(),html="";
   var F=aFaire(),h=new Date().getHours(),sal=h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";

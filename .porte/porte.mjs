@@ -238,7 +238,7 @@ async function tresorier(moteur, prof) {
     // récidive du 25/11 : chaque onglet, rubrique, bouton, lien, liste ou volet visible doit avoir son petit carré d'explication au survol
     const rubs = await p.$$eval('.nv .r2 a', l => l.map(a => a.getAttribute('href'))).catch(() => [])
     for (const r of (rubs.length ? rubs : [null])) {
-      if (r) { await p.click(`.nv .r2 a[href="${r}"]`, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(350) }
+      if (r) { await p.click(`.nv .r2 a[href="${r}"]`, { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(350); /* modules de Gestion chargés à la demande (demande 132, lot 6) : on laisse le module arriver et son aide s'attacher */ await p.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(250) }
       const sans = await p.evaluate(() => [...document.querySelectorAll('a[href],button,summary,select,[role=tab]')].filter(e => e.offsetParent !== null && e.getClientRects().length && !e.closest('[data-aide]') && !e.classList.contains('aide-btn')).map(e => (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40))).catch(() => [])
       for (const t of sans.slice(0, 5)) pb.push('sans explication au survol:« ' + t + ' » (' + (r || sec) + ')')
       // faute du 25/11 : champ ou bouton écrasé (trop étroit pour être lu ou tapé, texte qui déborde de son bouton)

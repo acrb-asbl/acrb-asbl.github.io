@@ -16,12 +16,16 @@
   function jeton(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var t=JSON.parse(localStorage.getItem(k)||"{}");var a=t.access_token||(t.currentSession&&t.currentSession.access_token);if(a&&(!t.expires_at||t.expires_at*1000>Date.now()))return a;}}}catch(e){}return null;}
   function envoyer(fin){if(!file.length)return;var lot=file.splice(0,60),tk=jeton();
     try{fetch(URL_SB+"/rest/v1/rpc/acrb_usage_noter",{method:"POST",keepalive:!!fin,headers:{"Content-Type":"application/json",apikey:CLE,Authorization:"Bearer "+(tk||CLE)},body:JSON.stringify({evts:lot})}).catch(function(){});}catch(e){}}
-  function nom(el){var t=(el.getAttribute("aria-label")||el.getAttribute("title")||el.textContent||el.value||"").replace(/\s+/g," ").trim();
+  /* une tuile (titre en gras puis description) : seul son titre compte */
+  function titre(el){if(!el.querySelector(":scope > small, :scope > span"))return "";var b=el.querySelector(":scope > b, :scope > strong");return b?b.textContent:"";}
+  function nom(el){var t=(titre(el)||el.getAttribute("aria-label")||el.getAttribute("title")||el.textContent||el.value||"").replace(/\s+/g," ").trim();
     if(!t&&el.id)t="#"+el.id;t=t.slice(0,60);if(!t||/@|\d{4,}/.test(t))return el.id?"#"+el.id:"";return t;}
   document.addEventListener("click",function(e){var el=e.target&&e.target.closest&&e.target.closest("button,a,[role=button],summary,input[type=submit],input[type=button]");if(!el)return;var n=nom(el);if(n)pousser({evt:"clic",ecr:ecr(),cib:n});},true);
   document.addEventListener("visibilitychange",function(){if(document.hidden){if(debut){cumul+=Date.now()-debut;debut=0;}arreter();envoyer(true);}else{debut=Date.now();}});
   window.addEventListener("pagehide",function(){arreter();envoyer(true);});
   window.addEventListener("hashchange",changer);window.addEventListener("popstate",changer);
+  /* changement d'écran sans rechargement (menu, tuiles) : pushState et replaceState ne préviennent personne ; changer() ignore une adresse inchangée */
+  ["pushState","replaceState"].forEach(function(m){var f=history[m];if(typeof f!=="function")return;history[m]=function(){var r=f.apply(this,arguments);try{changer();}catch(e){}return r;};});
   setInterval(function(){envoyer(false);},30000);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",changer);else changer();
 })();
