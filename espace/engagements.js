@@ -1,7 +1,7 @@
 /* Demande 142, lot E1 — Conseil › Engagements de dépense : un dossier par dépense, suivi comme une commande (10 étapes, un seul bouton).
    Toutes les règles sont dans la base (engagements.sql) ; cette page affiche, transmet et dit ce qui bloque. */
 (function(){
-var sb=null, data=null, panneau={}, avis={}, neuf=false;
+var sb=null, data=null, panneau={}, avis={}, contrats={}, liens={}, suivis={}, neuf=false;
 var ETAPES=["Besoin","Budget voté","Cahier des charges","Appel d’offres","Choix","Contrat","Signature","Tâches","Paiements","Bilan"];
 var GENRES={choix_delegue:"Choix motivé du délégué",pv_signe:"PV signé",cahier:"Cahier des charges",motif_offres:"Motif écrit (moins de trois offres)",contrat_projet:"Projet de contrat",contrat_signe:"Contrat signé",bilan:"Bilan",autre:"Autre pièce"};
 function $(i){return document.getElementById(i);}
@@ -27,7 +27,7 @@ var CSS='#eg_box .eg{border:1px solid var(--line,#dfe3ea);border-top:4px solid v
 '#eg_box .eg_bl{margin:0;color:#8a2a1d}#eg_box .eg_libre{margin:0;color:#1f7a3d}#eg_box .eg_msg{margin:8px 0 0;font-weight:700;color:#8a2a1d}#eg_box .eg_msg.ok{color:#1f7a3d}'+
 '#eg_box .eg_now .btn{margin-top:10px}#eg_box .lk{background:none;border:0;padding:8px 0;margin-right:14px;color:var(--navy,#14233c);text-decoration:underline;font:600 14px "Source Sans 3",sans-serif;cursor:pointer;min-height:36px;text-align:left}#eg_box .lk.d{color:var(--brick,#b23a2b)}'+
 '#eg_box form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:620px;margin:10px 0 0}#eg_box label{display:block;font-size:13.5px;font-weight:600;min-width:0;overflow:hidden}'+
-'#eg_box select{overflow:hidden;text-overflow:ellipsis}#eg_box input,#eg_box select,#eg_box textarea{display:block;width:100%;box-sizing:border-box;min-width:0;padding:9px 10px;border:1px solid #c6ccd6;font:16px "Source Sans 3",sans-serif;background:#fff;min-height:42px}'+
+'#eg_box ul.eg_p li{margin-bottom:12px}#eg_box select{overflow:hidden;text-overflow:ellipsis}#eg_box input,#eg_box select,#eg_box textarea{display:block;width:100%;box-sizing:border-box;min-width:0;padding:9px 10px;border:1px solid #c6ccd6;font:16px "Source Sans 3",sans-serif;background:#fff;min-height:42px}'+
 '#eg_box ul.eg_p{margin:8px 0 0;padding-left:18px;font-size:14px}#eg_box details{margin-top:8px;font-size:13.5px}#eg_box summary{cursor:pointer;font-weight:700;padding:6px 0}'+
 '@media(max-width:700px){#eg_box ol.eg_fil{grid-template-columns:repeat(5,minmax(0,1fr))}#eg_box .eg{padding:12px 10px}#eg_box .eg_now .btn{display:block;width:100%;text-align:center}}';
 
@@ -74,13 +74,67 @@ function interets(e){
     (e.statut==="ouvert"&&libres.length?'<form data-f="interet" data-id="'+e.id+'"><label>Administrateur intéressé<select name="v" required><option value="">Choisir…</option>'+libres.map(function(a){return '<option value="'+a.id+'">'+esc(a.nom)+'</option>';}).join("")+'</select></label><label>Nature de l’intérêt<input name="motif" required minlength="3" maxlength="500"></label><button class="btn o" type="submit"'+aide("Retire cet administrateur de la liste des votants de ce dossier.")+'>Écarter du vote</button></form>':'')+'</details>';
 }
 
+function contrat(e){
+  var c=contrats[e.id], id=' data-id="'+e.id+'"';
+  if(c===undefined)return '<p class="eg_m">Chargement du contrat…</p>';
+  var L=function(act,txt,t,x){return '<button type="button" class="btn o" data-act="'+act+'"'+id+(x||"")+aide(t)+'>'+txt+'</button> ';};
+  if(!c||c.statut==="annule"||c.statut==="brouillon"){
+    var v=c&&c.statut==="brouillon"?c:{prestataire:e.prestataire||"",montant_tvac:e.enveloppe&&e.enveloppe.retenue||e.montant_estime_tvac,livrables:[]};
+    return '<form data-f="redige"'+id+'><label>Prestataire<input name="prestataire" required value="'+esc(v.prestataire)+'"></label><label>Numéro d’entreprise (BCE)<input name="bce" value="'+esc(v.prestataire_bce||"")+'"></label>'+
+      '<label>Montant TVAC (€)<input name="montant" inputmode="decimal" required value="'+esc(v.montant_tvac)+'"></label><label>Mission<textarea name="mission" rows="3" required>'+esc(v.mission||"")+'</textarea></label><label>Cahier des charges<textarea name="cahier" rows="5" required>'+esc(v.cahier||"")+'</textarea></label>'+
+      '<label>Feuille de route, un livrable par ligne : titre ; AAAA-MM-JJ ; montant<textarea name="livrables" rows="4" required placeholder="Plan de communication ; 2027-02-15 ; 1000">'+esc((v.livrables||[]).map(function(l){return l.titre+" ; "+l.echeance+" ; "+l.montant;}).join("\n"))+'</textarea></label>'+
+      '<button class="btn" type="submit"'+aide("Enregistre le brouillon du contrat. Il reste modifiable jusqu’au premier lien de signature.")+'>Enregistrer le contrat</button></form>'+
+      (c&&c.statut==="brouillon"?L("pdf","Voir le PDF","Télécharge le projet de contrat en PDF.")+L("lien_acrb","Lien de signature ACRB","Fige le texte et crée le lien personnel du signataire de l’ACRB.")+L("lien_prestataire","Lien de signature prestataire","Fige le texte et crée le lien personnel du prestataire."):"");
+  }
+  if(c.statut==="signe")return '<p class="eg_m"><b>Contrat CTR-'+c.id+' signé</b> · '+esc(c.prestataire)+' · '+esc(eur(c.montant_tvac))+'</p>'+L("pdf","Voir le PDF","Télécharge le contrat signé en PDF.")+suivi(e,c);
+  var S=c.signatures||{};
+  return '<p class="eg_m"><b>Contrat CTR-'+c.id+'</b> · '+esc(c.prestataire)+' · '+esc(eur(c.montant_tvac))+' · ACRB : '+(S.acrb?"signé par "+esc(S.acrb.nom):"à signer")+' · prestataire : '+(S.prestataire?"signé par "+esc(S.prestataire.nom):"à signer")+'</p>'+
+    L("pdf","Voir le PDF","Télécharge le contrat en PDF.")+
+    (c.statut==="a_signer"?(S.acrb?"":L("lien_acrb","Lien de signature ACRB","Crée un nouveau lien pour l’ACRB ; l’ancien s’éteint."))+(S.prestataire?"":L("lien_prestataire","Lien de signature prestataire","Crée un nouveau lien pour le prestataire ; l’ancien s’éteint."))+L("annuler_contrat","Annuler ce contrat","Éteint les liens ; un motif est demandé."):"")+
+    (liens[e.id]?'<label>Lien à transmettre vous-même (rien n’est envoyé ; 14 jours, une seule signature)<input readonly value="'+esc(liens[e.id])+'" onfocus="this.select()"></label>':"");
+}
+function suivi(e,c){
+  var s=suivis[e.id];if(!s)return '<p class="eg_m">Suivi des livrables indisponible pour l’instant.</p>';
+  var id=' data-id="'+e.id+'"', sans=s.livrables.some(function(l){return !l.action_id;});
+  return (sans?'<button type="button" class="btn" data-act="taches"'+id+aide("Crée une tâche au plan d’action pour chaque livrable, avec son échéance.")+'>Créer les tâches</button>':'<p class="eg_m">Les tâches sont au plan d’action.</p>')+
+    '<ul class="eg_p">'+s.livrables.map(function(l){
+      var h='<li><b>'+esc(l.titre)+'</b> · '+esc(dt(l.echeance))+' · '+esc(eur(l.montant))+' · '+(l.accepte_le?"accepté le "+esc(dt(l.accepte_le)):"à accepter")+' · facturé '+esc(eur(l.facture))+' · payé '+esc(eur(l.paye));
+      if(!l.accepte_le)h+='<form data-f="accepter" data-id="'+e.id+'" data-i="'+l.index+'"><label>Ce qui a été reçu<input name="v" required minlength="3"></label><button class="btn o" type="submit"'+aide("Accepte ce livrable : sa facture pourra alors être rattachée.")+'>Accepter le livrable</button></form>';
+      else if(+l.facture<+l.montant)h+=(s.factures.length?'<form data-f="facture" data-id="'+e.id+'" data-i="'+l.index+'"><label>Facture reçue<select name="v" required><option value="">Choisir…</option>'+s.factures.map(function(f){return '<option value="'+f.id+'">'+esc(f.nom)+'</option>';}).join("")+'</select></label><button class="btn o" type="submit"'+aide("Rattache la facture. La plateforme ne paie rien : le trésorier paie et la marque payée.")+'>Rattacher la facture</button></form>':'<p class="eg_m">Aucune facture reçue à rattacher (voir « Achats reçus par Peppol »).</p>');
+      return h+'</li>';}).join("")+'</ul>';
+}
+function lignesBilan(e,s){
+  var B=[{h:"Bilan de l’engagement de dépense"},{kv:[["Objet",e.objet],["Besoin",e.pourquoi],["Montant estimé",eur(e.montant_estime_tvac)],["Budget voté",e.enveloppe&&e.enveloppe.votee!=null?eur(e.enveloppe.votee):"—"],["Voie",e.voie==="ag"?"Assemblée générale":e.voie==="delegation"?"Délégation":"Conseil d’administration"]]}];
+  if(s&&s.livrables.length)B.push({h2:"Livrables et paiements"},{table:{cols:["Livrable","Accepté le","Prévu","Payé"],w:[4,1.5,1.5,1.5],rows:s.livrables.map(function(l){return [l.titre,dt(l.accepte_le)||"—",eur(l.montant),eur(l.paye)];})}});
+  if((e.interesses||[]).length)B.push({h2:"Intérêts opposés (CSA, art. 9:8)"},{p:e.interesses.map(function(x){return x.nom+" : "+x.motif;}).join(" ; ")});
+  B.push({h2:"Journal du dossier"});(e.journal||[]).forEach(function(j){B.push({li:dt(j.le)+" · "+j.par+" · "+j.quoi+(j.detail?" : "+j.detail:"")});});
+  return B;
+}
+function bilan(id,joindre){
+  var e=data.engagements.filter(function(x){return x.id===id;})[0];
+  var p=e.contrat_id?sb.rpc("acrb_contrat_suivi",{p_id:e.contrat_id}).then(function(x){return x.error?null:x.data;}):Promise.resolve(null);
+  return p.then(function(s){return window.DOCACRB.pdf(lignesBilan(e,s),"Bilan "+e.objet,{date:"Bruxelles, "+dt(new Date())});}).then(function(blob){
+    if(!joindre){var l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download="bilan-"+id+".pdf";document.body.appendChild(l);l.click();l.remove();return;}
+    var path="engagements/"+id+"/"+Date.now()+"-bilan.pdf";
+    return sb.storage.from("acrb-actes").upload(path,blob,{contentType:"application/pdf"}).then(function(r){
+      if(r.error){dire(id,"Envoi du bilan impossible : "+r.error.message);rendre();return;}return lier(id,"piece",{type:"bilan",nom:"Bilan",chemin:path});});
+  }).catch(function(x){dire(id,"Bilan impossible : "+x.message);rendre();});
+}
+function lireContrat(id){
+  var e=data.engagements.filter(function(x){return x.id===id;})[0];
+  if(!e.contrat_id){contrats[id]=null;rendre();return Promise.resolve();}
+  return sb.rpc("acrb_contrat_lire",{p_id:e.contrat_id}).then(function(x){if(x.error){dire(id,"Contrat illisible : "+x.error.message);contrats[id]=null;rendre();return;}contrats[id]=x.data;
+    if(!x.data||x.data.statut!=="signe"){rendre();return;}
+    return sb.rpc("acrb_contrat_suivi",{p_id:e.contrat_id}).then(function(y){suivis[id]=y.error?null:y.data;rendre();});});
+}
+
 function bouton(e,b){
   var a=b?b.action:"avancer", p=panneau[e.id], id=' data-id="'+e.id+'"';
   if(p)return "";
   var B=function(act,txt,t){return '<button type="button" class="btn" data-act="'+act+'"'+id+aide(t)+'>'+esc(txt)+'</button>';};
   if(a==="lier_point")return B(a,e.voie==="ag"?"Lier le point de l’assemblée":"Lier le point du conseil","Choisir le point de réunion qui vote ce budget.");
   if(a==="lier_vote")return B(a,"Lier le vote","Choisir le vote du conseil qui départage les offres.");
-  if(a==="lier_contrat")return B(a,"Lier le contrat","Rattacher le contrat de cette dépense.");
+  if(a==="contrat")return B(a,e.contrat_id?"Ouvrir le contrat":"Rédiger le contrat","Contrat, feuille de route et liens de signature. Rien n’est envoyé.");
   if(a.indexOf("piece:")===0)return B(a,"Joindre : "+GENRES[a.slice(6)],"Ajouter cette pièce au dossier (fichier ou lien).");
   if(a==="voir_reunion")return B(a,"Ouvrir les réunions","Aller aux réunions et PV pour compléter ou signer.");
   if(a==="voir_vote")return B(a,"Ouvrir les votes","Aller aux votes du conseil.");
@@ -116,7 +170,7 @@ function form(e){
     return '<form data-f="scrutin"'+id+'><label>Vote sur les offres<select name="v" required><option value="">Choisir…</option>'+S.map(function(s){
       return '<option value="'+s.id+'">'+esc("V"+s.id+" · "+s.titre+" · "+s.offres+" offre(s) · "+(s.statut==="adopte"?"adopté":"ouvert"))+'</option>';}).join("")+'</select></label>'+envoi("Lier ce vote","Rattache ce vote au dossier.")+'</form>'+ferme;
   }
-  if(p==="lier_contrat")return '<form data-f="contrat"'+id+'><label>Numéro du contrat<input name="v" type="number" min="1" required></label>'+envoi("Lier le contrat","Rattache ce contrat au dossier.")+'</form>'+ferme;
+  if(p==="contrat")return contrat(e)+ferme;
   var g=p.slice(6);
   return '<form data-f="piece"'+id+'><label>Genre<select name="genre">'+Object.keys(GENRES).map(function(k){return '<option value="'+k+'"'+(k===g?" selected":"")+'>'+esc(GENRES[k])+'</option>';}).join("")+'</select></label>'+
     '<label>Nom de la pièce<input name="nom" required maxlength="200" value="'+esc(g==="autre"?"":GENRES[g])+'"></label>'+
@@ -135,11 +189,13 @@ function carte(e){
     h+='<div class="eg_now"><b class="t">Étape '+n+' sur 10 : '+esc(ETAPES[n-1])+'</b>'+
       (b?'<p class="eg_bl"><b>Ce qui bloque'+(koi<n?" (étape "+koi+" à refaire)":"")+' :</b> '+esc(b.quoi)+' <b>Doit agir :</b> '+esc(b.qui)+'.</p>':'<p class="eg_libre">Rien ne bloque : le dossier peut avancer.</p>')+
       (avis[e.id]?'<p class="eg_msg '+avis[e.id].c+'" role="status">'+esc(avis[e.id].t)+'</p>':'')+
-      bouton(e,b)+form(e)+'<div>'+autres(e,b)+'</div></div>';
+      bouton(e,b)+(n===10&&b&&b.action==="piece:bilan"&&!panneau[e.id]?' <button type="button" class="btn o" data-act="bilan_joindre" data-id="'+e.id+'"'+aide("Fabrique le bilan en PDF (livrables, paiements, journal) et le joint au dossier.")+'>Produire et joindre le bilan</button>':'')+form(e)+'<div>'+autres(e,b)+'</div></div>';
   }
   var v2=e.enveloppe;
   if(v2&&v2.votee!=null)h+='<p class="eg_m"><b>Enveloppe votée : '+esc(eur(v2.votee))+'</b>'+(v2.retenue!=null?' · offre retenue : '+esc(eur(v2.retenue))+' · reste : '+esc(eur(v2.votee-v2.retenue)):'')+'</p>';
   h+=interets(e);
+  if(e.statut!=="ouvert")h+='<button type="button" class="lk" data-act="bilan" data-id="'+e.id+'"'+aide("Télécharge le bilan du dossier en PDF.")+'>Bilan PDF</button>';
+  if(e.contrat_id&&ouvert&&!(b&&b.action==="contrat"))h+='<button type="button" class="lk" data-act="contrat" data-id="'+e.id+'"'+aide("Ouvre le contrat et ses signatures.")+'>Voir le contrat</button>'+(panneau[e.id]==="contrat"&&!b?contrat(e):"");
   var liens=[];var p=e.etat_point,v=e.etat_vote;
   if(p&&p.existe)liens.push("Budget : "+p.numero+" — "+p.titre+(p.signe?" (PV signé"+(p.adopte===true?", adopté":p.adopte===false?", non adopté":"")+")":" (PV non signé)"));
   if(v)liens.push("Vote V"+v.id+" : "+v.titre+" ("+(v.statut==="adopte"?"adopté : "+(v.prestataire||"")+(v.a_ratifier?", à ratifier":""):v.statut==="annule"?"annulé":"ouvert, "+v.offres+" offre(s)")+")");
@@ -173,7 +229,14 @@ function clic(ev){
       return charger();});return;}
   if(a==="annuler"){var m=window.prompt("Annuler ce dossier ? Indiquez le motif :");if(m===null)return;
     sb.rpc("acrb_engagement_annuler",{p_id:id,p_motif:m}).then(function(x){if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}charger();});return;}
-  panneau[id]=a;rendre();
+  if(a==="bilan"||a==="bilan_joindre"){bilan(id,a==="bilan_joindre");return;}
+  if(a==="taches"){t.disabled=true;sb.rpc("acrb_contrat_taches",{p_id:contrats[id].id}).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,x.data+" tâche(s) créée(s).","ok");return charger().then(function(){return lireContrat(id);});});return;}
+  if(a==="pdf"){window.ENGPDF.contrat(Object.assign({numero:"CTR-"+contrats[id].id},contrats[id])).then(function(blob){var l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download="CTR-"+contrats[id].id+".pdf";document.body.appendChild(l);l.click();l.remove();}).catch(function(x){etat("PDF impossible : "+x.message,"bad");});return;}
+  if(a==="lien_acrb"||a==="lien_prestataire"){sb.rpc("acrb_contrat_lien",{p_id:contrats[id].id,p_partie:a.slice(5)}).then(function(x){
+      if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}liens[id]=new URL("contrat.html#token="+x.data,location.href.split("#")[0]).href;return charger().then(function(){return lireContrat(id);});});return;}
+  if(a==="annuler_contrat"){var mo=window.prompt("Annuler ce contrat ? Indiquez le motif :");if(mo===null)return;
+    sb.rpc("acrb_contrat_annuler",{p_id:contrats[id].id,p_motif:mo}).then(function(x){if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}delete liens[id];return lireContrat(id);});return;}
+  panneau[id]=a;rendre();if(a==="contrat")lireContrat(id);
 }
 
 function soumettre(ev){
@@ -184,6 +247,12 @@ function soumettre(ev){
       if(x.error){b.disabled=false;etat("Non créé : "+x.error.message,"bad");return;}neuf=false;return charger();});return;
   }
   var id=+f.dataset.id,k=f.dataset.f;b.disabled=true;
+  if(k==="redige"){var liv=el.livrables.value.split("\n").filter(function(x){return x.trim();}).map(function(x){var q=x.split(";");return {titre:(q[0]||"").trim(),echeance:(q[1]||"").trim(),montant:String(num(q[2])===null?"":num(q[2]))};});
+    return void sb.rpc("acrb_contrat_enregistrer",{p_engagement:id,p:{prestataire:el.prestataire.value,prestataire_bce:el.bce.value,montant_tvac:String(num(el.montant.value)),mission:el.mission.value,cahier:el.cahier.value,livrables:liv}}).then(function(x){
+      if(x.error){b.disabled=false;var z=f.querySelector(".eg_err")||f.appendChild(document.createElement("p"));z.className="eg_msg eg_err";z.textContent="Non enregistré : "+x.error.message;return;}
+      dire(id,"Brouillon du contrat enregistré.","ok");return charger().then(function(){return lireContrat(id);});});}
+  if(k==="accepter"||k==="facture"){var args={p_id:contrats[id].id,p_index:+f.dataset.i};if(k==="accepter")args.p_commentaire=el.v.value;else args.p_achat=+el.v.value;
+    return void sb.rpc("acrb_contrat_"+k,args).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,k==="accepter"?"Livrable accepté.":"Facture rattachée.","ok");return charger().then(function(){return lireContrat(id);});});}
   if(k==="delegue")return void sb.rpc("acrb_engagement_delegue_designer",{p_email:el.mail.value,p_point:JSON.parse(el.v.value)}).then(function(x){if(x.error){b.disabled=false;etat("Non enregistré : "+x.error.message,"bad");return;}return charger();});
   if(k==="interet")return void sb.rpc("acrb_engagement_interet",{p_id:id,p_ca_id:+el.v.value,p_motif:el.motif.value}).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,"Administrateur écarté du vote.","ok");return charger();});
   if(k==="reunion_point")return void lier(id,k,JSON.parse(el.v.value));
