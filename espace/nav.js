@@ -116,7 +116,7 @@ function rendre(){
   home.hidden=sk!=="accueil";
   if(vis)demander(vis);/* lot 6 : les modules de la rubrique ouverte arrivent maintenant */
   if(sk==="accueil"&&!home.querySelector(".q")){
-    home.innerHTML='<div class="nvl-top"></div><input class="q" type="search" placeholder="Chercher un dossier : facture, vote, réunion, accès…" aria-label="Rechercher un dossier"><div class="tls"></div>';setTimeout(function(){if(cur.s==="accueil")tuiles();},2500);setTimeout(function(){if(cur.s==="accueil")tuiles();},7000);
+    home.innerHTML='<div class="nvl-top"></div><div class="nvl-ind"></div><input class="q" type="search" placeholder="Chercher un dossier : facture, vote, réunion, accès…" aria-label="Rechercher un dossier"><div class="tls"></div>';setTimeout(function(){if(cur.s==="accueil")tuiles();},2500);setTimeout(function(){if(cur.s==="accueil")tuiles();},7000);
     home.querySelector(".q").addEventListener("input",tuiles);
     ["focus","input"].forEach(function(v){home.querySelector(".q").addEventListener(v,function(){if(window.CHARGEUR)CHARGEUR.tout();});});/* la recherche lit le contenu de toutes les cartes */
     home.querySelector(".q").addEventListener("keydown",function(e){if(e.key==="Enter"){var a=home.querySelector(".tl a");if(a){e.preventDefault();aller(a.getAttribute("href"),true);}}});
@@ -136,6 +136,7 @@ function tuiles(){
   var top='<div class="nvl-hi">'+sal+(PRENOM?" "+esc(PRENOM):"")+'<small>'+esc(new Date().toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'</small></div>'+
     '<div class="nvl-todo"><b>À faire maintenant</b>'+(F.length?F.map(function(x){return '<a href="'+x.h+'" data-aide="Ouvre le dossier concerné."><i class="'+(x.n==="r"?"r":x.n==="ok"?"ok":"")+'"></i><span>'+esc(x.t)+'</span>'+(x.d?'<em>'+esc((x.n==="r"&&x.d<auj()?"en retard · ":"")+(dc(x.d)===dc(auj())?"aujourd’hui":dc(x.d)))+'</em>':'')+'</a>';}).join(""):'<div class="rien">Rien d’urgent. Tout est à jour.</div>')+'</div>';
   var zt=home.querySelector(".nvl-top");if(zt)zt.innerHTML=top;
+  var zi=home.querySelector(".nvl-ind");if(zi){zi.hidden=!!q;if(window.INDIC)INDIC.bande(zi);}/* demande 147 : indicateurs du rôle, chaque chiffre ouvre sa liste */
   ss.forEach(function(s){var rs=s.rs.filter(function(r){return !q||norm(s.l+" "+r.l+" "+r.d+" "+(r.el.textContent||"").slice(0,600)).indexOf(q)>=0;});
     if(rs.length)html+='<h3>'+esc(s.l)+'</h3><div class="nvl-g">'+rs.map(function(r){var inf=I[r.el.id],n=+B[r.el.id]||0;
       return '<a class="nvl-t" href="#/'+s.k+'/'+r.k+'" style="--tc:'+(SEC_C[s.k]||"#14233c")+'" data-aide="'+esc(r.d||r.l)+'"><span class="nvl-ic">'+icone(r.k)+'</span><b>'+esc(r.l)+'</b>'+(inf&&inf.t?'<small'+(inf.u?' class="u"':'')+'>'+esc(inf.t)+'</small>':(r.d?'<small class="d">'+esc(r.d)+'</small>':''))+(n>0?'<span class="bd" aria-label="'+n+' à traiter">'+n+'</span>':'')+'</a>';}).join("")+'</div>';});
