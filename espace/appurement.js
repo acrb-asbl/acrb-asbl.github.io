@@ -17,7 +17,7 @@ function echeancier(total,n,auj,jour){var c=Math.round(total*100),u=Math.floor(c
 var T={fr:{
   titre:"Ce que vous devez",ordre:"Compte en ordre",ordre_d:"Rien à payer. Emplacement devant votre commerce, tirage et bons : tout est actif.",
   cot:"Cotisation",retard:function(j){return "en retard de "+j+" "+pl(j,"jour","jours");},avenir:function(d){return "à payer avant le "+d;},
-  total:"Total dû",payer:"Payer maintenant",payer_a:"Ouvre vos factures : virement avec la communication structurée ou code QR de paiement.",
+  total:"Total dû",payer:"Payer maintenant",payer_a:"Ouvre la fenêtre de paiement : compte, montant et communication de chaque pièce, avec son code QR à scanner.",
   fen:function(d,j){return "Plan d’appurement possible jusqu’au <b>"+d+"</b> inclus : il vous reste <b>"+j+" "+pl(j,"jour","jours")+"</b>.";},
   fen2:"Après cette date, plus aucun plan ne sera accordé pour ces cotisations.",
   clos:function(d){return "La période pour demander un plan est close depuis le "+d+".";},
@@ -42,7 +42,7 @@ var T={fr:{
 },nl:{
   titre:"Wat u verschuldigd bent",ordre:"Rekening in orde",ordre_d:"Niets te betalen. Standplaats voor uw zaak, loting en bonnen: alles is actief.",
   cot:"Lidgeld",retard:function(j){return j+" "+pl(j,"dag","dagen")+" te laat";},avenir:function(d){return "te betalen vóór "+d;},
-  total:"Totaal verschuldigd",payer:"Nu betalen",payer_a:"Opent uw facturen: overschrijving met de gestructureerde mededeling of QR-code.",
+  total:"Totaal verschuldigd",payer:"Nu betalen",payer_a:"Opent het betaalvenster: rekening, bedrag en mededeling van elk stuk, met de QR-code om te scannen.",
   fen:function(d,j){return "Een afbetalingsplan aanvragen kan tot en met <b>"+d+"</b>: u hebt nog <b>"+j+" "+pl(j,"dag","dagen")+"</b>.";},
   fen2:"Na die datum wordt voor dit lidgeld geen enkel plan meer toegekend.",
   clos:function(d){return "De periode om een plan aan te vragen is afgesloten sinds "+d+".";},
