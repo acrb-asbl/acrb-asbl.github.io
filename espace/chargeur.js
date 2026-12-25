@@ -19,7 +19,6 @@
     "CANDIDATURE.conseil":function(){montrer(["c_cand"]);},
     "JOURNEES.init":function(){montrer(["c_jour","c_grp"]);},
     "SAISONS_GESTION.init":function(){montrer(["c_saisons"]);},
-    "MARKETING.init":function(){montrer(["c_mkt"]);},
     "REVENDICATIONS.init":function(){montrer(["c_rev"]);},
     "SPONSORING.init":function(){montrer(["c_pub"]);},
     "SUIVI.init":function(x){var r=x[1];if(a(r,["fondateur","admin","ca"]))montrer(["c_sig","c_abo"]);if(a(r,["fondateur","admin","ca","tresorier"]))montrer(["c_jrn"]);},
