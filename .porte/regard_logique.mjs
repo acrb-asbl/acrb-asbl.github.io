@@ -6,7 +6,7 @@ const BASE = process.argv[2] || 'http://localhost:8771', OUT = process.argv[3] |
 const SB = 'https://movoukcjirtjnqjgwndw.supabase.co'
 const JS = String.raw`()=>{const out=[];const T=[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&e.getClientRects().length&&e.innerText&&e.innerText.trim());
 const txt=T.map(e=>e.innerText.trim());
-T.forEach((e,i)=>{const t=txt[i];/* ordre 1761 : noms propres à majuscule interne (OliGo, WhatsApp…) et « : » suivi d'un lien ou bouton ne sont pas des défauts */const tc=t.replace(/\b(OliGo|BelgiStat|GitHub|WhatsApp|YouTube|TikTok|LinkedIn|PayPal|iPhone|McDonald's|GoDaddy|OpenStreetMap)\b/g,'');if(/[a-zà-ÿ][A-Z][a-zà-ÿ]|\d[A-ZÀ-Ý][a-zà-ÿ]|[a-zà-ÿ]n°/.test(tc))out.push(['mots_colles',t.slice(0,80)]);
+T.forEach((e,i)=>{const t=txt[i];/* ordre 1761 : noms propres à majuscule interne (OliGo, WhatsApp…) et « : » suivi d'un lien ou bouton ne sont pas des défauts */const tc=t.replace(/\b(OliGo|BelgiStat|GitHub|jsDelivr|DeepSeek|WhatsApp|YouTube|TikTok|LinkedIn|PayPal|iPhone|McDonald's|GoDaddy|OpenStreetMap)\b/g,'');if(/[a-zà-ÿ][A-Z][a-zà-ÿ]|\d[A-ZÀ-Ý][a-zà-ÿ]|[a-zà-ÿ]n°/.test(tc))out.push(['mots_colles',t.slice(0,80)]);
  if(/(·|-|,)\s*$/.test(t)||(/:\s*$/.test(t)&&!(e.nextElementSibling||(e.parentElement&&e.parentElement.nextElementSibling))))out.push(['separateur_orphelin',t.slice(0,80)]);
  if(/autres? activités? · n°|\bundefined\b|\bnull\b|\[object/i.test(t)||/\bNaN\b/.test(t))out.push(['nom_provisoire_ou_vide',t.slice(0,80)]);});
 const corps=document.body.innerText;if(/\b0\s*\/\s*0\b/.test(corps)&&/(entièrement validé|tout est validé|terminé)/i.test(corps))out.push(['succes_sur_vide','0/0 affiché avec un message de réussite']);
