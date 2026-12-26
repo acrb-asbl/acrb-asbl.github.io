@@ -49,10 +49,10 @@ function rendre(){var h=(L.fiches||[]).map(carte).concat((L.photos||[]).map(func
     var ta=z.querySelector("textarea");ta.oninput=function(){ta.setCustomValidity("");};});}
 function decider(a,x,d,motif){[].forEach.call(a.querySelectorAll("button"),function(b){b.disabled=true;});
   sb.rpc("acrb_moderer",{p_type:x.type,p_id:x.id,p_decision:d,p_motif:motif,p_empreinte:x.empreinte}).then(function(r){
-    if(r.error){MSG=r.error.message;MSGB=true;return charger();}
+    if(r.error){MSG=(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message);MSGB=true;return charger();}
     var n=x.type==="fiche"?"« "+((x.fiche||{}).enseigne||"Le commerce")+" »":(x.type==="photo"?"La photo":"L’article")+" de « "+(x.enseigne||"")+" »";
     MSG=n+(d==="valider"?" : publication validée, en ligne.":" : refus enregistré.");MSGB=false;L=r.data||{};rendre();});}
-function charger(){return sb.rpc("acrb_moderation_liste").then(function(r){if(r.error){box.innerHTML='<p class="md-msg bad">Liste illisible pour le moment : '+esc(r.error.message)+'</p>';return;}L=r.data||{};rendre();});}
+function charger(){return sb.rpc("acrb_moderation_liste").then(function(r){if(r.error){box.innerHTML='<p class="md-msg bad">Liste illisible pour le moment : '+esc((self.ACRB_DS?ACRB_DS.h(r.error):r.error.message))+'</p>';return;}L=r.data||{};rendre();});}
 var T=setInterval(function(){var R=window.MES_ROLES;if(!window.ACRB_SB||!R)return;clearInterval(T);
   if(!R.some(function(r){return r==="admin"||r==="fondateur"||r==="ca";}))return;
   var el=document.getElementById("c_mod");box=document.getElementById("mod_box");if(!el||!box)return;sb=window.ACRB_SB;

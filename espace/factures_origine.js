@@ -22,7 +22,7 @@ async function dezipper(ab){var d=new DataView(ab),n=ab.byteLength,e=-1;for(var 
 function estPdf(u8){return u8&&u8.length>4&&u8[0]===0x25&&u8[1]===0x50&&u8[2]===0x44&&u8[3]===0x46;}
 async function deposer(fichiers){var et=$("fo_etat"),res=$("fo_res"),L=[],ko=[];et.className="dt";et.textContent="Lecture des fichiers…";res.innerHTML="";
   for(var i=0;i<fichiers.length;i++){var f=fichiers[i],ab=await f.arrayBuffer();
-    if(/\.zip$/i.test(f.name)||f.type==="application/zip"){try{(await dezipper(ab)).forEach(function(x){if(/\.pdf$/i.test(x.nom))L.push(x);});}catch(e){ko.push(f.name+" : "+e.message);}}
+    if(/\.zip$/i.test(f.name)||f.type==="application/zip"){try{(await dezipper(ab)).forEach(function(x){if(/\.pdf$/i.test(x.nom))L.push(x);});}catch(e){ko.push(f.name+" : "+(self.ACRB_DS?ACRB_DS.h(e):e.message));}}
     else L.push({nom:f.name,data:new Uint8Array(ab)});}
   var liens=[],faits=0;
   for(var j=0;j<L.length;j++){var x=L[j],num=numero(x.nom);
@@ -30,9 +30,9 @@ async function deposer(fichiers){var et=$("fo_etat"),res=$("fo_res"),L=[],ko=[];
     if(!estPdf(x.data)){ko.push(x.nom+" : ce n’est pas un PDF");continue;}
     var chemin="factures/odoo/"+num.replace(/\//g,"_")+".pdf";et.textContent="Dépôt "+(j+1)+" sur "+L.length+"…";
     var up=await sb.storage.from("acrb-actes").upload(chemin,new Blob([x.data],{type:"application/pdf"}),{upsert:true,contentType:"application/pdf"});
-    if(up.error){ko.push(x.nom+" : "+up.error.message);continue;}liens.push({numero:num,chemin:chemin});faits++;}
+    if(up.error){ko.push(x.nom+" : "+(self.ACRB_DS?ACRB_DS.h(up.error):up.error.message));continue;}liens.push({numero:num,chemin:chemin});faits++;}
   var r={liees:0,deja:0,inconnus:[]};
-  for(var k=0;k<liens.length;k+=200){var y=await sb.rpc("acrb_factures_origine_lier",{p_liens:liens.slice(k,k+200)});if(y.error){ko.push("Rattachement : "+y.error.message);break;}r.liees+=y.data.liees;r.deja+=y.data.deja;r.inconnus=r.inconnus.concat(y.data.inconnus||[]);}
+  for(var k=0;k<liens.length;k+=200){var y=await sb.rpc("acrb_factures_origine_lier",{p_liens:liens.slice(k,k+200)});if(y.error){ko.push("Rattachement : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message));break;}r.liees+=y.data.liees;r.deja+=y.data.deja;r.inconnus=r.inconnus.concat(y.data.inconnus||[]);}
   et.className="dt "+(ko.length||r.inconnus.length?"bad":"ok");
   et.textContent="✓ "+r.liees+" facture"+(r.liees>1?"s":"")+" rattachée"+(r.liees>1?"s":"")+" à leur PDF d’origine"+(r.deja?", "+r.deja+" déjà rattachée"+(r.deja>1?"s":""):"")+".";
   var pb=ko.concat(r.inconnus.map(function(n){return n+" : aucune facture de ce numéro sur la plateforme";}));
@@ -40,6 +40,6 @@ async function deposer(fichiers){var et=$("fo_etat"),res=$("fo_res"),L=[],ko=[];
   if(window.ACRB_FACT&&window.ACRB_FACT.rendre)window.ACRB_FACT.rendre();}
 function init(s){sb=s;var i=$("fo_fic");if(!i||i.dataset.ok)return;i.dataset.ok="1";
   var tres=(window.MES_ROLES||[]).indexOf("tresorier")>=0,box=$("fo_box");if(box&&!tres){var e=$("fo_etat");i.disabled=true;i.parentNode.setAttribute("aria-disabled","true");i.parentNode.style.opacity=".55";i.parentNode.style.cursor="not-allowed";if(e)e.textContent="Réservé au trésorier.";return;}
-  i.onchange=function(){var f=Array.from(this.files||[]);this.value="";if(!f.length)return;deposer(f).catch(function(e){var et=$("fo_etat");et.className="dt bad";et.textContent="Dépôt impossible : "+(e&&e.message||e);});};}
+  i.onchange=function(){var f=Array.from(this.files||[]);this.value="";if(!f.length)return;deposer(f).catch(function(e){var et=$("fo_etat");et.className="dt bad";et.textContent="Dépôt impossible : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e);});};}
 window.FACTORIG={init:init,numero:numero,dezipper:dezipper};
 })();

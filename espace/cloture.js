@@ -58,12 +58,12 @@ function rendre(){
   h+='<h3>Clôture '+C.annee+'</h3>'+(C.etapes||[]).map(etape).join("")+budget()+'<div class="cl_a">'+btn('data-cl="revoir"',"Actualiser","Relit la clôture et le budget dans la base.")+'</div>';
   box.innerHTML=h;
 }
-function lire(n,a){return sb.rpc(n,a).then(function(x){if(x.error)throw new Error(x.error.message);return x.data;});}
+function lire(n,a){return sb.rpc(n,a).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return x.data;});}
 function charger(){var moi=++tour;return Promise.all([lire("acrb_cloture_etapes",{annee:an}),lire("acrb_budget_proposer",{annee:an+1})]).then(function(r){if(moi!==tour)return;
   if(!r[0]||!r[0].etapes||!r[1]||!r[1].lignes)throw new Error("vide");C=r[0];B=r[1];rendre();}).catch(function(){if(moi!==tour)return;C=null;msg="La clôture n’a pas pu être lue. Réessayez.";msgOk=false;rendre();});}
 function appel(n,a,ok,ko,fin){if(occupe)return;occupe=true;msg="";rendre();
-  sb.rpc(n,a).then(function(x){occupe=false;confirme="";if(x.error){dire(ko+" : "+x.error.message,1);return;}msg=ok;msgOk=true;if(fin)fin();charger();},function(){occupe=false;dire(ko+" : la connexion a échoué. Réessayez.",1);});}
-function moteur(){if(!window.DOCACRB)return new Promise(function(ok,ko){var e=document.createElement("script");e.src="doc-acrb.js?v=5";e.onload=function(){moteur().then(ok,ko);};e.onerror=ko;document.head.appendChild(e);});
+  sb.rpc(n,a).then(function(x){occupe=false;confirme="";if(x.error){dire(ko+" : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}msg=ok;msgOk=true;if(fin)fin();charger();},function(){occupe=false;dire(ko+" : la connexion a échoué. Réessayez.",1);});}
+function moteur(){if(!window.DOCACRB)return new Promise(function(ok,ko){var e=document.createElement("script");e.src="doc-acrb.js?v=6";e.onload=function(){moteur().then(ok,ko);};e.onerror=ko;document.head.appendChild(e);});
   if(window.PDFLib)return Promise.resolve();return new Promise(function(ok,ko){var e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";e.onload=ok;e.onerror=ko;document.head.appendChild(e);});}
 /* Le PDF de l'assemblée : des totaux seulement, jamais le nom d'un débiteur (il est joint à la convocation de tous les membres). */
 function blocs(E,Bu,Cl,Ba){

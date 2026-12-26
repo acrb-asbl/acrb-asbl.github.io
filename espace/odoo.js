@@ -49,7 +49,7 @@
       go.disabled = true; var r = document.getElementById("od_r"); r.textContent = "Enregistrement…";
       T.sb.rpc("acrb_odoo_appliquer", { p_sync: sync }).then(function (x) {
         var ir = document.getElementById("import_res"), RES = function (o) { if (window.IMPORT_RESULTAT && ir) { o.sb = T.sb; o.source = "odoo"; o.lues = a.documents || 0; IMPORT_RESULTAT.montrer(ir, o); } };
-        if (x.error) { r.textContent = "Échec : " + x.error.message; go.disabled = false; RES({ crees: 0, mises_a_jour: 0, refus: [], erreur: x.error.message }); return; }
+        if (x.error) { r.textContent = "Échec : " + (self.ACRB_DS?ACRB_DS.h(x.error):x.error.message); go.disabled = false; RES({ crees: 0, mises_a_jour: 0, refus: [], erreur: (self.ACRB_DS?ACRB_DS.h(x.error):x.error.message) }); return; }
         var d = x.data; go.remove();
         /* parade du 05/12 : le résultat réel en grand ; 0 enregistrée part en signalement (bce/import_resultat.js) */
         RES({ crees: +d.factures_creees || 0, mises_a_jour: +d.factures_mises_a_jour || 0, profils: +d.contacts_crees || 0,
@@ -58,7 +58,7 @@
           + ' <button class="btn o" type="button" id="od_undo" style="margin:0 0 0 6px;padding:6px 10px">Défaire cet import</button>';
         document.getElementById("od_undo").onclick = function () {
           var u = this; u.disabled = true;
-          T.sb.rpc("acrb_odoo_defaire", { p_sync: sync }).then(function (y) { r.textContent = y.error ? "Échec : " + y.error.message : "Import défait : " + y.data.factures_retirees + " pièce(s) et " + y.data.contacts_retires + " profil(s) provisoire(s) retirés."; rafraichir(); });
+          T.sb.rpc("acrb_odoo_defaire", { p_sync: sync }).then(function (y) { r.textContent = y.error ? "Échec : " + (self.ACRB_DS?ACRB_DS.h(y.error):y.error.message) : "Import défait : " + y.data.factures_retirees + " pièce(s) et " + y.data.contacts_retires + " profil(s) provisoire(s) retirés."; rafraichir(); });
         };
         rafraichir();
       });
@@ -70,7 +70,7 @@
     var st = document.getElementById("odoo_state"); btn.disabled = true; st.textContent = "Lecture d'Odoo… (jusqu'à une minute)";
     T.sb.functions.invoke("acrb-odoo", { body: {} }).then(function (x) {
       btn.disabled = false; var d = x.data || {};
-      if (x.error && !d.erreur) { st.textContent = "Échec : la fonction Odoo ne répond pas (" + (x.error.message || "erreur") + ")."; return; }
+      if (x.error && !d.erreur) { st.textContent = "Échec : la fonction Odoo ne répond pas (" + ((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message) || "erreur") + ")."; return; }
       if (d.etat === "non_configure") { st.textContent = "Enregistrez d'abord la connexion Odoo (adresse, identifiant et clé API)."; return; }
       if (d.erreur) { st.textContent = d.erreur; return; }
       st.textContent = "Odoo lu en " + Math.round((d.duree_ms || 0) / 1000) + " s.";
@@ -122,14 +122,14 @@
         + ouv + '<p class="soon" id="od_pst" role="status"></p>';
       lier(d);
       var pst = document.getElementById("od_pst");
-      function fin(y) { if (y.error) pst.textContent = "Échec : " + y.error.message; else profils(); rafraichir0(); }
+      function fin(y) { if (y.error) pst.textContent = "Échec : " + (self.ACRB_DS?ACRB_DS.h(y.error):y.error.message); else profils(); rafraichir0(); }
       el.querySelectorAll("[data-ok],[data-no]").forEach(function (b) { b.onclick = function () { b.disabled = true; T.sb.rpc("acrb_profil_odoo_decider", { p_demande: +(b.dataset.ok || b.dataset.no), p_accepter: !!b.dataset.ok }).then(fin); }; });
       el.querySelectorAll("[data-fu]").forEach(function (b) { b.onclick = function () { b.disabled = true; T.sb.rpc("acrb_odoo_fusionner", { p_provisoire: b.dataset.fu, p_cible: b.dataset.cible }).then(fin); }; });
     });
   }
   function lier(d) {
     var o = document.getElementById("od_ouv"); if (o) o.onclick = function () { o.disabled = true; T.sb.rpc("acrb_odoo_ouvrir", { p_ouvert: !d.membres_ouvert }).then(function () { profils(); }); };
-    var m = document.getElementById("od_mails"); if (m) m.onclick = function () { m.disabled = true; T.sb.rpc("acrb_odoo_valider_emails").then(function (y) { var p = document.getElementById("od_pst"); if (y.error && p) p.textContent = "Échec : " + y.error.message; profils(); rafraichir0(); }); };
+    var m = document.getElementById("od_mails"); if (m) m.onclick = function () { m.disabled = true; T.sb.rpc("acrb_odoo_valider_emails").then(function (y) { var p = document.getElementById("od_pst"); if (y.error && p) p.textContent = "Échec : " + (self.ACRB_DS?ACRB_DS.h(y.error):y.error.message); profils(); rafraichir0(); }); };
   }
   function rafraichir0() { try { if (window.loadFac) (window.loadFac.rendre || window.loadFac)(); } catch (e) { } }
 
@@ -147,7 +147,7 @@
           var f = this.files[0], st = document.getElementById("odoo_state"); if (!f) return; this.value = ""; st.textContent = "Lecture du fichier…";
           f.text().then(function (t) {
             var L = csvLignes(t, csvParse); if (!L.length) { st.textContent = "Aucune facture reconnue : il faut au moins les colonnes Numéro et Total."; return; }
-            T.sb.rpc("acrb_odoo_csv_apercu", { p_lignes: L }).then(function (x) { if (x.error) { st.textContent = "Échec : " + x.error.message; return; } st.textContent = "Fichier lu."; apercu(x.data.apercu, x.data.sync, "csv"); });
+            T.sb.rpc("acrb_odoo_csv_apercu", { p_lignes: L }).then(function (x) { if (x.error) { st.textContent = "Échec : " + (self.ACRB_DS?ACRB_DS.h(x.error):x.error.message); return; } st.textContent = "Fichier lu."; apercu(x.data.apercu, x.data.sync, "csv"); });
           });
         };
       }
@@ -173,7 +173,7 @@
         + '<form id="od_code" hidden novalidate><input id="od_c" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par SMS" aria-label="Code reçu par SMS"><button class="btn" type="submit">Valider le code</button></form>'
         + '<p class="soon" id="od_mst" role="status"></p>';
       var st = el.querySelector("#od_mst"), gsm = "";
-      function demander(g, j) { return sb.rpc("acrb_profil_odoo_demander", { p_gsm: g, p_jeton: j }).then(function (x) { st.textContent = x.error ? "Échec : " + x.error.message : x.data.message; }); }
+      function demander(g, j) { return sb.rpc("acrb_profil_odoo_demander", { p_gsm: g, p_jeton: j }).then(function (x) { st.textContent = x.error ? "Échec : " + (self.ACRB_DS?ACRB_DS.h(x.error):x.error.message) : x.data.message; }); }
       el.querySelector("#od_mail").onclick = function () { this.disabled = true; st.textContent = "Envoi de la demande…"; demander(null, null); };
       function norm(v) { var d = String(v || "").replace(/\D/g, ""); if (/^0032/.test(d)) d = d.slice(2); if (/^0[0-9]{8,9}$/.test(d)) d = "32" + d.slice(1); return d.length >= 8 ? "+" + d : ""; }
       function verif(o) { return fetch(URL_SB + "/functions/v1/acrb-verif", { method: "POST", headers: { "Content-Type": "application/json", apikey: CLE, Authorization: "Bearer " + CLE }, body: JSON.stringify(o) }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j || {} }; }); }); }

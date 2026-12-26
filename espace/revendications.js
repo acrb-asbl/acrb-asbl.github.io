@@ -38,12 +38,12 @@
     box.innerHTML=h+'</div><div id="rv_msg" class="soon" role="status"></div>';
     Array.prototype.forEach.call(box.querySelectorAll("[data-rvq]"),function(b){b.onclick=function(){montrerQR(+b.getAttribute("data-rvq"),b);};});
     Array.prototype.forEach.call(box.querySelectorAll("[data-rvd]"),function(b){b.onclick=function(){var dec=b.getAttribute("data-rvd"),motif=null;
-      b.disabled=true;sb.rpc("acrb_revendication_decider",{p_id:+b.getAttribute("data-id"),p_decision:dec,p_motif:motif}).then(function(r){if(r.error){$("rv_msg").textContent="Non enregistré : "+r.error.message;b.disabled=false;return;}dessiner(r.data||[]);});};});}
+      b.disabled=true;sb.rpc("acrb_revendication_decider",{p_id:+b.getAttribute("data-id"),p_decision:dec,p_motif:motif}).then(function(r){if(r.error){$("rv_msg").textContent="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message);b.disabled=false;return;}dessiner(r.data||[]);});};});}
   function qrLib(cb){if(window.qrcode)return cb();var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";sc.onload=cb;document.head.appendChild(sc);}
-  function montrerQR(id,btn){btn.disabled=true;sb.rpc("acrb_pouvoir_qr",{p_revendication:id}).then(function(r){btn.disabled=false;if(r.error){$("rv_msg").textContent="Impossible : "+r.error.message;return;}
+  function montrerQR(id,btn){btn.disabled=true;sb.rpc("acrb_pouvoir_qr",{p_revendication:id}).then(function(r){btn.disabled=false;if(r.error){$("rv_msg").textContent="Impossible : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message);return;}
     var u="https://acrb-asbl.github.io/espace/commercant.html?pouvoir="+r.data.code,box=document.createElement("div");box.style.cssText="margin-top:8px;text-align:center;border:1px dashed #999;border-radius:10px;padding:10px";
     box.innerHTML='<b>Pour '+esc(r.data.nom)+' : scannez avec votre téléphone</b><div class="qr" style="margin:8px auto;width:220px"></div><div style="font-size:12px;color:#6b6b6b">Valable 20 minutes, une seule fois. Le gérant doit être connecté à son espace commerçant avec l’adresse de sa demande.</div>';
     btn.parentNode.insertAdjacentElement("afterend",box);qrLib(function(){var q=qrcode(0,"M");q.addData(u);q.make();box.querySelector(".qr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});});});}
-  function charger(){sb.rpc("acrb_revendications_liste").then(function(r){if(r.error){var b=$("rv_box");if(b)b.innerHTML='<p class="soon">'+esc(r.error.message)+'</p>';return;}dessiner(r.data||[]);});}
+  function charger(){sb.rpc("acrb_revendications_liste").then(function(r){if(r.error){var b=$("rv_box");if(b)b.innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(r.error):r.error.message))+'</p>';return;}dessiner(r.data||[]);});}
   window.REVENDICATIONS={init:function(client){sb=client;var c=$("c_rev");if(c)c.hidden=false;charger();},dessiner:dessiner};
 })();

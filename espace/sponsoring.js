@@ -19,7 +19,7 @@ var CSS='.sp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1
  '.sp-lab{display:inline-block;font:700 10px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#fff3c4;color:#5c4400;border:1px solid #e3c766;padding:2px 5px}'+
  '@media(max-width:620px){.sp-v{grid-template-columns:70px 1fr}.sp-v img{width:70px;height:56px}.sp-v .sp-a{grid-column:1/-1}}';
 function msg(t,bad){var m=$("sp_msg");if(m){m.className="sp-m"+(bad?" bad":"");m.textContent=t;}}
-function err(e){var k=String(e&&e.message||e||"");return ERR[k]||k;}
+function err(e){var k=String(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e||"");return ERR[k]||k;}
 /* La base n'a pas encore les objets du module (bce/sponsoring.sql pas appliqué) : on le dit sans afficher l'erreur technique. */
 function absent(e){var c=String(e&&e.code||""),m=String(e&&e.message||"");return c==="PGRST202"||c==="42883"||c==="42P01"||/Could not find the function|does not exist|schema cache/i.test(m);}
 function charger(){var box=$("sp_box");if(!box)return;

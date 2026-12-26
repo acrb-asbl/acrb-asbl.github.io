@@ -67,15 +67,15 @@ function dessiner(){var z=$("mk_box");if(!z)return;
   var a=$("mk_acces");if(a)a.onsubmit=function(e){e.preventDefault();var em=a.email.value.trim();if(!em){dire("Indiquez l’adresse du prestataire.",1);return;}
     if(confirm("Ouvrir l’espace marketing à "+em+" ?"))appel("acrb_acces_maj",{p_email:em,p_role:"marketing",p_action:"ajouter",p_note:"Prestataire marketing"},"Accès marketing ouvert pour "+em+".");};}
 function dire(t,ko){msg={t:t,ko:ko};dessiner();var m=document.querySelector("#mk_box .m");if(m)m.scrollIntoView({block:"nearest"});}
-function appel(fn,args,ok){return sb.rpc(fn,args).then(function(x){if(x.error){dire(x.error.message,1);return;}msg={t:ok};return charger();});}
+function appel(fn,args,ok){return sb.rpc(fn,args).then(function(x){if(x.error){dire((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}msg={t:ok};return charger();});}
 function charger(){return sb.rpc("acrb_mkt_espace").then(function(x){var z=$("mk_box");if(!z)return;
-  if(x.error||!x.data||!x.data.taches){z.innerHTML='<p class="soon">L’espace marketing n’est pas disponible'+(x.error?' : '+esc(x.error.message):'.')+'</p>';return;}D=x.data;dessiner();});}
+  if(x.error||!x.data||!x.data.taches){z.innerHTML='<p class="soon">L’espace marketing n’est pas disponible'+(x.error?' : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)):'.')+'</p>';return;}D=x.data;dessiner();});}
 function fichier(nom,blob){var l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=nom;document.body.appendChild(l);l.click();l.remove();}
-function bilan(mois){sb.rpc("acrb_mkt_bilan",{p_mois:mois+"-01"}).then(function(x){if(x.error){dire(x.error.message,1);return;}var b=x.data,f=b.taches.filter(function(t){return t.etat==="fait";}).length;
+function bilan(mois){sb.rpc("acrb_mkt_bilan",{p_mois:mois+"-01"}).then(function(x){if(x.error){dire((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}var b=x.data,f=b.taches.filter(function(t){return t.etat==="fait";}).length;
   var B=[{h:"Bilan marketing "+mois.slice(5)+"/"+mois.slice(0,4)},{kv:[["Prestataire",b.prestataires.join(", ")||"aucun contrat activé"],["Tâches faites",f+" sur "+b.taches.length],["Visites des sites publics",String(b.visites)],["Groupes inscrits ce mois",String(b.groupes)],["Nouveaux abonnés à la lettre",String(b.abonnes)]]},
     {h2:"Tâches du mois"},b.taches.length?{table:{cols:["Tâche","Échéance","État","Preuve"],w:[4,1.6,1.2,3],rows:b.taches.map(function(t){return [t.titre,jour(t.echeance),t.etat==="fait"?"fait":"non fait",t.preuve||""];})}}:{p:"Aucune tâche à échéance ce mois-ci."},
     {h2:"Journées et départs"},b.evenements.length?{table:{cols:["Date","Événement"],w:[1.5,4],rows:b.evenements.map(function(e){return [jour(e.jour),e.titre];})}}:{p:"Aucune journée ni départ ce mois-ci."}];
-  window.DOCACRB.pdf(B,"Bilan marketing "+mois,{reference:"MKT-"+mois,date:"Bruxelles, "+new Date().toLocaleDateString("fr-BE")}).then(function(blob){fichier("bilan-marketing-"+mois+".pdf",blob);}).catch(function(e){dire("PDF impossible : "+e.message,1);});});}
+  window.DOCACRB.pdf(B,"Bilan marketing "+mois,{reference:"MKT-"+mois,date:"Bruxelles, "+new Date().toLocaleDateString("fr-BE")}).then(function(blob){fichier("bilan-marketing-"+mois+".pdf",blob);}).catch(function(e){dire("PDF impossible : "+(self.ACRB_DS?ACRB_DS.h(e):e.message),1);});});}
 function clic(e){var b=e.target.closest("[data-a]");if(!b||b.tagName!=="BUTTON")return;var a=b.dataset.a,id=+b.dataset.id;
   var dp=id&&D.brouillons.depeches.filter(function(d){return d.id===id;})[0];
   if(a==="on_agenda"||a==="on_nouv"){onglet=a==="on_nouv"?"nouv":"agenda";msg="";dessiner();}
@@ -88,8 +88,8 @@ function clic(e){var b=e.target.closest("[data-a]");if(!b||b.tagName!=="BUTTON")
   else if(a==="dp_edit"&&dp){var F=$("mk_dp");F.querySelector("[name=id]").value=dp.id;F.titre.value=dp.titre;F.corps.value=dp.corps;F.titre.focus();}
   else if(a==="dp_copie"&&dp){var t=dp.titre+"\n\n"+dp.corps;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent="Copié";},function(){prompt("Copiez ce texte :",t);});else prompt("Copiez ce texte :",t);}
   else if(a==="dp_archive")appel("acrb_mkt_depeche",{p:{id:id,archive:true}},"Brouillon archivé.");
-  else if(a==="ics")sb.rpc("acrb_agenda_export").then(function(x){if(x.error){dire(x.error.message,1);return;}fichier("agenda-acrb.ics",new Blob([x.data],{type:"text/calendar"}));});
-  else if(a==="lien")sb.rpc("acrb_agenda_lien",{p_retirer:false}).then(function(x){var z=$("mk_lien");if(x.error){dire(x.error.message,1);return;}var u=String(sb.supabaseUrl).replace(/\/$/,"")+"/functions/v1/acrb-agenda?j="+x.data;
+  else if(a==="ics")sb.rpc("acrb_agenda_export").then(function(x){if(x.error){dire((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}fichier("agenda-acrb.ics",new Blob([x.data],{type:"text/calendar"}));});
+  else if(a==="lien")sb.rpc("acrb_agenda_lien",{p_retirer:false}).then(function(x){var z=$("mk_lien");if(x.error){dire((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}var u=String(sb.supabaseUrl).replace(/\/$/,"")+"/functions/v1/acrb-agenda?j="+x.data;
     z.innerHTML='<label><small>Votre lien personnel (ne le transmettez pas), à ajouter dans votre agenda par « S’abonner à partir d’une URL » :</small><input readonly aria-label="Lien d’abonnement" value="'+esc(u)+'"></label>';z.querySelector("input").select();});
   else if(a==="lien_off")appel("acrb_agenda_lien",{p_retirer:true},"Lien d’abonnement coupé.");
   else if(a==="bilan")bilan($("mk_mois").value||D.aujourdhui.slice(0,7));}

@@ -105,9 +105,9 @@ function lire(essai){return sb.rpc("acrb_banque_liste").then(function(x){
 var TOUR=0;/* une réponse plus ancienne que la dernière demande est ignorée (la page peut s’initialiser plusieurs fois) */
 function TYPE_LIB(t){return t==="achat"?"Facture d’achat ":t==="note_credit"?"Note de crédit ":"Facture ";}
 function charger(){var moi=++TOUR;return lire(0).then(function(x){if(moi!==TOUR)return;
-    if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le rapprochement bancaire n’est pas encore installé dans la base : il manque bce/banque.sql.":"Liste des mouvements indisponible : "+x.error.message);return;}
+    if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le rapprochement bancaire n’est pas encore installé dans la base : il manque bce/banque.sql.":"Liste des mouvements indisponible : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}
     var d=x.data||{};ABS=false;L=d.mouvements||[];IMP=d.imports||[];PART=d.partiels||[];OUV=d.ouvertes||{factures:[],achats:[],notes_credit:[]};TRESO=!!d.tresorier;depot();dessiner();},
-  function(e){if(moi!==TOUR)return;dessiner("Liste des mouvements indisponible : "+(e&&e.message||e));});}
+  function(e){if(moi!==TOUR)return;dessiner("Liste des mouvements indisponible : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e));});}
 function filtre(m){if(!E.q)return true;var q=E.q.toLowerCase().trim(),c=m.cible||{};
   var t=[m.contrepartie_nom,m.contrepartie_iban,m.communication,m.communication_structuree,m.reference,c.numero,c.nom,catLib(m.categorie),String(m.montant).replace(".",","),m.montant,fmt(m.date)].join(" ").toLowerCase();
   return t.indexOf(q)>=0||t.replace(/\s/g,"").indexOf(q.replace(/\s/g,""))>=0;}
@@ -174,8 +174,8 @@ function ouvrirForm(el,k){var m=trouve(el.dataset.id),x=el.querySelector(".bq_x"
       :'<p class="bq_note" style="margin:0">Aucune pièce '+(+m.montant>0?"à encaisser":"à payer ni note de crédit à rembourser")+' en ce moment.</p><button type="button" data-k="fermer" data-aide="Referme.">Fermer</button>';}
   var s=x.querySelector("select,input");if(s)s.focus();}
 function apres(el,promesse,ok){var bs=el.querySelectorAll("button");bs.forEach(function(b){b.disabled=true;});fdire(el,"Enregistrement…");
-  return promesse.then(function(x){if(x.error){bs.forEach(function(b){b.disabled=false;});fdire(el,"Refusé : "+x.error.message,1);return;}OUVERT=null;dire(ok(x.data||{}));return charger();},
-    function(e){bs.forEach(function(b){b.disabled=false;});fdire(el,"Refusé : "+(e&&e.message||e),1);});}
+  return promesse.then(function(x){if(x.error){bs.forEach(function(b){b.disabled=false;});fdire(el,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}OUVERT=null;dire(ok(x.data||{}));return charger();},
+    function(e){bs.forEach(function(b){b.disabled=false;});fdire(el,"Refusé : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 function clic(e){var b=e.target.closest("button[data-k]");if(!b||!TRESO)return;var el=b.closest(".bq_m"),m=el&&trouve(el.dataset.id);if(!m)return;var k=b.dataset.k;
   if(k==="valider")apres(el,sb.rpc("acrb_banque_valider",{p_ids:[m.id],p_certains:false}),function(d){var r=(d.refuses||[])[0];return r?"Refusé : "+r.raison:"Validé : "+((m.cible&&m.cible.numero)||"facture")+" "+(m.cible&&(+m.cible.deja||0)+Math.abs(+m.montant)<(+m.cible.montant||0)-0.004?"payée en partie.":"payée le "+fmt(m.date)+".");});
   else if(k==="classer"||k==="autre"){var x=el.querySelector(".bq_x");if(!x.hidden&&OUVERT&&OUVERT.k===k){x.hidden=true;OUVERT=null;return;}ouvrirForm(el,k);}
@@ -189,11 +189,11 @@ function clic(e){var b=e.target.closest("button[data-k]");if(!b||!TRESO)return;v
     apres(el,sb.rpc("acrb_banque_annuler",{p_id:m.id}),function(d){return m.statut==="rapproche"?"Rapprochement annulé"+(d.facture_rouverte?" : la facture est rouverte.":"."):"Classement annulé.";});}}
 function validerCertains(b){if(PRET)return;var n=L.filter(function(m){return m.statut==="a_valider"&&m.confiance==="certain";}).length;if(!n)return;
   if(!confirme(b,"Confirmer : valider les "+n+" correspondances certaines"))return;PRET=true;b.disabled=true;dire("Validation en cours…");
-  sb.rpc("acrb_banque_valider",{p_ids:null,p_certains:true}).then(function(x){PRET=false;b.disabled=false;if(x.error){dire("Refusé : "+x.error.message,1);return;}var d=x.data||{},r=d.refuses||[];
+  sb.rpc("acrb_banque_valider",{p_ids:null,p_certains:true}).then(function(x){PRET=false;b.disabled=false;if(x.error){dire("Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}var d=x.data||{},r=d.refuses||[];
     dire(pl(+d.valides||0,"correspondance certaine validée","correspondances certaines validées")+(r.length?" ; "+pl(r.length,"refusée")+" : "+r.slice(0,3).map(function(y){return y.raison;}).join(" · "):"")+".",r.length>0);charger();},
-    function(e){PRET=false;b.disabled=false;dire("Refusé : "+(e&&e.message||e),1);});}
-function actualiser(b){b.disabled=true;dire("Recherche des correspondances…");sb.rpc("acrb_banque_actualiser").then(function(x){b.disabled=false;if(x.error){dire("Refusé : "+x.error.message,1);return;}var d=x.data||{};
-  dire(pl(+d.revus||0,"mouvement revu","mouvements revus")+" : "+pl(+d.a_valider||0,"à valider","à valider")+", dont "+pl(+d.certains||0,"certain")+".");charger();},function(e){b.disabled=false;dire("Refusé : "+(e&&e.message||e),1);});}
+    function(e){PRET=false;b.disabled=false;dire("Refusé : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
+function actualiser(b){b.disabled=true;dire("Recherche des correspondances…");sb.rpc("acrb_banque_actualiser").then(function(x){b.disabled=false;if(x.error){dire("Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}var d=x.data||{};
+  dire(pl(+d.revus||0,"mouvement revu","mouvements revus")+" : "+pl(+d.a_valider||0,"à valider","à valider")+", dont "+pl(+d.certains||0,"certain")+".");charger();},function(e){b.disabled=false;dire("Refusé : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 
 /* ======================= import d'un extrait ======================= */
 function lecture(t){var l=$("bq_lect");if(l){l.hidden=!t;l.textContent=t||"";}}
@@ -211,7 +211,7 @@ function importer(f){if(PRET)return;var fi=$("bq_file");if(!window.BANQUE_LIRE){
         '<p>'+esc(R.erreur||"Le fichier a été lu, mais aucune ligne n’est un mouvement valable.")+'</p>'+listeRejets(rj)+'<p>Téléchargez de préférence le fichier <b>CODA</b> dans votre banque en ligne (rubrique « extraits de compte » ou « export comptable »), sinon l’export CSV des mouvements.</p>',"bad");return;}
     lecture("« "+f.name+" » lu ("+quoi+") : "+pl(R.mouvements.length,"mouvement")+". Envoi à la base…");
     return sb.rpc("acrb_banque_importer",{p:BANQUE_LIRE.charge(R)}).then(function(x){PRET=false;lecture("");if(fi)fi.value="";
-      if(x.error){bilan('<b class="t">Import refusé pour « '+esc(f.name)+' »</b><p>'+esc(absent(x.error)?"Le rapprochement bancaire n’est pas encore installé dans la base (bce/banque.sql).":x.error.message)+'</p><p>Rien n’a été enregistré.</p>',"bad");return;}
+      if(x.error){bilan('<b class="t">Import refusé pour « '+esc(f.name)+' »</b><p>'+esc(absent(x.error)?"Le rapprochement bancaire n’est pas encore installé dans la base (bce/banque.sql).":(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p><p>Rien n’a été enregistré.</p>',"bad");return;}
       var d=x.data||{},n=+d.nouveaux||0,dj=+d.deja||0,nr=+d.rejetes||0,lus=+d.lus||0;
       var phrase=n?pl(n,"nouveau mouvement","nouveaux mouvements")+" : "+pl(+d.certains||0,"correspondance certaine","correspondances certaines")+", "+(+d.a_valider-(+d.certains||0))+" à vérifier, "+pl(+d.a_classer||0,"à classer","à classer")+"."
         :dj?"Aucun nouveau mouvement : les "+pl(dj,"mouvement")+" de ce fichier étaient déjà connus (extrait déjà importé). Rien n’a été doublé."
@@ -219,7 +219,7 @@ function importer(f){if(PRET)return;var fi=$("bq_file");if(!window.BANQUE_LIRE){
       bilan('<b class="t">Extrait « '+esc(f.name)+' » importé'+(quoi?" — "+esc(quoi):"")+'</b><div class="bq_chif"><span>lus <b>'+lus+'</b></span><span class="ok">nouveaux <b>'+n+'</b></span><span>déjà connus <b>'+dj+'</b></span><span class="'+(nr?"no":"")+'">rejetés <b>'+nr+'</b></span>'+(R.solde_cloture!=null?'<span>solde <b>'+esc(eur(R.solde_cloture))+'</b></span>':"")+'</div>'+
         '<p>'+esc(phrase)+'</p>'+listeRejets(d.rejets||rj)+((R.infos||[]).length?'<p>'+R.infos.map(esc).join("<br>")+'</p>':""),!n?(nr?"bad":"warn"):(nr?"warn":""));
       E={onglet:n?"a_valider":"tous",conf:null,imp:null,q:E.q};return charger();});
-  }).catch(function(e){PRET=false;lecture("");if(fi)fi.value="";bilan('<b class="t">Lecture impossible de « '+esc(f.name)+' »</b><p>'+esc(e&&e.message||e)+'</p>',"bad");});}
+  }).catch(function(e){PRET=false;lecture("");if(fi)fi.value="";bilan('<b class="t">Lecture impossible de « '+esc(f.name)+' »</b><p>'+esc(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e)+'</p>',"bad");});}
 
 /* ======================= journal de banque (CSV) ======================= */
 function cellule(v){v=v==null?"":String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}

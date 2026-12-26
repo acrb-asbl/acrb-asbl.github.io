@@ -5,7 +5,7 @@
 (function(){
   if(window.SIGNALER)return;
   var SB="https://movoukcjirtjnqjgwndw.supabase.co",CLE="sb_publishable_jVXX4nAfC5F0wzj_FedaAQ_WhzzN_O6",JS=[];
-  window.addEventListener("error",function(e){if(JS.length<8)JS.push(String(e.message||"erreur")+(e.filename?" @ "+e.filename.split("/").pop()+":"+e.lineno:""));});
+  window.addEventListener("error",function(e){if(JS.length<8)JS.push(String((self.ACRB_DS?ACRB_DS.h(e):e.message)||"erreur")+(e.filename?" @ "+e.filename.split("/").pop()+":"+e.lineno:""));});
   window.addEventListener("unhandledrejection",function(e){if(JS.length<8)JS.push("promesse : "+String(e.reason&&e.reason.message||e.reason||""));});
   function jeton(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var t=JSON.parse(localStorage.getItem(k));if(t&&t.access_token&&(!t.expires_at||t.expires_at*1000>Date.now()))return t;}}}catch(e){}return null;}
   function ecran(){var a=document.querySelector(".nv .r1 a.on"),b=document.querySelector(".nv .r2 a.on");return a?(a.textContent.replace(/\s*\d+$/,"").trim()+(b?" › "+b.textContent.trim():"")):"";}
@@ -15,7 +15,7 @@
     '#sg_pan{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:62;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;border:1px solid #ddd;border-top:4px solid #c99a3a;border-radius:10px;padding:14px;box-shadow:0 10px 32px rgba(0,0,0,.25);font:15px/1.4 "Source Sans 3","Segoe UI",Arial,sans-serif;color:#1d1a16;box-sizing:border-box}'+
     'html.sg_ouvert body{padding-bottom:var(--sg-h,45vh)!important}@media (max-width:600px){#sg_pan{left:8px;right:8px;width:auto;max-height:46vh}#sg_pan p{display:none}#sg_pan textarea{min-height:64px;height:64px}}#sg_pan h3{margin:0 0 4px;font:800 17px "Libre Franklin","Segoe UI",Arial,sans-serif}#sg_pan p{margin:0 0 10px;font-size:14px;color:#5f5a52}'+
     '#sg_pan textarea,#sg_pan input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c6c1b8;border-radius:6px;font:16px "Source Sans 3","Segoe UI",Arial,sans-serif;margin:0 0 8px;min-height:44px}#sg_pan textarea{min-height:110px;resize:vertical}'+
-    '#sg_pan .sg_r{display:flex;gap:8px;flex-wrap:wrap}#sg_pan .sg_r button{min-height:42px;padding:10px 14px;border-radius:6px;border:1px solid #1d1a16;background:#1d1a16;color:#fff;font:700 15px "Libre Franklin","Segoe UI",Arial,sans-serif;cursor:pointer}#sg_pan .sg_r button.o{background:#fff;color:#1d1a16}'+
+    '#sg_pan .sg_r{display:flex;gap:8px;flex-wrap:wrap}#sg_pan .sg_r button{min-height:44px;padding:10px 14px;border-radius:6px;border:1px solid #1d1a16;background:#1d1a16;color:#fff;font:700 15px "Libre Franklin","Segoe UI",Arial,sans-serif;cursor:pointer}#sg_pan .sg_r button.o{background:#fff;color:#1d1a16}'+
     '#sg_ok{margin-top:8px;font-size:14.5px;font-weight:600}#sg_ok.ok{color:#1f7a45}#sg_ok.bad{color:#b23a2b}.sg_place{height:60px}#sg_pan.sg_inline{position:relative;left:auto;bottom:auto;width:auto;max-width:560px;margin:10px auto;box-shadow:none;z-index:1}#sg_btn.sg_dock{position:static;width:34px;height:34px;min-height:34px;padding:0;justify-content:center;box-shadow:none;flex:none;font-size:15px}#sg_btn.sg_dock .sg_t{display:none}@media print{#sg_btn,#sg_pan,.sg_place{display:none}}';
   function $(i){return document.getElementById(i);}
   var TX={fr:["⚠ Signaler une erreur","Vous voyez quelque chose qui ne marche pas ou qui s’affiche mal sur cette page ? Dites-le ici : l’erreur est vérifiée automatiquement puis corrigée."],

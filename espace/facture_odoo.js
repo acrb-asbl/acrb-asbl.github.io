@@ -15,10 +15,10 @@ var TXT=[17/255,24/255,39/255],ROUGE=[175/255,64/255,87/255],GRIS=[95/255,99/255
 var W=595.28,H=841.89,G=26.2,D=569.2,CX=343.0,S=10.24,LH=15.36,ASC=0.786;
 var T={fr:{fac:"Facture",nc:"Avoir",brouillon:"Facture brouillon",dfac:"Date de facturation",ech:"Date d'échéance",src:"Source",ref:"Référence",desc:"Description",qte:"Quantité",pu:"Prix unitaire",tx:"Taxes",mt:"Montant",
     ht:"Montant hors taxes",tva:"TVA 0%",tot:"Total",lettres:"Montant total en toutes lettres :",cond:"Conditions de paiement : ",jours:" jours",imm:"Paiement immédiat",comm:"Communication de paiement : ",cpt:"sur ce compte : ",
-    qr:["Scanner le code QR avec","votre application bancaire"],paye:"Payé le ",du:"Montant dû",page:"Page ",sur:" / ",pays:{BE:"Belgique",FR:"France",NL:"Pays-Bas",LU:"Luxembourg",DE:"Allemagne"},tvaL:"TVA: ",bceL:"N° d'entreprise : ",payeS:"Payé",dupT:"DUPLICATA",dup:"Duplicata établi le {d} par la plateforme de l'ACRB d'après les données de la facture {n} émise dans Odoo. Le document d'origine fait foi.",mail:"Mail: "},
+    qr:["Scanner le code QR avec","votre application bancaire"],paye:"Payé le ",du:"Montant dû",page:"Page ",sur:" / ",pays:{BE:"Belgique",FR:"France",NL:"Pays-Bas",LU:"Luxembourg",DE:"Allemagne"},tvaL:"TVA: ",bceL:"N° d'entreprise : ",cliBce:"N° d'entreprise (TVA) : ",sansAdr:"Adresse du client non renseignée",incAdr:"Adresse du client incomplète (code postal ou commune manquant)",sansBce:"N° d'entreprise du client non renseigné",payeS:"Payé",dupT:"DUPLICATA",dup:"Duplicata établi le {d} par la plateforme de l'ACRB d'après les données de la facture {n} émise dans Odoo. Le document d'origine fait foi.",mail:"Mail: "},
   nl:{fac:"Factuur",nc:"Creditnota",brouillon:"Conceptfactuur",dfac:"Factuurdatum",ech:"Vervaldatum",src:"Bron",ref:"Referentie",desc:"Omschrijving",qte:"Hoeveelheid",pu:"Eenheidsprijs",tx:"Btw",mt:"Bedrag",
     ht:"Bedrag excl. btw",tva:"Btw 0%",tot:"Totaal",lettres:"Totaalbedrag in letters :",cond:"Betalingsvoorwaarden : ",jours:" dagen",imm:"Onmiddellijke betaling",comm:"Betaalreferentie : ",cpt:"op deze rekening : ",
-    qr:["Scan de QR-code met","uw bankapp"],paye:"Betaald op ",du:"Verschuldigd bedrag",page:"Pagina ",sur:" / ",pays:{BE:"België",FR:"Frankrijk",NL:"Nederland",LU:"Luxemburg",DE:"Duitsland"},tvaL:"Btw: ",bceL:"Ondernemingsnummer : ",payeS:"Betaald",dupT:"DUPLICAAT",dup:"Duplicaat opgemaakt op {d} door het platform van de ACRB op basis van de gegevens van factuur {n} uitgegeven in Odoo. Het originele document is rechtsgeldig.",mail:"Mail: "}};
+    qr:["Scan de QR-code met","uw bankapp"],paye:"Betaald op ",du:"Verschuldigd bedrag",page:"Pagina ",sur:" / ",pays:{BE:"België",FR:"Frankrijk",NL:"Nederland",LU:"Luxemburg",DE:"Duitsland"},tvaL:"Btw: ",bceL:"Ondernemingsnummer : ",cliBce:"Ondernemingsnummer (btw) : ",sansAdr:"Adres van de klant niet ingevuld",incAdr:"Adres van de klant onvolledig (postcode of gemeente ontbreekt)",sansBce:"Ondernemingsnummer van de klant niet ingevuld",payeS:"Betaald",dupT:"DUPLICAAT",dup:"Duplicaat opgemaakt op {d} door het platform van de ACRB op basis van de gegevens van factuur {n} uitgegeven in Odoo. Het originele document is rechtsgeldig.",mail:"Mail: "}};
 
 /* ---------- montant en toutes lettres (comme num2words d'Odoo, mots en capitales initiales) ---------- */
 var U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"],DZ={20:"vingt",30:"trente",40:"quarante",50:"cinquante",60:"soixante"};
@@ -42,6 +42,10 @@ function nb(n){return (Number(n)||0).toLocaleString("fr-BE",{minimumFractionDigi
 function eur(n){return nb(n)+" €";}
 function q2(n){return nb(n);}
 function jours(a,b){if(!a||!b)return null;var x=new Date(String(a).slice(0,10)+"T00:00:00Z"),y=new Date(String(b).slice(0,10)+"T00:00:00Z");return Math.round((y-x)/864e5);}
+/* ce qui manque à la fiche du client pour une facture en règle (art. 5 de l'AR n° 1 sur la TVA : nom, adresse et, si le client est assujetti,
+   son numéro de TVA ; à confirmer par l'expert-comptable). adresse : rue ET (code postal ou commune) ; bce : 9 ou 10 chiffres. */
+function manques(c){c=c||{};var n=String(c.bce||c.tva||"").replace(/\D/g,"");
+  return {adresse:!((c.rue||c.adresse)&&(c.cp||c.commune)),bce:!(n.length===9||n.length===10)};}
 function tvaFmt(b){var c=String(b||"").replace(/\D/g,"");if(c.length===9)c="0"+c;return c?"BE"+c:"";}
 
 /* ---------- chargement ---------- */
@@ -75,10 +79,15 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   var sg=String(a.siege||"").split(/,\s*/);ecr(a.abr,G,95.8);ecr(sg[0]||"",G,111.2);ecr(sg.slice(1).join(", "),G,126.5);
   var nonAssuj=/non assujetti|niet btw-plichtig/i.test(f.mention_tva||"");ecr(nonAssuj?t.bceL+(a.num||""):t.tvaL+tvaFmt(a.num),G,167.5);ecr(t.mail+(a.courriel||""),G,193.1);
   /* client (colonne de droite) */
+  /* demande du 26/12/2026 (Karim : « une facture sans n° de TVA, non adressée au client ») : adresse et n° d'entreprise du client
+     seulement tels qu'ils sont en base ; sinon une mention explicite, jamais une adresse déduite ni un champ muet */
   var c=f.client||{},cl=[c.nom||f.nom||""];var rue=c.rue||c.adresse||"";if(rue)cl.push(rue);var lc=[c.cp,c.commune].filter(Boolean).join(" ");if(lc)cl.push(lc);
-  cl.push(t.pays[(c.pays||"BE").toUpperCase()]||c.pays||"");
+  var mq=manques(c);
+  if(!mq.adresse||rue||lc)cl.push(t.pays[(c.pays||"BE").toUpperCase()]||c.pays||"");
   var ty=177.5;cl.forEach(function(l,i){coupe(l,FM,S,D-CX).forEach(function(x){ecr(x,CX,ty);ty+=i===0?14.1:12.8;});});
-  if(c.bce||c.tva)ecr(t.tvaL+tvaFmt(c.bce||c.tva),CX,Math.max(241.5,ty+11.5));
+  if(mq.adresse){coupe(rue||lc?t.incAdr:t.sansAdr,FI,S,D-CX).forEach(function(x){ecr(x,CX,ty,{f:FI,c:GRIS});ty+=12.8;});}
+  if(!mq.bce)ecr(t.cliBce+tvaFmt(c.bce||c.tva),CX,Math.max(241.5,ty+(ty>232?3:11.5)));
+  else ecr(t.sansBce,CX,Math.max(241.5,ty+(ty>232?3:11.5)),{f:FI,c:GRIS});
   /* titre et dates */
   ecr(titre,G,273.2,{s:20.48,c:ROUGE});
   if(o.duplicata){var dup=t.dup.replace("{n}",f.numero||"").replace("{d}",d2(new Date().toISOString()));ecr(t.dupT,D,279.5,{f:FB,c:ROUGE,droite:true});var dl=coupe(dup,FI,8.32,D-G),dy=744-dl.length*10.5;dl.forEach(function(x){ecr(x,G,dy,{f:FI,s:8.32,c:GRIS});dy+=10.5;});}
@@ -118,5 +127,5 @@ async function pdf(f,o){o=o||{};var lg=T[o.langue]?o.langue:"fr",t=T[lg],L=windo
   /* pagination */
   pages.forEach(function(p,i){page=p;ecr(t.page+(i+1)+t.sur+pages.length,D,761.2,{c:GRIS,droite:true});});
   return new Blob([await doc.save()],{type:"application/pdf"});}
-window.FACTODOO={pdf:pdf,lettres:lettres};
+window.FACTODOO={pdf:pdf,lettres:lettres,manques:manques};
 })();

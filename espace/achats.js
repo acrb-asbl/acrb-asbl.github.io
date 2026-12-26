@@ -80,7 +80,7 @@ function poser(){if(!$("ah_style")){var st=document.createElement("style");st.id
 
 /* ======================= données ======================= */
 function charger(){return sb.rpc("acrb_achats_liste").then(function(x){
-    if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le module des achats n’est pas encore installé dans la base : il manque bce/peppol_achats.sql.":"Liste des achats indisponible : "+x.error.message);return;}
+    if(x.error){ABS=absent(x.error);L=[];dessiner(ABS?"Le module des achats n’est pas encore installé dans la base : il manque bce/peppol_achats.sql.":"Liste des achats indisponible : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}
     var d=x.data||{};ABS=false;L=d.achats||[];TRESO=!!d.tresorier;RELEVE=d.releve||null;dessiner();suivre();});}
 function filtre(a){if(!E.q)return true;var q=E.q.toLowerCase().trim(),t=[a.fournisseur_nom,a.numero,a.fournisseur_tva,a.fournisseur_bce,a.communication,String(a.montant_ttc).replace(".",","),a.montant_ttc].join(" ").toLowerCase();return t.indexOf(q)>=0;}
 function somme(T){return T.reduce(function(s,a){return s+(+a.montant_ttc||0);},0);}
@@ -107,10 +107,10 @@ function relever(){var b=$("ah_releve");if(PRET)return;PRET=true;b.disabled=true
   var fin=function(t,bad){PRET=false;b.disabled=false;dire(t,bad);};
   if(!sb.functions||!sb.functions.invoke){fin("Relève indisponible sur cet appareil.",1);return;}
   sb.functions.invoke("acrb-peppol-recu",{body:{action:"relever"}}).then(function(x){var d=x&&x.data;
-    if(x&&x.error&&!d){var c=x.error.context;if(c&&c.json)return c.json().then(function(j){fin(j&&(j.erreur||j.message)||"Relève impossible pour l’instant.",1);},function(){fin("Relève impossible pour l’instant.",1);});fin("Relève impossible pour l’instant : "+(x.error.message||""),1);return;}
+    if(x&&x.error&&!d){var c=x.error.context;if(c&&c.json)return c.json().then(function(j){fin(j&&(j.erreur||j.message)||"Relève impossible pour l’instant.",1);},function(){fin("Relève impossible pour l’instant.",1);});fin("Relève impossible pour l’instant : "+((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)||""),1);return;}
     if(d&&d.relie===false){fin(d.message||"Point d’accès Peppol pas encore relié.",1);return;}
     if(!d||!d.ok){fin((d&&d.erreur)||"Relève impossible pour l’instant.",1);return;}
-    fin("Relève faite : "+pl(+d.nouveaux||0,"nouvelle facture","nouvelles factures")+(d.echecs?", "+pl(d.echecs,"pièce")+" à réessayer au passage suivant":"")+(d.reste?", "+d.reste+" de plus au passage suivant":"")+".");charger();},function(e){fin("Relève impossible : "+(e&&e.message||e),1);});}
+    fin("Relève faite : "+pl(+d.nouveaux||0,"nouvelle facture","nouvelles factures")+(d.echecs?", "+pl(d.echecs,"pièce")+" à réessayer au passage suivant":"")+(d.reste?", "+d.reste+" de plus au passage suivant":"")+".");charger();},function(e){fin("Relève impossible : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 
 /* ======================= fiche ======================= */
 function aller(h){if(location.hash===h)return;try{history.pushState(null,"",location.pathname+location.search+h);}catch(e){location.hash=h;return;}if(window.ESPNAV)ESPNAV.rendre();}
@@ -159,10 +159,10 @@ function fdire(t,bad){var m=$("ah_fmsg");if(m){m.textContent=t||"";m.className="
 function confirme(btn,txt){if(btn.dataset.pret){delete btn.dataset.pret;return true;}btn.dataset.pret="1";btn.dataset.lib=btn.textContent;btn.textContent=txt;setTimeout(function(){if(btn.dataset.pret){delete btn.dataset.pret;btn.textContent=btn.dataset.lib;}},8000);return false;}
 function changer(a,statut,note,date,btn){btn.disabled=true;fdire("Enregistrement…");
   sb.rpc("acrb_achat_statut",{p_id:a.id,p_statut:statut,p_note:note||null,p_paye_le:date||null}).then(function(x){btn.disabled=false;
-    if(x.error){fdire("Refusé : "+x.error.message,1);return;}var n=x.data||{};for(var i=0;i<L.length;i++)if(L[i].id===a.id){L[i]=Object.assign({},L[i],n);a=L[i];}
+    if(x.error){fdire("Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}var n=x.data||{};for(var i=0;i<L.length;i++)if(L[i].id===a.id){L[i]=Object.assign({},L[i],n);a=L[i];}
     dessiner();rendreFiche(a);fdire("Enregistré : "+(ETAT[a.statut]||a.statut).toLowerCase()+".");
     Promise.all([lien(a.pdf_path),lien(a.xml_path)]).then(function(u){var pa=$("ah_lpdf"),xa=$("ah_lxml"),fr=$("ah_pdf");if(pa&&u[0]){pa.href=u[0];pa.classList.remove("off");pa.removeAttribute("aria-disabled");}if(xa&&u[1]){xa.href=u[1];xa.classList.remove("off");xa.removeAttribute("aria-disabled");}if(fr&&u[0]&&window.innerWidth>900)fr.src=u[0];});},
-    function(e){btn.disabled=false;fdire("Refusé : "+(e&&e.message||e),1);});}
+    function(e){btn.disabled=false;fdire("Refusé : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 function clicFiche(e){if(e.target.closest("#ah_x")){fermer();return;}var b=e.target.closest("button[data-k]");if(!b)return;var a=trouve(OUV);if(!a)return;var k=b.dataset.k;
   if(k==="valider")changer(a,"validee",null,null,b);
   else if(k==="rouvrir")changer(a,"a_verifier",null,null,b);

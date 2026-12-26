@@ -78,7 +78,7 @@ function commercant(boite,sb,opt){opt=opt||{};style();boite.classList.add("cat")
         charger().then(function(){msg(boite.querySelector('[data-mag="'+m.id+'"] .ct_msg'),true,t);});});}
     z.querySelector('[data-k="connecter"]').onclick=function(){var v=inp.value.trim();if(!v){msg(zm,false,"Indiquez l’adresse de votre boutique en ligne.");inp.focus();return;}apercu(this,v);};
     if(!co)return;
-    var bp=z.querySelector('[data-k="pub"]');if(bp)bp.onclick=function(){bp.disabled=true;sb.rpc("acrb_catalogue_publier",{p_magasin:m.id,p_publier:true}).then(function(x){bp.disabled=false;if(x.error){msg(zm,false,"Publication impossible : "+String(x.error.message||"").replace(/^.*?: /,""));return;}charger();});};
+    var bp=z.querySelector('[data-k="pub"]');if(bp)bp.onclick=function(){bp.disabled=true;sb.rpc("acrb_catalogue_publier",{p_magasin:m.id,p_publier:true}).then(function(x){bp.disabled=false;if(x.error){msg(zm,false,"Publication impossible : "+String((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)||"").replace(/^.*?: /,""));return;}charger();});};
     var bd=z.querySelector('[data-k="depub"]');if(bd)deux(bd,"Toucher encore pour retirer",function(){bd.disabled=true;sb.rpc("acrb_catalogue_publier",{p_magasin:m.id,p_publier:false}).then(function(x){bd.disabled=false;if(x.error){msg(zm,false,"Impossible de retirer pour le moment.");return;}charger();});});
     z.querySelector('[data-k="relire"]').onclick=function(){apercu(this,c.url);};
     z.querySelector('[data-k="changer"]').onclick=function(){form.hidden=false;inp.focus();inp.select();};

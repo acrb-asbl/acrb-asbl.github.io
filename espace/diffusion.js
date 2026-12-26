@@ -19,10 +19,10 @@ var CSS='.df_k{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.df_k span{font:
  '.df_msg{font-size:14px;font-weight:600;margin-top:6px}.df_msg.ok{color:#1f8a4c}.df_msg.bad{color:#b23a2b}.df_box .btn{margin:6px 6px 0 0}'+
  '@media(max-width:700px){.df_add{grid-template-columns:1fr}.df_c{grid-template-columns:1fr}}';
 function msg(t,k){var e=$("df_msg");if(e){e.className="df_msg"+(k?" "+k:"");e.textContent=t||"";}}
-function err(x){return (x&&x.error&&x.error.message)||"";}
+function err(x){return (x&&x.error&&(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))||"";}
 function nomG(id){var g=(E.groupes||[]).filter(function(x){return x.id===id;})[0];return g?g.nom:"groupe "+id;}
 function estValideur(){var m=E.moi;return (E.valideurs||[]).some(function(v){return v.email===m;});}
-function charger(){return sb.rpc("acrb_diff_etat").then(function(x){if(x.error){$("df_box").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}E=x.data;rendre();});}
+function charger(){return sb.rpc("acrb_diff_etat").then(function(x){if(x.error){$("df_box").innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}E=x.data;rendre();});}
 function rendre(){var b=$("df_box");var nv=(E.valideurs||[]).length;
   var h='<div class="df_k">'+(E.groupes||[]).map(function(g){return '<span'+(g.nb?'':' class="w"')+'>'+esc(g.nom)+' : '+g.nb+'</span>';}).join("")+
    '<span class="'+(nv>=2?"ok":"ko")+'">'+(nv>=2?"Valideurs : "+E.valideurs.map(function(v){return esc(v.nom||v.email);}).join(" et "):"Deux valideurs à régler dans la newsletter")+'</span></div>';
@@ -65,16 +65,16 @@ function groupe(g){var cs=g.contacts||[];
 function choisis(){return Array.prototype.map.call(document.querySelectorAll("#df_gs input:checked"),function(i){return +i.value;});}
 var tm;function majTotal(){var g=choisis(),t=$("df_total"),ton=$("df_ton");
   ton.innerHTML=(E.groupes||[]).filter(function(x){return g.indexOf(x.id)>=0&&x.contexte;}).map(function(x){return '<div class="df_ton"><b>'+esc(x.nom)+' :</b> '+esc(x.contexte)+'</div>';}).join("");
-  if(!g.length){t.textContent="Aucun groupe choisi";return;}clearTimeout(tm);tm=setTimeout(function(){sb.rpc("acrb_diff_compter",{p_groupes:g}).then(function(x){t.textContent=x.error?x.error.message:x.data+" destinataire(s), sans doublon";});},250);}
-function enregistrer(){var f=$("df_form");return sb.rpc("acrb_diff_enregistrer",{p_id:edit?edit.id:null,p_groupes:choisis(),p_sujet:f.sujet.value,p_corps:f.corps.value}).then(function(x){if(x.error)throw new Error(x.error.message);return x.data;});}
+  if(!g.length){t.textContent="Aucun groupe choisi";return;}clearTimeout(tm);tm=setTimeout(function(){sb.rpc("acrb_diff_compter",{p_groupes:g}).then(function(x){t.textContent=x.error?(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message):x.data+" destinataire(s), sans doublon";});},250);}
+function enregistrer(){var f=$("df_form");return sb.rpc("acrb_diff_enregistrer",{p_id:edit?edit.id:null,p_groupes:choisis(),p_sujet:f.sujet.value,p_corps:f.corps.value}).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return x.data;});}
 function lier(){
   $("df_gs").addEventListener("change",majTotal);
-  $("df_save").onclick=function(){enregistrer().then(function(id){edit=null;return charger().then(function(){msg("Brouillon enregistré.","ok");});}).catch(function(e){msg(e.message,"bad");});};
+  $("df_save").onclick=function(){enregistrer().then(function(id){edit=null;return charger().then(function(){msg("Brouillon enregistré.","ok");});}).catch(function(e){msg((self.ACRB_DS?ACRB_DS.h(e):e.message),"bad");});};
   if($("df_new"))$("df_new").onclick=function(){edit=null;rendre();};
-  $("df_form").onsubmit=function(e){e.preventDefault();enregistrer().then(function(id){return sb.rpc("acrb_diff_soumettre",{p_id:id});}).then(function(x){if(x.error)throw new Error(x.error.message);edit=null;return charger().then(function(){msg("Soumis aux deux valideurs : "+x.data.nb+" destinataire(s).","ok");});}).catch(function(e){msg(e.message,"bad");charger();});};
-  $("df_ng").onsubmit=function(e){e.preventDefault();var f=e.target;sb.rpc("acrb_diff_groupe_ajouter",{p_nom:f.nom.value,p_description:f.description.value,p_contexte:f.contexte.value}).then(function(x){if(x.error){msg(x.error.message,"bad");return;}charger().then(function(){msg("Groupe créé.","ok");});});};
+  $("df_form").onsubmit=function(e){e.preventDefault();enregistrer().then(function(id){return sb.rpc("acrb_diff_soumettre",{p_id:id});}).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));edit=null;return charger().then(function(){msg("Soumis aux deux valideurs : "+x.data.nb+" destinataire(s).","ok");});}).catch(function(e){msg((self.ACRB_DS?ACRB_DS.h(e):e.message),"bad");charger();});};
+  $("df_ng").onsubmit=function(e){e.preventDefault();var f=e.target;sb.rpc("acrb_diff_groupe_ajouter",{p_nom:f.nom.value,p_description:f.description.value,p_contexte:f.contexte.value}).then(function(x){if(x.error){msg((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}charger().then(function(){msg("Groupe créé.","ok");});});};
   Array.prototype.forEach.call(document.querySelectorAll(".df_add"),function(f){f.onsubmit=function(e){e.preventDefault();
-    sb.rpc("acrb_diff_contact_ajouter",{p_groupe:+f.getAttribute("data-g"),p_nom:f.nom.value,p_organisation:f.organisation.value,p_email:f.email.value,p_langue:f.langue.value,p_note:null}).then(function(x){if(x.error){msg(x.error.message,"bad");return;}charger().then(function(){msg("Adresse ajoutée.","ok");});});};});
+    sb.rpc("acrb_diff_contact_ajouter",{p_groupe:+f.getAttribute("data-g"),p_nom:f.nom.value,p_organisation:f.organisation.value,p_email:f.email.value,p_langue:f.langue.value,p_note:null}).then(function(x){if(x.error){msg((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}charger().then(function(){msg("Adresse ajoutée.","ok");});});};});
   $("df_box").onclick=function(e){var b=e.target.closest("[data-act]");if(!b)return;var id=+b.getAttribute("data-id"),a=b.getAttribute("data-act"),p;
     if(a==="modifier"){edit=(E.messages||[]).filter(function(m){return m.id===id;})[0]||null;rendre();$("df_form").scrollIntoView({behavior:"smooth"});return;}
     if(a==="soumettre")p=sb.rpc("acrb_diff_soumettre",{p_id:id});
@@ -82,7 +82,7 @@ function lier(){
     if(a==="ko"){var mo=$("df_mot"+id);if(!mo||!mo.value.trim()){msg("Écrivez d’abord ce qu’il faut corriger.","bad");if(mo)mo.focus();return;}p=sb.rpc("acrb_diff_decider",{p_id:id,p_ok:false,p_motif:mo.value});}
     if(a==="annuler")p=sb.rpc("acrb_diff_annuler",{p_id:id});
     if(a==="retirer")p=sb.rpc("acrb_diff_contact_retirer",{p_id:id});
-    if(!p)return;b.disabled=true;p.then(function(x){if(x.error){b.disabled=false;msg(x.error.message,"bad");return;}var d=x.data;
+    if(!p)return;b.disabled=true;p.then(function(x){if(x.error){b.disabled=false;msg((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}var d=x.data;
       charger().then(function(){msg(a==="ok"?(d&&d.statut==="valide"?"Validé 2 sur 2 : "+d.nb+" courriel(s) dans la file d’envoi.":"Votre validation est notée ; le second valideur doit encore valider."):a==="ko"?"Renvoyé à l’auteur pour correction.":a==="soumettre"?"Soumis aux deux valideurs.":a==="annuler"?"Message abandonné.":"Adresse retirée.","ok");});});};}
 window.DIFFUSION={init:function(s){sb=s;if(!$("df_style")){var st=document.createElement("style");st.id="df_style";st.textContent=CSS;document.head.appendChild(st);}return charger();}};
 })();

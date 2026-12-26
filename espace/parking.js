@@ -26,7 +26,7 @@ function style(){if(document.getElementById("pk_css"))return;var s=document.crea
 function alerte(z,m,ok){if(z)z.innerHTML='<div class="'+(ok?"ok":"ko")+'" role="'+(ok?"status":"alert")+'">'+esc(m)+'</div>';}
 /* confirmation au second toucher : pas de fenêtre du navigateur */
 function sur(b,t){if(b.dataset.sur==="1")return true;b.dataset.sur="1";b.textContent=t;return false;}
-function appel(sb,fn,args,bt,z,apres){if(bt)bt.disabled=true;return sb.rpc(fn,args).then(function(x){if(bt)bt.disabled=false;if(x.error){alerte(z,x.error.message);return;}apres(x.data);},function(){if(bt)bt.disabled=false;alerte(z,"Réseau indisponible : réessayez.");});}
+function appel(sb,fn,args,bt,z,apres){if(bt)bt.disabled=true;return sb.rpc(fn,args).then(function(x){if(bt)bt.disabled=false;if(x.error){alerte(z,(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}apres(x.data);},function(){if(bt)bt.disabled=false;alerte(z,"Réseau indisponible : réessayez.");});}
 function st(s){var x=STC[s]||[s,""];return '<span class="st '+x[1]+'">'+x[0]+'</span>';}
 
 /* ---------------------------------------------------------------- espace commerçant */
@@ -118,7 +118,7 @@ function lier(z,D,m){var sb=C.sb,msg=z.querySelector("[data-msg]");
 /* ---------------------------------------------------------------- Gestion de l'ACRB */
 function gestion(el,sb,msg){style();el.classList.add("pk");
   return sb.rpc("acrb_parking_suivi").then(function(x){
-    if(x.error||!x.data||!x.data.pilote){el.innerHTML='<p class="soon">'+esc(x.error?x.error.message:"Le module n’est pas encore installé.")+'</p>';return;}
+    if(x.error||!x.data||!x.data.pilote){el.innerHTML='<p class="soon">'+esc(x.error?(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message):"Le module n’est pas encore installé.")+'</p>';return;}
     var d=x.data,p=d.pilote,b=d.bons,w=d.peut_regler,pct=p.plafond_acrb?Math.min(100,100*(+b.acrb_consommee)/p.plafond_acrb):0;
     var choisi=(d.engagements||[]).filter(function(e){return e.id===p.engagement_id;})[0];
     el.innerHTML=(msg?'<div class="ok" role="status">'+esc(msg)+'</div>':'')+
@@ -158,7 +158,7 @@ function gestion(el,sb,msg){style();el.classList.add("pk");
 /* ---------------------------------------------------------------- Interparking */
 function fournisseur(el,sb,msg){style();el.classList.add("pk");
   return sb.rpc("acrb_parking_fourn_etat").then(function(x){
-    if(x.error||!x.data||!x.data.titres){el.innerHTML='<div class="ko" role="alert">'+esc(x.error?x.error.message:"Le module n’est pas encore installé.")+'</div>';return;}
+    if(x.error||!x.data||!x.data.titres){el.innerHTML='<div class="ko" role="alert">'+esc(x.error?(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message):"Le module n’est pas encore installé.")+'</div>';return;}
     var d=x.data,T=d.titres,C2=d.commandes,p=d.pilote;
     var tot=C2.filter(function(c){return c.statut==="confirmee";}).reduce(function(a,c){a.q+=c.quantite;a.co+=+c.facturer_commercant;a.ac+=+c.facturer_acrb;a.re+=+c.remise;return a;},{q:0,co:0,ac:0,re:0});
     var opt=T.map(function(t){return '<option value="'+t.id+'">'+esc(t.libelle)+'</option>';}).join("");

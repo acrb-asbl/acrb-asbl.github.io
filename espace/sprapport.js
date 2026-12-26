@@ -30,9 +30,9 @@ function bouton(sb,r){var w=document.createElement("span");w.className="sprap";v
   var s=w.querySelector("select"),bt=w.querySelector("button"),z=w.querySelector(".sprap-z");
   var cur=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0");if(ms.length>1&&ms[0]===cur)s.value=ms[1];   // dernier mois complet d'abord
   bt.onclick=function(){bt.disabled=true;bt.textContent="Préparation…";z.textContent="";
-    moteur().then(function(){return sb.rpc("acrb_sponsoring_rapport",{p_reservation:r.id,p_mois:s.value});}).then(function(x){if(x.error)throw new Error(x.error.message);var d=x.data;
+    moteur().then(function(){return sb.rpc("acrb_sponsoring_rapport",{p_reservation:r.id,p_mois:s.value});}).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));var d=x.data;
       return window.DOCACRB.pdf(blocs(d),"Rapport de diffusion "+(d.enseigne||"")+" "+libMois(d.mois),{reference:"PUB-"+d.id+"-"+d.mois,date:"Bruxelles, "+fd(new Date().toISOString())}).then(function(blob){bt.disabled=false;bt.textContent="Rapport PDF";var hold=document.createElement("div");z.innerHTML="";z.appendChild(hold);window.DOCACRB.actions(hold,blob,"Rapport de diffusion "+(d.enseigne||"")+" "+libMois(d.mois),{});});})
-    .catch(function(e){bt.disabled=false;bt.textContent="Rapport PDF";z.textContent=" Rapport indisponible : "+String(e&&e.message||e).slice(0,140);});};
+    .catch(function(e){bt.disabled=false;bt.textContent="Rapport PDF";z.textContent=" Rapport indisponible : "+String(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e).slice(0,140);});};
   return w;}
 var st=document.createElement("style");st.textContent=".sprap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.sprap select{min-height:40px;padding:6px 8px;font:inherit;max-width:100%}.sprap .btn{margin:0;min-height:40px}.sprap-z{flex-basis:100%;font-size:13.5px}";document.head.appendChild(st);
 window.SPRAPPORT={bouton:bouton,blocs:blocs,moisPossibles:moisPossibles};

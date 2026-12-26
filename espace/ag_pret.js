@@ -61,7 +61,7 @@ function clic(e){
   else if(k==="tout"){var l=box.querySelectorAll("[data-agm]"),v=!box.querySelector("[data-agm]:checked");l.forEach(function(i){i.checked=v;});compter();}
   else if(k==="inscrire"){var ids=[].map.call(box.querySelectorAll("[data-agm]:checked"),function(i){return +i.getAttribute("data-agm");});b.disabled=true;
     sb.rpc("acrb_membres_admettre_lot",{p_decision:+$("ag_dec").value,p_ids:ids}).then(function(x){
-      if(x.error){msgOk=false;msg="Rien n’a été inscrit : "+x.error.message;rendre();return;}
+      if(x.error){msgOk=false;msg="Rien n’a été inscrit : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);rendre();return;}
       msgOk=true;msg=x.data.admis+" admission(s) inscrite(s) au registre ("+x.data.reference+").";ouvert="";charger();});}
 }
 function sync(){

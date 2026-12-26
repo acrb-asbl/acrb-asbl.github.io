@@ -102,7 +102,7 @@ function visible(){return /^#\/finances\/comptes-annuels/.test(location.hash);}
 var TOUR=0;
 function charger(){if(!sb)return;dire("");CHARGE=true;var moi=++TOUR;
   return Promise.all([rpc("acrb_compta_etat",{p_annee:E.an}),rpc("acrb_compta_budget_lire",{p_annee:E.an+1}),rpc("acrb_compta_tresorerie",{p_mois:6}),rpc("acrb_compta_classement")]).then(function(r){if(moi!==TOUR)return;
-    D=r[0];BU=r[1];TR=r[2];CL=r[3];ECR=!!(D&&D.peut_ecrire);dessiner();},function(e){if(moi!==TOUR)return;D=null;var v=$("cp_vue");if(v)v.innerHTML='<div class="cp_vide">'+esc(absent(e)?"Le module des comptes annuels n’est pas encore installé dans la base : il manque bce/comptes_annuels.sql.":"Comptes indisponibles : "+(e.message||e))+'</div>';$("cp_kpi").innerHTML="";$("cp_tabs").innerHTML="";});}
+    D=r[0];BU=r[1];TR=r[2];CL=r[3];ECR=!!(D&&D.peut_ecrire);dessiner();},function(e){if(moi!==TOUR)return;D=null;var v=$("cp_vue");if(v)v.innerHTML='<div class="cp_vide">'+esc(absent(e)?"Le module des comptes annuels n’est pas encore installé dans la base : il manque bce/comptes_annuels.sql.":"Comptes indisponibles : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e))+'</div>';$("cp_kpi").innerHTML="";$("cp_tabs").innerHTML="";});}
 function lignes(f){return ((D&&D.lignes)||[]).filter(f||function(){return true;});}
 
 function dessiner(){if(!D)return;var c=D.controle||{},ko=c.ecart!=null&&+c.ecart!==0;
@@ -229,7 +229,7 @@ function mots(m){m=String(m||"");if(m==="."||m===".*")return "toutes les pièces
 /* ======================= gestes ======================= */
 function val(id){var e=$(id);return e?e.value:"";}
 function ecrire(btn,promesse,ok){if(PRET)return;PRET=true;if(btn)btn.disabled=true;dire("Enregistrement…");
-  promesse.then(function(){PRET=false;if(btn)btn.disabled=false;return charger();}).then(function(){dire(ok);},function(e){PRET=false;if(btn)btn.disabled=false;dire("Non enregistré : "+(e&&e.message||e),1);});}
+  promesse.then(function(){PRET=false;if(btn)btn.disabled=false;return charger();}).then(function(){dire(ok);},function(e){PRET=false;if(btn)btn.disabled=false;dire("Non enregistré : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 function clicVue(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;
   if(a==="pat"){var p={solde_debut:val("cp_solde_debut"),solde_fin_reel:val("cp_solde_fin_reel"),patrimoine:{},droits:{},regles_evaluation:val("cp_regles"),informations:val("cp_infos")};
     ["immeubles","machines","mobilier","stocks","creances_autres","placements","autres_avoirs","dettes_financieres","dettes_fournisseurs_autres","dettes_membres","dettes_fiscales","autres_dettes"].forEach(function(k){p.patrimoine[k]=val("cp_p_"+k);});
@@ -265,7 +265,7 @@ function pieces(cle){OUV=cle;var L,titre;if(/^[RD]\d$/.test(cle)){L=lignes(funct
   h+='<div class="cp_msg" id="cp_pmsg" role="status"></div></div>';var p=$("cp_pan");p.innerHTML=h;p.hidden=false;$("cp_ov").hidden=false;document.documentElement.classList.add("cp_lock");var x=$("cp_x");if(x)x.focus();}
 function fermer(){var p=$("cp_pan");if(!p)return;p.hidden=true;$("cp_ov").hidden=true;document.documentElement.classList.remove("cp_lock");OUV=null;}
 function pdire(t,bad){var m=$("cp_pmsg");if(m){m.textContent=t||"";m.className="cp_msg"+(bad?" bad":"");}}
-function reaff(src,id,rub,exclu,motif){var cle=OUV;pdire("Enregistrement…");rpc("acrb_compta_affecter",{p_source:src,p_id:id,p_rubrique:rub||null,p_exclu:!!exclu,p_motif:motif||null}).then(function(){return charger();}).then(function(){if(cle)pieces(cle);pdire("Classement enregistré : totaux recalculés.");},function(e){pdire("Non enregistré : "+(e&&e.message||e),1);});}
+function reaff(src,id,rub,exclu,motif){var cle=OUV;pdire("Enregistrement…");rpc("acrb_compta_affecter",{p_source:src,p_id:id,p_rubrique:rub||null,p_exclu:!!exclu,p_motif:motif||null}).then(function(){return charger();}).then(function(){if(cle)pieces(cle);pdire("Classement enregistré : totaux recalculés.");},function(e){pdire("Non enregistré : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 function clicPan(e){if(e.target.closest("#cp_x")){fermer();return;}var b=e.target.closest("button[data-x]");if(!b)return;
   if(b.dataset.x==="inclure"){reaff(b.dataset.src,b.dataset.id,null,false,null);return;}
   var m=window.prompt("Pourquoi exclure cette pièce des comptes ? (ex. doublon, argent qui n’est pas passé par l’ACRB)");if(m==null)return;if(m.trim().length<3){pdire("Indiquez le motif de l’exclusion.",1);return;}reaff(b.dataset.src,b.dataset.id,null,true,m.trim());}
@@ -311,7 +311,7 @@ function blocsBudget(){var L=(BU&&BU.lignes)||[],an=BU.annee,B=[];B.push({h:"Bud
   B.push({sig:[["Le trésorier","","Date et signature"],["Le président","","Date et signature"]]});B.push({f:"Budget "+an+" · à présenter à l’assemblée générale"});return B;}
 function faire(btn,lib,nom,blocs){if(!D){dire("Chargez d’abord les comptes.",1);return;}btn.disabled=true;var t=btn.textContent;btn.textContent="Création…";
   moteur().then(function(){return window.DOCACRB.pdf(blocs(),nom,{reference:lib,date:"Bruxelles, "+fmt(auj())});}).then(function(blob){btn.disabled=false;btn.textContent=t;window.__cp_pdf=blob;var z=$("cp_pdfz");z.innerHTML="";var hold=document.createElement("div");z.appendChild(hold);window.DOCACRB.actions(hold,blob,nom,{});dire(nom+" : PDF prêt.");},
-    function(e){btn.disabled=false;btn.textContent=t;dire("PDF impossible : "+(e&&e.message||e),1);});}
+    function(e){btn.disabled=false;btn.textContent=t;dire("PDF impossible : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});}
 function pdfComptes(b){faire(b,"CA-"+E.an,"Comptes annuels "+E.an+" ACRB",blocsComptes);}
 function pdfBudget(b){if(!BU){dire("Budget pas encore chargé.",1);return;}faire(b,"BUD-"+(E.an+1),"Budget "+(E.an+1)+" ACRB",blocsBudget);}
 

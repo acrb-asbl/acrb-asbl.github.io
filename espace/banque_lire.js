@@ -223,7 +223,7 @@ function lireTexte(texte,nom){texte=String(texte).replace(/^﻿/,"");
   var sep=separateur(texte),L=decouper(texte,sep),R=lireLignes(L,nom,"csv");R.separateur=sep==="\t"?"tabulation":sep;return R;}
 function estZip(u8){return u8.length>4&&u8[0]===0x50&&u8[1]===0x4B&&u8[2]===0x03&&u8[3]===0x04;}
 function estOle(u8){return u8.length>8&&u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;}
-var XLSX_URL="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+var XLSX_URL="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
 function chargerXlsx(o){if(o&&o.XLSX)return Promise.resolve(o.XLSX);if(racine.XLSX)return Promise.resolve(racine.XLSX);
   if(typeof document==="undefined")return Promise.reject(new Error("lecteur Excel indisponible"));
   return new Promise(function(ok,ko){var s=document.createElement("script");s.src=XLSX_URL;s.onload=function(){racine.XLSX?ok(racine.XLSX):ko(new Error("lecteur Excel indisponible"));};s.onerror=function(){ko(new Error("le lecteur Excel n’a pas pu être chargé (connexion ?)"));};document.head.appendChild(s);});}
@@ -232,7 +232,7 @@ function lire(octets,nom,o){var u8=octets instanceof Uint8Array?octets:new Uint8
   if(estZip(u8)||estOle(u8)||/\.xlsx?$/i.test(nom||"")){
     return chargerXlsx(o).then(function(X){var wb=X.read(u8,{type:"array",cellDates:false}),f=wb.Sheets[wb.SheetNames[0]];
       var L=X.utils.sheet_to_json(f,{header:1,raw:true,defval:""});var R=lireLignes(L,nom,"excel");R.encodage="Excel";R.feuille=wb.SheetNames[0];if(wb.SheetNames.length>1)R.infos.push("Seule la première feuille (« "+wb.SheetNames[0]+" ») a été lue.");return R;},
-      function(e){return Object.assign(resultatVide("excel",nom),{erreur:"Fichier Excel illisible : "+(e&&e.message||e)+". Enregistrez-le en CSV depuis Excel, ou téléchargez le CODA dans votre banque en ligne."});});}
+      function(e){return Object.assign(resultatVide("excel",nom),{erreur:"Fichier Excel illisible : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||e)+". Enregistrez-le en CSV depuis Excel, ou téléchargez le CODA dans votre banque en ligne."});});}
   var d=decoder(u8),R=lireTexte(d.texte,nom);R.encodage=d.encodage;return Promise.resolve(R);}
 
 /* ce qui part à la base (acrb_banque_importer) : le fichier résumé et ses mouvements ; rien d'autre */

@@ -548,7 +548,7 @@ function lireCamt(texte, nom) {
     out.rejets.push({
       ligne: 0,
       raison: "xml illisible",
-      texte: e && e.message ? String(e.message) : String(e)
+      texte: e && (self.ACRB_DS?ACRB_DS.h(e):e.message) ? String((self.ACRB_DS?ACRB_DS.h(e):e.message)) : String(e)
     });
     return out;
   }

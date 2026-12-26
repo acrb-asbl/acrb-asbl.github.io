@@ -27,7 +27,7 @@
 
   /* ---------- 1. Signalements ---------- */
   var SG_ET={nouveau:["À traiter","warn"],corrige:["Corrigé","ok"],sans_suite:["Sans suite",""]};
-  function sgCharger(){sb.rpc("acrb_signalements_liste",{p_etat:null}).then(function(x){var b=$("sg_box");if(!b)return;if(x.error){b.innerHTML='<p class="soon">Liste indisponible : '+esc(x.error.message)+'</p>';return;}
+  function sgCharger(){sb.rpc("acrb_signalements_liste",{p_etat:null}).then(function(x){var b=$("sg_box");if(!b)return;if(x.error){b.innerHTML='<p class="soon">Liste indisponible : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}
     var d=obj(x.data);SG.l=arr(d.lignes);SG.c=obj(d.compte);sgDessiner();});}
   function sgDessiner(apres){var b=$("sg_box");if(!b)return;var c=SG.c,n=+c.nouveau||0;badge("c_sig",n);
     var F=[["nouveau","À traiter",n,"Les signalements qui attendent une décision."],["corrige","Corrigés",+c.corrige||0,"Les signalements dont la fiche a été corrigée."],["sans_suite","Sans suite",+c.sans_suite||0,"Les signalements classés sans suite, avec leur motif."],["","Tous",+c.total||SG.l.length,"Tous les signalements, traités ou non."]];
@@ -58,7 +58,7 @@
     var f=row.querySelector(".edit");f.m.focus();f.querySelector("[data-x]").onclick=function(){f.remove();};
     f.onsubmit=function(e){e.preventDefault();var m=f.m.value.trim();if(!m){f.m.focus();return;}sgTraiter(row,id,"sans_suite",m,f.querySelector("[type=submit]"));};}
   function sgTraiter(row,id,etat,motif,btn){if(btn)btn.disabled=true;
-    sb.rpc("acrb_signalement_traiter",{p_id:id,p_etat:etat,p_motif:motif}).then(function(x){if(x.error){if(btn)btn.disabled=false;note(row,"Non enregistré : "+x.error.message,true);return;}
+    sb.rpc("acrb_signalement_traiter",{p_id:id,p_etat:etat,p_motif:motif}).then(function(x){if(x.error){if(btn)btn.disabled=false;note(row,"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),true);return;}
       if(window.DEMANDES&&DEMANDES.recharger)DEMANDES.recharger();var d=obj(x.data);if(d.lignes){SG.l=arr(d.lignes);SG.c=obj(d.compte);}else{SG.l.forEach(function(s){if(String(s.id)===id){s.etat=etat;s.motif_traitement=motif;s.traite_le=etat==="nouveau"?null:new Date().toISOString();}});}
       sgDessiner([id,etat==="corrige"?"✓ Enregistré : marqué « Corrigé ».":etat==="sans_suite"?"✓ Enregistré : classé « Sans suite ».":"✓ Remis dans « À traiter »."]);});}
   function versFiche(s){location.hash="#/commercants/fiches";setTimeout(function(){var q=$("fq"),f=$("fichesq");if(!q||!f)return;q.value=s.enseigne||s.bce||"";if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true}));q.focus();},120);}
@@ -66,7 +66,7 @@
   /* ---------- 2. Inscrits aux nouvelles ---------- */
   var SRC={acrb:"Site de l’association",shopping:"Shopping Brabant"},PROF={client:"Client / visiteur",partenaire:"Partenaire",commercant:"Commerçant",riverain:"Riverain",presse:"Presse"};
   function abEtat(a){return a.efface_le?"efface":a.desabonne_le?"desinscrit":"inscrit";}
-  function abCharger(q){sb.rpc("acrb_abonnes_liste",{p_q:q||null}).then(function(x){var b=$("ab_list");if(x.error){if(b)b.innerHTML='<p class="soon">Liste indisponible : '+esc(x.error.message)+'</p>';return;}
+  function abCharger(q){sb.rpc("acrb_abonnes_liste",{p_q:q||null}).then(function(x){var b=$("ab_list");if(x.error){if(b)b.innerHTML='<p class="soon">Liste indisponible : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}
     var d=obj(x.data);AB.l=arr(d.lignes);AB.c=obj(d.compte);abDessiner();});}
   function abVus(){return AB.l.filter(function(a){return AB.vue==="tous"||abEtat(a)===AB.vue||(AB.vue==="desinscrit"&&abEtat(a)==="efface");});}
   /* cadrans cliquables (signalement 9 du 05/12) : chaque chiffre ouvre la liste qu’il compte ; second clic = tout */
@@ -89,7 +89,7 @@
   function abConfirmer(row,id,eff){var o=row.querySelector(".edit");if(o)o.remove();
     row.insertAdjacentHTML("beforeend",'<div class="edit su_e"><span class="soon" style="margin:0;align-self:center">'+(eff?"Effacer définitivement l’adresse et le nom ? À faire seulement si la personne l’a demandé.":"Désinscrire cette personne des nouvelles ?")+'</span><button type="button" class="d" data-x data-aide="Referme sans rien changer.">Annuler</button><button type="button" class="p" data-ok data-aide="'+(eff?"Efface l’adresse et le nom de cette personne (empreinte gardée pour la preuve).":"Confirme la désinscription, à votre nom et à l’heure.")+'">'+(eff?"Oui, effacer":"Oui, désinscrire")+'</button></div>');
     var f=row.querySelector(".edit");f.querySelector("[data-x]").onclick=function(){f.remove();};
-    f.querySelector("[data-ok]").onclick=function(){var btn=this;btn.disabled=true;sb.rpc("acrb_abonne_desinscrire",{p_id:id,p_effacer:!!eff}).then(function(x){if(x.error){btn.disabled=false;note(row,"Non enregistré : "+x.error.message,true);return;}
+    f.querySelector("[data-ok]").onclick=function(){var btn=this;btn.disabled=true;sb.rpc("acrb_abonne_desinscrire",{p_id:id,p_effacer:!!eff}).then(function(x){if(x.error){btn.disabled=false;note(row,"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),true);return;}
       var d=obj(x.data);if(d.compte)AB.c=obj(d.compte);if(AB.q){abCharger(AB.q);return;}AB.l=d.lignes?arr(d.lignes):AB.l;if(AB.vue==="inscrit")AB.vue="tous";$("ab_vue").value=AB.vue;abDessiner([id,eff?"✓ Données effacées (tracé au journal).":"✓ Désinscrit (tracé au journal)."]);});};}
   function abExporter(){var l=abVus().filter(function(a){return !a.efface_le;});if(!l.length){$("ab_n").textContent="Rien à exporter dans cette liste.";return;}
     csv("acrb-inscrits-nouvelles-"+aujourdhui()+".csv",["adresse","nom","profil","organisation","langue","source","inscrit_le","etat","desinscrit_le"],
@@ -103,7 +103,7 @@
   function resumeSnap(s){if(!s||typeof s!=="object")return String(s==null?"":s);var k=Object.keys(s),out=[];
     for(var i=0;i<k.length&&out.length<4;i++){var v=s[k[i]];if(v==null||v==="")continue;if(typeof v==="object")v=Array.isArray(v)?v.length+" élément"+(v.length>1?"s":""):"…";v=String(v);out.push(k[i].replace(/_/g," ")+" : "+(v.length>60?v.slice(0,57)+"…":v));}
     return out.join(" · ");}
-  function jrCharger(){var b=$("jr_list");sb.rpc("acrb_journal_liste",{p_email:JR.email==="-"?"":(JR.email||null),p_type:JR.type||null,p_limite:JR.par,p_decalage:JR.page*JR.par}).then(function(x){if(!b)return;if(x.error){b.innerHTML='<p class="soon">Journal indisponible : '+esc(x.error.message)+'</p>';return;}JR.d=obj(x.data);jrDessiner();});}
+  function jrCharger(){var b=$("jr_list");sb.rpc("acrb_journal_liste",{p_email:JR.email==="-"?"":(JR.email||null),p_type:JR.type||null,p_limite:JR.par,p_decalage:JR.page*JR.par}).then(function(x){if(!b)return;if(x.error){b.innerHTML='<p class="soon">Journal indisponible : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}JR.d=obj(x.data);jrDessiner();});}
   function jrFiltres(){var d=JR.d||{},pe=$("jr_pers"),ty=$("jr_type");
     pe.innerHTML='<option value="">Toutes les personnes</option>'+arr(d.personnes).map(function(p){return '<option value="'+esc(p.email||"-")+'"'+((p.email||"-")===JR.email?" selected":"")+'>'+esc(p.email||"(système, sans personne)")+' ('+(+p.n||0)+')</option>';}).join("");
     ty.innerHTML='<option value="">Tous les types</option>'+arr(d.types).map(function(t){return '<option value="'+esc(t.type)+'"'+(t.type===JR.type?" selected":"")+'>'+esc(tlib(t.type))+' ('+(+t.n||0)+')</option>';}).join("");}
@@ -114,7 +114,7 @@
     $("jr_pg").innerHTML='<button type="button" class="btn o" id="jr_prev"'+(JR.page?'':' disabled')+' data-aide="Montre les lignes plus récentes.">← Plus récents</button><span class="soon" style="margin:0">Lignes '+(de+1)+' à '+(de+l.length)+' sur '+tot+'</span><button type="button" class="btn o" id="jr_next"'+(de+l.length<tot?'':' disabled')+' data-aide="Montre les lignes plus anciennes.">Plus anciens →</button>';
     $("jr_prev").onclick=function(){if(JR.page){JR.page--;jrCharger();}};$("jr_next").onclick=function(){JR.page++;jrCharger();};}
   function jrExporter(btn){btn.disabled=true;var m=$("jr_msg");sb.rpc("acrb_journal_liste",{p_email:JR.email==="-"?"":(JR.email||null),p_type:JR.type||null,p_limite:5000,p_decalage:0}).then(function(x){btn.disabled=false;
-    if(x.error){m.textContent="Export impossible : "+x.error.message;return;}var l=arr(obj(x.data).lignes);if(!l.length){m.textContent="Rien à exporter pour ce filtre.";return;}
+    if(x.error){m.textContent="Export impossible : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}var l=arr(obj(x.data).lignes);if(!l.length){m.textContent="Rien à exporter pour ce filtre.";return;}
     csv("acrb-journal-"+aujourdhui()+".csv",["quand","type","qui","resume","detail","empreinte"],l.map(function(j){return [dt(j.quand),tlib(j.type),j.email||"système",resumeSnap(j.snapshot),JSON.stringify(j.snapshot),j.empreinte];}));
     m.textContent="✓ Fichier prêt : "+l.length+" ligne"+(l.length>1?"s":"")+" exportée"+(l.length>1?"s":"")+".";});}
 
@@ -124,12 +124,12 @@
     if(gestion&&$("c_sig")){$("c_sig").hidden=false;sgCharger();}
     if(gestion&&$("c_abo")){$("c_abo").hidden=false;
       $("ab_box").innerHTML='<div class="su_k" id="ab_k"></div><form class="su_t" id="ab_q"><input type="search" id="ab_qi" placeholder="Rechercher une adresse, un nom, une organisation" data-aide="Tapez une partie de l’adresse e-mail, du nom ou de l’organisation, puis « Rechercher »."><button class="btn" type="submit" data-aide="Cherche parmi toutes les inscriptions, désinscrits compris.">Rechercher</button>'+
-        '<select id="ab_vue" data-aide="Choisissez qui afficher : les personnes inscrites aujourd’hui, les désinscrites, ou tout le monde."><option value="inscrit">Inscrits</option><option value="desinscrit">Désinscrits et effacés</option><option value="efface">Données effacées</option><option value="tous">Tous</option></select>'+
+        '<select id="ab_vue" aria-label="Qui afficher" data-aide="Choisissez qui afficher : les personnes inscrites aujourd’hui, les désinscrites, ou tout le monde."><option value="inscrit">Inscrits</option><option value="desinscrit">Désinscrits et effacés</option><option value="efface">Données effacées</option><option value="tous">Tous</option></select>'+
         '<button class="btn o" type="button" id="ab_csv" data-aide="Télécharge la liste affichée dans un fichier ouvrable avec Excel. Les données effacées n’y figurent jamais. Aucun courriel ne part d’ici.">Exporter (CSV)</button></form><div class="soon" id="ab_n" role="status"></div><div class="calist" id="ab_list"><p class="soon">Chargement…</p></div>';
       $("ab_q").onsubmit=function(e){e.preventDefault();AB.q=$("ab_qi").value.trim();abCharger(AB.q);};
       $("ab_vue").onchange=function(){AB.vue=this.value;abDessiner();};$("ab_csv").onclick=abExporter;abCharger(null);}
     if(has(["fondateur","admin","ca","tresorier"])&&$("c_jrn")){$("c_jrn").hidden=false;
-      $("jr_box").innerHTML='<div class="su_t"><select id="jr_pers" data-aide="Ne montrer que les gestes d’une personne."><option value="">Toutes les personnes</option></select><select id="jr_type" data-aide="Ne montrer qu’un type de geste (vote, nomination, rectification…)."><option value="">Tous les types</option></select>'+
+      $("jr_box").innerHTML='<div class="su_t"><select id="jr_pers" aria-label="Personne" data-aide="Ne montrer que les gestes d’une personne."><option value="">Toutes les personnes</option></select><select id="jr_type" aria-label="Type de geste" data-aide="Ne montrer qu’un type de geste (vote, nomination, rectification…)."><option value="">Tous les types</option></select>'+
         '<button class="btn o" type="button" id="jr_csv" data-aide="Télécharge les lignes du filtre choisi (toutes les pages) dans un fichier ouvrable avec Excel.">Exporter (CSV)</button></div><div class="soon" id="jr_msg" role="status"></div><div class="calist" id="jr_list"><p class="soon">Chargement…</p></div><div class="su_pg" id="jr_pg"></div>';
       $("jr_pers").onchange=function(){JR.email=this.value;JR.page=0;jrCharger();};$("jr_type").onchange=function(){JR.type=this.value;JR.page=0;jrCharger();};
       $("jr_csv").onclick=function(){jrExporter(this);};jrCharger();}

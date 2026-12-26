@@ -7,7 +7,7 @@ function eur(n){if(n==null||n==="")return "";return Number(n).toLocaleString("fr
 function dt(s){if(!s)return "";var d=new Date(s);return d.toLocaleDateString("fr-BE")+" à "+d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});}
 function num(v){v=String(v||"").replace(/\s/g,"").replace(",",".");return v===""||isNaN(+v)?null:+v;}
 function $(id){return document.getElementById(id);}
-function err(x){return (x&&x.error&&(x.error.message||x.error))||"";}
+function err(x){return (x&&x.error&&((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)||x.error))||"";}
 function etat(t,cls){var e=$("vo_state");e.textContent=t||"";e.className="soon"+(cls?" "+cls:"");}
 function lienVote(id){return "https://acrb-asbl.github.io/espace/?vote="+id+"#/conseil/votes";}
 
@@ -143,7 +143,7 @@ function clic(e){
       if(x.error){etat("Vote refusé : "+err(x),"bad");t.disabled=false;return;}
       var ad=x.data&&x.data.statut==="adopte",un=ad&&x.data.mode==="unanimite",pr=ad?String(x.data.prestataire||"").replace(/^Approuver : /,""):"";
       etat(ad?(un?"Unanimité atteinte : "+pr+".":"Majorité atteinte : "+pr+".")+" Si tous les administrateurs en fonction n\u2019ont pas choisi la même offre, le vote sera ratifié à la prochaine réunion du conseil (inscrit d\u2019office).":"Vote enregistré. Vous pouvez le changer tant que le vote est ouvert.","ok");charger();});return;}
-  if(t.dataset.doc){sb.storage.from("acrb-actes").createSignedUrl(t.dataset.doc,900).then(function(r){if(r.error){etat("Document inaccessible : "+r.error.message,"bad");return;}window.open(r.data.signedUrl,"_blank","noopener");});return;}
+  if(t.dataset.doc){sb.storage.from("acrb-actes").createSignedUrl(t.dataset.doc,900).then(function(r){if(r.error){etat("Document inaccessible : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message),"bad");return;}window.open(r.data.signedUrl,"_blank","noopener");});return;}
   if(t.dataset.retirer){if(!confirm("Retirer cette offre du vote ?"))return;sb.rpc("acrb_offre_retirer",{p_offre:+t.dataset.retirer}).then(function(x){if(x.error)etat(err(x),"bad");charger();});return;}
   if(t.dataset.annuler){var m=prompt("Annuler ce vote ? Indiquez le motif :");if(m===null)return;sb.rpc("acrb_scrutin_annuler",{p_scrutin:+t.dataset.annuler,p_motif:m}).then(function(x){if(x.error)etat(err(x),"bad");charger();});return;}
   if(t.dataset.pv){imprimer(+t.dataset.pv,t);}
@@ -159,7 +159,7 @@ function soumettreOffre(f){
     up=sb.storage.from("acrb-actes").upload(path,file,{contentType:file.type||"application/octet-stream"}).then(function(r){if(r.error)throw r.error;return path;});}
   up.then(function(path){return sb.rpc("acrb_offre_ajouter",{p_scrutin:sid,p_prestataire:g("p"),p_objet:g("o")||null,p_htva:num(g("h")),p_tvac:num(g("t")),p_fichier:path,p_lien:g("l")||null,p_notes:g("n")||null});})
     .then(function(x){b.disabled=false;if(x&&x.error){etat("Offre refusée : "+err(x),"bad");return;}ouvert["f"+sid]=true;etat("Offre ajoutée.","ok");charger();})
-    .catch(function(e){b.disabled=false;etat("Envoi du document impossible : "+(e.message||e),"bad");});
+    .catch(function(e){b.disabled=false;etat("Envoi du document impossible : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e),"bad");});
 }
 
 function imprimer(id,btn){
@@ -182,7 +182,7 @@ function imprimer(id,btn){
   btn.disabled=true;window.DOCACRB.pdf(b,"Décision du conseil V"+s.id,{reference:"V"+s.id}).then(function(blob){btn.disabled=false;window.DOCACRB.actions(z,blob,"Décision du conseil V"+s.id,{
     enregistrer:function(bl,f){var p="decisions/V"+s.id+"/"+f;return sb.storage.from("acrb-actes").upload(p,bl,{upsert:true,contentType:"application/pdf"}).then(function(u){if(u.error)throw u.error;return "Déposée au registre ("+f+").";});},
     lienPartage:function(){var p="decisions/V"+s.id+"/Decision-du-conseil-V"+s.id+".pdf";return sb.storage.from("acrb-actes").upload(p,blob,{upsert:true,contentType:"application/pdf"}).then(function(u){if(u.error)throw u.error;return sb.storage.from("acrb-actes").createSignedUrl(p,604800);}).then(function(u){if(u.error)throw u.error;return u.data.signedUrl;});}});})
-  .catch(function(e){btn.disabled=false;etat("Document impossible : "+(e.message||e),"bad");});
+  .catch(function(e){btn.disabled=false;etat("Document impossible : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e),"bad");});
 }
 
 window.VOTES={recharger:function(){return sb&&charger();},init:function(_sb,_user){sb=_sb;user=_user;

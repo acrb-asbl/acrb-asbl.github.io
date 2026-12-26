@@ -37,7 +37,7 @@ function montrer(el,r){if(!el)return Promise.resolve(null);r=r||{};var ok=(+r.cr
   var texte="Import de factures ("+(r.source==="odoo"?"Odoo":"fichier")+") : "+ok+" enregistrée(s) sur "+lues+" ligne(s) lue(s), "+ko+" refusée(s)"+(r.erreur?", erreur":"")+".";
   var url=/^https?:/.test(location.href)?location.href.split("#")[0].split("?")[0]:"https://acrb-asbl.github.io/espace/";
   return r.sb.rpc("acrb_erreur_signaler",{p_url:url,p_texte:texte,p_contexte:{type:"import",source:r.source||"fichier",lues:lues,enregistrees:ok,nouvelles:+r.crees||0,mises_a_jour:+r.mises_a_jour||0,refusees:ko,erreur:!!r.erreur,motifs:motifs},p_contact:null})
-    .then(function(x){if(sg)sg.textContent=x&&!x.error?"Signalement n° "+x.data+" transmis automatiquement à la veille de la plateforme : l’équipe est prévenue.":"Le signalement automatique n’a pas pu partir"+(x&&x.error?" ("+x.error.message+")":"")+" : utilisez « Signaler une erreur ».";return x;},
+    .then(function(x){if(sg)sg.textContent=x&&!x.error?"Signalement n° "+x.data+" transmis automatiquement à la veille de la plateforme : l’équipe est prévenue.":"Le signalement automatique n’a pas pu partir"+(x&&x.error?" ("+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)+")":"")+" : utilisez « Signaler une erreur ».";return x;},
           function(e){if(sg)sg.textContent="Le signalement automatique n’a pas pu partir : utilisez « Signaler une erreur ».";return null;});}
 window.IMPORT_RESULTAT={montrer:montrer,rapport:rapport};
 })();

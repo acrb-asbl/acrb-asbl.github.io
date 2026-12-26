@@ -39,11 +39,11 @@ function bouton(admin){
   $("dm_go").onclick=function(){var b=this,t=$("dm_txt").value.trim(),ok=$("dm_ok");if(t.length<5){ok.className="bad";ok.textContent="Décrivez la modification souhaitée.";return;}
     b.disabled=true;b.textContent="Envoi…";ok.className="";ok.textContent="";
     sb.rpc("acrb_demande_creer",{p_page:$("dm_page").value,p_texte:t,p_essai:!!($("dm_essai")&&$("dm_essai").checked)}).then(function(x){b.disabled=false;b.textContent="Envoyer la demande";
-      if(x.error){ok.className="bad";ok.textContent="Non envoyée : "+x.error.message;return;}
+      if(x.error){ok.className="bad";ok.textContent="Non envoyée : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}
       ok.className="ok";ok.innerHTML="✓ Demande n°"+x.data+" envoyée à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"})+'. Suivi : <a href="#/association/demandes">Association › Demandes et coûts</a>.';$("dm_txt").value="";charger();});};
 }
 function nommer(em){var ok=$("dm_nom_ok");ok.className="dmok";ok.textContent="…";
-  sb.rpc("acrb_mainteneur_nommer",{p_email:em}).then(function(x){if(x.error){ok.className="dmok bad";ok.textContent="Non enregistré : "+x.error.message;return;}charger();setTimeout(function(){var o=$("dm_nom_ok");if(o)o.textContent=em?"✓ "+em+" est nommé(e)":"✓ Responsable retiré";},400);});}
+  sb.rpc("acrb_mainteneur_nommer",{p_email:em}).then(function(x){if(x.error){ok.className="dmok bad";ok.textContent="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}charger();setTimeout(function(){var o=$("dm_nom_ok");if(o)o.textContent=em?"✓ "+em+" est nommé(e)":"✓ Responsable retiré";},400);});}
 var ET2={nouvelle:"Reçue",verification:"En vérification",non_reproduite:"Non reproduite",confirmee:"Confirmée, correction en cours",corrigee:"Corrigée et en ligne",a_valider:"Corrigée, à valider",refusee:"Écartée"};
 function pl(n,un){return n+" "+un+(n>1?"s":"");}
 function recents(a,b){return a.le<b.le?1:a.le>b.le?-1:0;}
@@ -75,10 +75,10 @@ function majAccueil(){aTraiter();if(JR)try{aFaireAccueil(OUVERTES,JR);}catch(e){
 function charger(){
   if(!$("dm_list"))return;
   if(peutFiches)sb.rpc("acrb_signalements_liste",{p_etat:null}).then(function(x){
-    if(x.error){AT.pb.f="Signalements des fiches non lus : "+x.error.message;AT.f=AT.f||[];}else{delete AT.pb.f;var l=(x.data&&x.data.lignes)||[];
+    if(x.error){AT.pb.f="Signalements des fiches non lus : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);AT.f=AT.f||[];}else{delete AT.pb.f;var l=(x.data&&x.data.lignes)||[];
       AT.f=l.filter(function(s){return s.etat==="nouveau";}).map(function(s){return {k:"fiche",id:s.id,titre:"Fiche « "+(s.enseigne||"Commerce sans nom")+" »",le:s.cree_le||"",etat:"À traiter",texte:[s.motif,s.commentaire].filter(Boolean).join(" : "),lien:"#/commercants/signalements"};});}
     majAccueil();});
-  sb.rpc("acrb_demandes_liste").then(function(x){if(x.error){$("dm_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';AT.pb.d="Demandes non lues : "+x.error.message;AT.d=[];majAccueil();return;}
+  sb.rpc("acrb_demandes_liste").then(function(x){if(x.error){$("dm_list").innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';AT.pb.d="Demandes non lues : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);AT.d=[];majAccueil();return;}
     delete AT.pb.d;AT.d=((x.data&&x.data.demandes)||[]).filter(function(d){return d.statut==="nouvelle"||d.statut==="en_cours";}).map(function(d){return {k:"demande",id:d.id,titre:"Demande n° "+d.id+(d.essai?" (essai)":""),le:d.cree_le||"",etat:ST[d.statut],texte:d.texte};});
     var D=x.data||{},l=D.demandes||[],tr=D.peut_traiter;
     // INV-003 (27/11) : chaque demande ouverte porte son échéance et son coût ; les ouvertes d'abord, la plus urgente en tête.
@@ -102,21 +102,21 @@ function charger(){
     $("dm_list").innerHTML=h;
     $("dm_list").querySelectorAll("[data-dmf]").forEach(function(b){b.onclick=function(){filtre=b.getAttribute("data-dmf");charger();};});
     $("dm_list").querySelectorAll("[data-dmaq]").forEach(function(s){s.onchange=function(){var id=+s.getAttribute("data-dmaq"),ok=$("dm_aok_"+id),d=l.filter(function(z){return +z.id===id;})[0]||{};ok.className="dmok";ok.textContent="…";
-      sb.rpc("acrb_modif_attente",{p_id:id,p_attend_qui:s.value||null,p_echeance:d.echeance||null}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+y.error.message:"✓ Enregistré";if(!y.error)setTimeout(charger,1200);});};});
+      sb.rpc("acrb_modif_attente",{p_id:id,p_attend_qui:s.value||null,p_echeance:d.echeance||null}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message):"✓ Enregistré";if(!y.error)setTimeout(charger,1200);});};});
     viser();
     var f=$("dm_nom");if(f){f.onsubmit=function(e){e.preventDefault();nommer($("dm_nom_em").value);};var xr=$("dm_nom_x");if(xr)xr.onclick=function(){if(window.confirm("Retirer le responsable des mises à jour ?"))nommer("");};}
     $("dm_list").querySelectorAll("[data-dmech]").forEach(function(i){i.onchange=function(){var id=i.dataset.dmech,ok=$("dm_eok_"+id);ok.className="dmok";ok.textContent="…";
-      sb.rpc("acrb_modif_echeance",{p_id:+id,p_date:i.value}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistrée : "+y.error.message:"✓ Échéance enregistrée";if(!y.error)setTimeout(charger,1500);});};});
+      sb.rpc("acrb_modif_echeance",{p_id:+id,p_date:i.value}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistrée : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message):"✓ Échéance enregistrée";if(!y.error)setTimeout(charger,1500);});};});
     $("dm_list").querySelectorAll("[data-dmgo]").forEach(function(b){b.onclick=function(){var id=b.dataset.dmgo,ok=$("dm_ok_"+id);b.disabled=true;b.textContent="…";
       sb.rpc("acrb_modif_traiter",{p_id:+id,p_statut:document.querySelector('[data-dmst="'+id+'"]').value,p_reponse:document.querySelector('[data-dmrep="'+id+'"]').value}).then(function(y){b.disabled=false;b.textContent="Enregistrer";
-        ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+y.error.message:"✓ Enregistré à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});if(!y.error)setTimeout(charger,1500);});};});
+        ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message):"✓ Enregistré à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});if(!y.error)setTimeout(charger,1500);});};});
   });
-  if($("dm_err"))sb.rpc("acrb_erreurs_liste").then(function(x){if(x.error){$("dm_err").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';AT.pb.e="Erreurs signalées non lues : "+x.error.message;AT.e=[];majAccueil();return;}var l=x.data||[];
+  if($("dm_err"))sb.rpc("acrb_erreurs_liste").then(function(x){if(x.error){$("dm_err").innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';AT.pb.e="Erreurs signalées non lues : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);AT.e=[];majAccueil();return;}var l=x.data||[];
     delete AT.pb.e;AT.e=l.filter(function(e){return e.etat!=="corrigee"&&e.etat!=="refusee";}).map(function(e){return {k:"erreur",id:e.id,titre:"Signalement n° "+e.id,le:e.cree_le||"",etat:ET2[e.etat]||e.etat,texte:e.texte};});majAccueil();
     $("dm_err").innerHTML=l.length?'<div class="dmscroll"><table class="dmt"><tr><th>N°</th><th>Date</th><th>Par</th><th>Page</th><th>Erreur</th><th>État</th></tr>'+l.map(function(e){
       return '<tr><td>'+e.id+'</td><td>'+esc(dt(e.cree_le))+'</td><td>'+esc(e.qui)+'</td><td>'+esc(String(e.url||"").replace(/^https?:\/\/[^/]+/,""))+(e.largeur?'<br><span class="soon">écran '+esc(e.largeur)+' px</span>':'')+'</td><td>'+esc(e.texte).replace(/\n/g,"<br>")+'</td><td>'+esc(ET2[e.etat]||e.etat)+(e.reponse?'<br><span class="soon">'+esc(e.reponse)+'</span>':'')+(e.faute?'<br><span class="soon">Faute : '+esc(e.faute)+'</span>':'')+'</td></tr>';}).join("")+'</table></div>':'<p class="soon">Aucune erreur signalée pour l\u2019instant.</p>';});
   if(!peutCouts){$("dm_couts").innerHTML='<p class="soon">Le registre des coûts est lu par le conseil.</p>';return;}
-  sb.rpc("acrb_couts_liste").then(function(x){if(x.error){$("dm_couts").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}var d=x.data||{},t=d.totaux||{},l=d.lignes||[];
+  sb.rpc("acrb_couts_liste").then(function(x){if(x.error){$("dm_couts").innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}var d=x.data||{},t=d.totaux||{},l=d.lignes||[];
     $("dm_couts").innerHTML='<div class="dmtot">'+(+t.decaisse_eur?'<div><b>'+n(t.decaisse_eur,2)+' €</b><span>Décaissé réel</span></div>':'')+(+t.equivalent_api_usd?'<div><b>'+n(t.equivalent_api_usd,2)+' $</b><span>Équivalent au tarif API (valeur de remplacement, pas une dépense)</span></div>':'')+'<div><b>'+n(t.heures,1)+' h</b><span>Heures bénévoles (non valorisées tant qu’aucun taux n’est voté)</span></div></div>'+
       '<p class="soon">Ces trois colonnes ne s’additionnent jamais. Chaque ligne dit si elle est mesurée, estimée ou conventionnelle. Registre en ajout seul : une erreur se corrige par une contre-écriture.</p>'+
       '<div class="dmscroll"><table class="dmt"><tr><th>Date</th><th>Demandeur</th><th>Nature</th><th class="num">Décaissé</th><th class="num">Équiv. API</th><th class="num">Heures</th><th>Type</th></tr>'+

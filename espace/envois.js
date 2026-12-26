@@ -28,9 +28,9 @@ var HTML='<div class="ev" id="ev"><b class="ev_t">Courriels en attente d’envoi
  '<button class="btn o" type="submit" data-aide="Enregistre le mode et les adresses. Le changement est tracé.">Enregistrer</button></form></details>'+
  '<div class="ev_msg" id="ev_msg"></div></div>';
 function msg(t,k){var e=$("ev_msg");if(e){e.className="ev_msg"+(k?" "+k:"");e.textContent=t||"";}}
-function appel(corps){return sb.functions.invoke(FN,{body:corps}).then(function(x){if(x.error){var c=x.error.context;if(c&&c.json)return c.json().then(function(j){throw new Error(j.error||x.error.message);});throw x.error;}return x.data;});}
+function appel(corps){return sb.functions.invoke(FN,{body:corps}).then(function(x){if(x.error){var c=x.error.context;if(c&&c.json)return c.json().then(function(j){throw new Error(j.error||(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));});throw x.error;}return x.data;});}
 function etat(){return sb.rpc("acrb_courriels_etat").then(function(x){var k=$("ev_k");if(!k)return;
-  if(x.error){k.innerHTML='<span class="ko">'+esc(x.error.message)+'</span>';return;}var d=x.data;
+  if(x.error){k.innerHTML='<span class="ko">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</span>';return;}var d=x.data;
   k.innerHTML='<span class="'+(d.attente?"w":"ok")+'">'+d.attente+' en attente</span>'+(d.sans_destinataire?'<span>'+d.sans_destinataire+' sans adresse</span>':'')+(d.echec?'<span class="ko">'+d.echec+' en échec</span>':'')+'<span>'+d.envoyes_30j+' envoyé(s) en 30 jours</span><span class="'+(d.mode==="reel"?"ok":"w")+'">Mode '+(d.mode==="reel"?"réel":"essai"+(d.essai?" → "+esc(d.essai):""))+'</span>';
   var f=$("ev_rg");if(f){f.mode.value=d.mode;f.exp.placeholder=d.expediteur||f.exp.placeholder;}});}
 function montrer(a){apercu=a;var z=$("ev_ap"),n=a.liste.length,essai=a.mode!=="reel",nb=essai?Math.min(n,3):n;
@@ -47,16 +47,16 @@ function envoyer(){var a=apercu;if(!a)return;var essai=a.mode!=="reel",ids=a.lis
       msg((essai?"Essai : ":"")+tot.envoyes+" courriel(s) envoyé(s)"+(tot.echecs?", "+tot.echecs+" en échec ("+err.slice(0,3).join(" ; ")+")":"")+".",tot.echecs?"bad":"ok");etat();return;}
     var lot=ids.slice(i,i+LOT);i+=LOT;msg("Envoi… "+Math.min(i,ids.length)+" / "+ids.length);
     appel({action:"envoyer",ids:lot,confirme:true}).then(function(r){tot.envoyes+=r.envoyes;tot.echecs+=r.echecs;(r.details||[]).forEach(function(d){if(d.erreur)err.push(d.erreur);});suite();})
-    .catch(function(e){b.disabled=false;msg("Envoi interrompu : "+(e.message||e)+" ("+tot.envoyes+" déjà envoyé(s)).","bad");etat();});})();}
+    .catch(function(e){b.disabled=false;msg("Envoi interrompu : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e)+" ("+tot.envoyes+" déjà envoyé(s)).","bad");etat();});})();}
 function lier(){var c=$("c_fac");if(!c||$("ev"))return;var bk=$("bk_rappel"),hote=bk?bk.closest(".tx")||bk.parentNode:null;
   if(hote&&hote.parentNode)hote.insertAdjacentHTML("afterend",HTML);else c.insertAdjacentHTML("beforeend",HTML);
   var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
-  $("ev_maj").onclick=function(){$("ev_ap").innerHTML="";etat();};
-  $("ev_go").onclick=function(){var b=this;b.disabled=true;msg("Préparation de la liste…");appel({action:"apercu"}).then(function(a){b.disabled=false;msg("");montrer(a);}).catch(function(e){b.disabled=false;msg(e.message||String(e),"bad");});};
+  $("ev_maj").onclick=function(){var b=this;$("ev_ap").innerHTML="";b.disabled=true;msg("Comptage…");etat().then(function(){b.disabled=false;msg("✓ Compteurs relus dans la base.","ok");},function(){b.disabled=false;msg("Impossible de relire les compteurs : réessayez.","bad");});};
+  $("ev_go").onclick=function(){var b=this;b.disabled=true;msg("Préparation de la liste…");appel({action:"apercu"}).then(function(a){b.disabled=false;msg("");montrer(a);}).catch(function(e){b.disabled=false;msg((self.ACRB_DS?ACRB_DS.h(e):e.message)||String(e),"bad");});};
   $("ev_ap").addEventListener("click",function(e){if(e.target.id==="ev_ok")envoyer();if(e.target.id==="ev_no"){$("ev_ap").innerHTML="";apercu=null;msg("Rien n’a été envoyé.");}});
   $("ev_rg").onsubmit=function(e){e.preventDefault();var f=e.target,bt=f.querySelector("button");
     if(f.mode.value==="reel"&&!window.confirm("Passer en mode réel ? Les prochains envois partiront aux vrais destinataires."))return;
     bt.disabled=true;sb.rpc("acrb_courriels_regler",{p_mode:f.mode.value,p_essai:f.essai.value||null,p_expediteur:f.exp.value||null,p_repondre_a:null}).then(function(x){bt.disabled=false;
-      if(x.error){msg("Non enregistré : "+x.error.message,"bad");return;}f.essai.value="";msg("Réglages enregistrés : mode "+(x.data.mode==="reel"?"réel":"essai")+".","ok");etat();});};}
+      if(x.error){msg("Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}f.essai.value="";msg("Réglages enregistrés : mode "+(x.data.mode==="reel"?"réel":"essai")+".","ok");etat();});};}
 window.ENVOIS={init:function(_sb){sb=_sb;if(!lie){lie=true;lier();}etat();},rafraichir:function(){return sb&&etat();}};
 })();

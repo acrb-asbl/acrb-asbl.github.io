@@ -12,7 +12,7 @@ var memoire={};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function mot(l,k,v){var s=(TXT[l]||TXT.fr)[k]||TXT.fr[k]||k;return s.replace(/\{([a-z]+)\}/g,function(m,n){return v&&v[n]!=null?v[n]:m;});}
 function rpc(n,b){return fetch(SB+"/rest/v1/rpc/"+n,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(x){if(!r.ok){var e=new Error(x.message||"erreur");e.hint=x.hint;throw e;}return x;});});}
-function erreur(l,e){if(e instanceof TypeError)return mot(l,"e_reseau");return (TXT[l]||TXT.fr)["e_"+e.hint]||(l==="fr"?e.message:mot(l,"e_reseau"));}
+function erreur(l,e){if(e instanceof TypeError)return mot(l,"e_reseau");return (TXT[l]||TXT.fr)["e_"+e.hint]||(l==="fr"?(self.ACRB_DS?ACRB_DS.h(e):e.message):mot(l,"e_reseau"));}
 function pris(){try{return JSON.parse(localStorage.getItem(CLE)||"{}");}catch(e){return memoire;}}
 function garder(id,x){var p=pris();p[id]=x;memoire=p;try{localStorage.setItem(CLE,JSON.stringify(p));}catch(e){}}
 /* un bon déjà détenu, seul ou dans une combinaison : bon -> clé du code qui le porte */

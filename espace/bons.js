@@ -51,7 +51,7 @@ function copier(t,ok){function ancien(){var a=document.createElement("textarea")
 function mien(b){return b.commerce===MAG.id||(!!chiffres(MAG.ue)&&chiffres(b.ue)===chiffres(MAG.ue));}
 function actif(){return (D.commerces||[]).some(function(c){return c.id===MAG.id&&c.actif;});}
 function charger(){var n=++demande;return sb.rpc("acrb_mes_bons").then(function(x){if(n!==demande)return;
-  if(x.error){EL.innerHTML='<h2>Mes bons</h2><div class="bo_ko" role="alert">'+esc(x.error.message)+'</div>';return;}D=x.data||{};rendre();});}
+  if(x.error){EL.innerHTML='<h2>Mes bons</h2><div class="bo_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}D=x.data||{};rendre();});}
 function formulaire(){var J=D.journees||[];
   return '<form class="bo_f" novalidate><div class="bo_g">'+
     '<div class="l"><div class="bo_ex" aria-label="Exemples"><button type="button" data-ex="Thé à la menthe offert" data-ty="offert" data-aide="Reprend cet exemple : vous pouvez le modifier.">Thé à la menthe offert</button><button type="button" data-ex="−20 % sur un article" data-ty="remise" data-aide="Reprend cet exemple : vous pouvez le modifier.">−20 %</button><button type="button" data-ex="Menu à 9 €" data-ty="prix" data-aide="Reprend cet exemple : mettez votre vrai prix.">Menu à 9 €</button></div></div>'+
@@ -100,18 +100,18 @@ function lier(){
     f.onsubmit=function(ev){ev.preventDefault();var m=f.querySelector("[data-err]"),b=f.querySelector("button[type=submit]"),p={commerce:MAG.id};
       ["titre","quantite","fin","public","type","detail","partenaire_type","conditions","annulation","prix_reserve","unite","personnes_par_unite","enregistrement","taxe_sejour"].forEach(function(k){p[k]=f[k].value.trim();});if(p.public==="journee"){p.journee_id=f.journee_id.value;delete p.fin;}
       if(!p.titre){m.innerHTML='<div class="bo_ko">Donnez un titre à votre bon.</div>';f.titre.focus();return;}
-      b.disabled=true;sb.rpc("acrb_bon_creer",{p:p}).then(function(x){b.disabled=false;if(x.error){m.innerHTML='<div class="bo_ko">'+esc(x.error.message)+'</div>';return;}
+      b.disabled=true;sb.rpc("acrb_bon_creer",{p:p}).then(function(x){b.disabled=false;if(x.error){m.innerHTML='<div class="bo_ko">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}
         form=false;msg="✓ Votre bon est en ligne sur Shopping Brabant.";charger();});};}
   var v=$(".bo_v");v.onsubmit=function(ev){ev.preventDefault();valider(v.code.value);};
   var s=$("[data-scan]");if(s)s.onclick=function(){if(cam){arreterCam();return;}scanner();};
   EL.querySelectorAll("[data-bon]").forEach(function(z){var id=+z.dataset.bon,b=(D.bons||[]).filter(function(x){return x.id===id;})[0];
-    function modifier(bt,p,ok){bt.disabled=true;sb.rpc("acrb_bon_modifier",{p_id:id,p:p}).then(function(x){if(x.error){bt.disabled=false;msg="";z.insertAdjacentHTML("beforeend",'<div class="bo_ko" role="alert">'+esc(x.error.message)+'</div>');return;}msg=ok;charger();});}
+    function modifier(bt,p,ok){bt.disabled=true;sb.rpc("acrb_bon_modifier",{p_id:id,p:p}).then(function(x){if(x.error){bt.disabled=false;msg="";z.insertAdjacentHTML("beforeend",'<div class="bo_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>');return;}msg=ok;charger();});}
     var a=z.querySelector("[data-plus]");if(a)a.onclick=function(){modifier(a,{quantite:String(Math.min(500,b.quantite+10))},"✓ 10 bons de plus sont en ligne.");};
     var t=z.querySelector("[data-stop]");if(t)t.onclick=function(){if(sur(t,"Toucher encore pour arrêter"))modifier(t,{arreter:true},"✓ Bon arrêté : plus personne ne peut le prendre.");};});}
 function valider(code){var z=$("[data-res]"),b=$(".bo_v button[type=submit]");
   if(!String(code).trim()){z.innerHTML='<div class="bo_ko">Saisissez le code du client.</div>';return;}
   b.disabled=true;sb.rpc("acrb_bon_valider",{p_code:code}).then(function(x){b.disabled=false;
-    if(x.error){recu='<div class="bo_ko">✗ '+esc(x.error.message)+'</div>';z.innerHTML=recu;recu=null;return;}
+    if(x.error){recu='<div class="bo_ko">✗ '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';z.innerHTML=recu;recu=null;return;}
     recu='<div class="bo_ok">✓ Bon valable : « '+esc(x.data.titre)+' » pour '+esc(x.data.prenom||"ce client")+(x.data.unites>1?' ('+x.data.unites+' unités)':'')+'. '+(x.data.combinaison?'Votre part est maintenant utilisée.':'Il est maintenant utilisé.')+'</div>';charger().then(function(){recu=null;});});}
 function arreterCam(){if(!cam)return;cam.getTracks().forEach(function(t){t.stop();});cam=null;var v=EL&&$("[data-video]");if(v)v.hidden=true;}
 function scanner(){var v=$("[data-video]"),z=$("[data-res]");
@@ -127,7 +127,7 @@ var INVIT={fr:function(){return "Bonjour, ici l’association des commerçants d
   nl:function(){return "Dag, hier de vereniging van handelaars van de Brabantstraat (ACRB).\n\nU kunt nu in 30 seconden een bon voor uw klanten aanmaken: “Muntthee aangeboden”, “−20 %”, “Menu aan € 9”… U kiest het aanbod en het aantal, en u lost het in uw zaak in. De bon staat meteen online op Shopping Brabant, en verenigingen die met de autocar komen, kunnen hem doorgeven. De ACRB int niets.\n\nUw handelaarsfiche moet gepubliceerd zijn. Open daarna “Mes bons” (in het Frans): "+lien()+"\n\nBedankt!";}};
 function gestion(el,_sb){style();el.innerHTML='<div data-zb></div><div data-zk></div><div data-zp></div>';
   var z=el.querySelector("[data-zb]");gestionCombis(el.querySelector("[data-zk]"),_sb);gestionPartenaires(el.querySelector("[data-zp]"),_sb);
-  function charge(info){return _sb.rpc("acrb_bons_gestion").then(function(x){if(x.error){z.innerHTML='<div class="bo_ko" role="alert">'+esc(x.error.message)+'</div>';return;}
+  function charge(info){return _sb.rpc("acrb_bons_gestion").then(function(x){if(x.error){z.innerHTML='<div class="bo_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}
     var B=(x.data&&x.data.bons)||[],enligne=B.filter(function(b){return b.statut==="actif"&&!b.arrete;}).length;
     z.innerHTML=(info?'<div class="bo_ok" role="status">'+esc(info)+'</div>':'')+'<div class="bo_m"><h3>Inviter les commerçants</h3><textarea readonly aria-label="Message d’invitation" data-aide="Message prêt à coller dans WhatsApp ou un courriel : rien n’est envoyé d’ici.">'+esc(INVIT.fr())+'</textarea>'+
       '<div class="bo_a"><button type="button" class="btn" data-copier="fr" data-aide="Copie le message en français.">Copier</button><button type="button" class="btn o" data-copier="nl" data-aide="Copie le même message en néerlandais.">Copier en néerlandais</button></div></div>'+
@@ -135,7 +135,7 @@ function gestion(el,_sb){style();el.innerHTML='<div data-zb></div><div data-zk><
       (B.length?B.map(function(b){return carte(b,b.statut==="retire"?'':'<div class="bo_b"><button type="button" class="btn d" data-retirer data-aide="Enlève ce bon du site et bloque ses codes. Le commerçant ne peut pas le remettre.">Retirer</button></div>',true);}).join(""):'<p class="soon">Aucun bon pour l’instant : copiez l’invitation ci-dessus et envoyez-la aux commerçants.</p>');
     z.querySelectorAll("[data-copier]").forEach(function(c){c.onclick=function(){var t=INVIT[c.dataset.copier]();z.querySelector("textarea").value=t;copier(t,function(){c.textContent="✓ Copié";});};});
     z.querySelectorAll("[data-retirer]").forEach(function(r){r.onclick=function(){r.disabled=true;var id=+r.closest("[data-bon]").dataset.bon;
-      _sb.rpc("acrb_bon_retirer",{p_id:id,p_motif:null}).then(function(y){if(y.error){r.disabled=false;alert("Non retiré : "+y.error.message);return;}charge("✓ Bon retiré du site.");});};});});}
+      _sb.rpc("acrb_bon_retirer",{p_id:id,p_motif:null}).then(function(y){if(y.error){r.disabled=false;alert("Non retiré : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message));return;}charge("✓ Bon retiré du site.");});};});});}
   charge();}
 
 /* ---------------------------------------------------------------- combinaisons de bons */
@@ -176,10 +176,10 @@ function composer(el,o){style();var B=o.bons||[];
       return {bon:+z.dataset.b,groupe:z.querySelector("[data-groupe]").value.trim().toLowerCase(),jour:z.querySelector("[data-jour]").value,obligatoire:!z.querySelector("[data-fac]").checked};});
     function dire(t){m.innerHTML='<div class="bo_ko">'+esc(t)+'</div>';}
     if(!p.titre)return dire(tx("Donnez un titre."));if(p.elements.length<2)return dire(tx("Cochez au moins deux bons."));
-    bt.disabled=true;o.envoyer(p).then(function(x){bt.disabled=false;if(x.error)return dire(tx(x.error.message,x.error.hint));o.fait(x.data);});};}
+    bt.disabled=true;o.envoyer(p).then(function(x){bt.disabled=false;if(x.error)return dire(tx((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),x.error.hint));o.fait(x.data);});};}
 function retour(x){return x.statut==="brouillon"?tx(x.message):tx("✓ La combinaison est en ligne.");}
 function gestionCombis(z,sb,info,brouillon){return sb.rpc("acrb_packs_gestion").then(function(x){
-  if(x.error){z.innerHTML='<div class="bo_ko" role="alert">'+esc(x.error.message)+'</div>';return;}var d=x.data||{},C=d.packs||[],alertes=C.filter(function(c){return c.alerte;}).length;
+  if(x.error){z.innerHTML='<div class="bo_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}var d=x.data||{},C=d.packs||[],alertes=C.filter(function(c){return c.alerte;}).length;
   z.innerHTML='<h3>Combinaisons de bons</h3>'+(alertes?'<div class="bo_ko" role="alert">'+alertes+' combinaison(s) en pause : un partenaire s’est retiré.</div>':'')+(info?'<div class="'+(brouillon?'bo_ko':'bo_ok')+'" role="status">'+esc(info)+'</div>':'')+
     '<div class="bo_a"><button type="button" class="btn" data-composer aria-expanded="false" data-aide="Réunir des bons de partenaires différents.">Composer une combinaison</button></div><div data-zc></div>'+
     (C.length?C.map(function(c){var fini=c.statut==="retire"||c.statut==="expire";
@@ -189,7 +189,7 @@ function gestionCombis(z,sb,info,brouillon){return sb.rpc("acrb_packs_gestion").
   var bt=z.querySelector("[data-composer]");bt.onclick=function(){var zc=z.querySelector("[data-zc]"),ouvre=!zc.firstChild;bt.setAttribute("aria-expanded",ouvre);if(!ouvre){zc.innerHTML="";return;}
     composer(zc,{bons:d.bons,departs:d.departs,journees:d.journees,admin:true,envoyer:function(p){return sb.rpc("acrb_pack_creer",{p:p});},fait:function(r){gestionCombis(z,sb,retour(r),r.statut==="brouillon");}});};
   z.querySelectorAll("[data-comb]").forEach(function(k){var id=+k.dataset.comb;
-    function publier(b,p){b.disabled=true;sb.rpc("acrb_pack_publier",{p_id:id,p:p}).then(function(r){if(r.error){b.disabled=false;k.insertAdjacentHTML("beforeend",'<div class="bo_ko" role="alert">'+esc(r.error.message)+'</div>');return;}gestionCombis(z,sb,retour(r.data),r.data.statut==="brouillon");});}
+    function publier(b,p){b.disabled=true;sb.rpc("acrb_pack_publier",{p_id:id,p:p}).then(function(r){if(r.error){b.disabled=false;k.insertAdjacentHTML("beforeend",'<div class="bo_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(r.error):r.error.message))+'</div>');return;}gestionCombis(z,sb,retour(r.data),r.data.statut==="brouillon");});}
     var a=k.querySelector("[data-publier]");if(a)a.onclick=function(){var o=k.querySelector("[data-org]"),g=k.querySelector("[data-gar]");publier(a,o?{organisateur:o.value,garantie:g.value}:{});};
     var s2=k.querySelector("[data-separer]");if(s2)s2.onclick=function(){publier(s2,{mode:"separee"});};
     var r=k.querySelector("[data-cret]");if(r)r.onclick=function(){r.disabled=true;sb.rpc("acrb_pack_retirer",{p_id:id}).then(function(y){if(y.error){r.disabled=false;return;}gestionCombis(z,sb,"✓ Combinaison retirée.");});};});});}
@@ -198,7 +198,7 @@ function gestionPartenaires(z,sb){
   z.innerHTML='<h3>Partenaires sans vitrine</h3><p>Un hôtel ou un autocariste crée sa fiche commerçant, puis vous l’acceptez ici : il peut proposer des bons sans paraître dans l’annuaire.</p>'+
     '<form class="bo_f" novalidate><div class="bo_c"><label>Nom ou numéro d’entreprise<input name="q" maxlength="60" data-aide="Deux lettres au moins."></label><button class="btn" type="submit" data-aide="Cherche la fiche.">Chercher</button></div></form><div data-res></div>';
   var f=z.querySelector("form"),res=z.querySelector("[data-res]");
-  function chercher(q){return sb.rpc("acrb_partenaire_chercher",{p_q:q}).then(function(x){if(x.error){res.innerHTML='<div class="bo_ko">'+esc(x.error.message)+'</div>';return;}var L=x.data||[];
+  function chercher(q){return sb.rpc("acrb_partenaire_chercher",{p_q:q}).then(function(x){if(x.error){res.innerHTML='<div class="bo_ko">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}var L=x.data||[];
     res.innerHTML=L.length?L.map(function(m){return '<div class="bo_i" data-m="'+m.id+'"><b class="t">'+esc(m.enseigne)+'</b>'+(m.partenaire?'<span class="bo_s">Partenaire</span>':'')+'<p>'+esc([m.rue,m.numero,m.ue].filter(Boolean).join(" · "))+(m.vitrine?' · dans l’annuaire':'')+(m.enregistrement?' · enregistrement '+esc(m.enregistrement):'')+'</p><div class="bo_b">'+
         (m.partenaire?'<button type="button" class="btn d" data-p="" data-aide="Ses bons ne paraissent plus s’il n’a pas de vitrine.">Ne plus accepter</button>':['hebergement','transport','restaurant'].map(function(t){return '<button type="button" class="btn o" data-p="'+t+'" data-aide="Accepte cette fiche comme partenaire.">'+QUI[t]+'</button>';}).join(""))+'</div></div>';}).join(""):(q?'<p class="soon">Aucune fiche trouvée.</p>':'');
     res.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){b.disabled=true;sb.rpc("acrb_partenaire_regler",{p_magasin:b.closest("[data-m]").dataset.m,p_type:b.dataset.p}).then(function(){chercher(q);});};});});}

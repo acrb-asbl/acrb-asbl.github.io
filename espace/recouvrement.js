@@ -70,9 +70,9 @@ function rendre(){
 function charger(){var moi=++tour;return sb.rpc("acrb_balance_agee").then(function(x){if(moi!==tour)return;
   if(x.error||!x.data||!x.data.tranches){D=null;msg="La balance n’a pas pu être lue. Réessayez.";msgOk=false;rendre();return;}D=x.data;rendre();});}
 function appel(n,a,ok,ko){if(occupe)return;occupe=true;msg="";rendre();
-  sb.rpc(n,a).then(function(x){occupe=false;confirme="";if(x.error){dire((ko||"Rien n’a été fait")+" : "+x.error.message,1);return;}msg=ok(x.data);msgOk=true;ouvert=null;LOT=null;charger();},function(){occupe=false;dire((ko||"Rien n’a été fait")+" : la connexion a échoué. Réessayez.",1);});}
-function lire(id){return sb.rpc("acrb_rappels_lot_voir",{p_lot:id}).then(function(x){if(x.error)throw new Error(x.error.message);return x.data;});}
-function moteur(){if(!window.DOCACRB)return new Promise(function(ok,ko){var e=document.createElement("script");e.src="doc-acrb.js?v=5";e.onload=function(){moteur().then(ok,ko);};e.onerror=ko;document.head.appendChild(e);});
+  sb.rpc(n,a).then(function(x){occupe=false;confirme="";if(x.error){dire((ko||"Rien n’a été fait")+" : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),1);return;}msg=ok(x.data);msgOk=true;ouvert=null;LOT=null;charger();},function(){occupe=false;dire((ko||"Rien n’a été fait")+" : la connexion a échoué. Réessayez.",1);});}
+function lire(id){return sb.rpc("acrb_rappels_lot_voir",{p_lot:id}).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return x.data;});}
+function moteur(){if(!window.DOCACRB)return new Promise(function(ok,ko){var e=document.createElement("script");e.src="doc-acrb.js?v=6";e.onload=function(){moteur().then(ok,ko);};e.onerror=ko;document.head.appendChild(e);});
   if(window.PDFLib)return Promise.resolve();return new Promise(function(ok,ko){var e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";e.onload=ok;e.onerror=ko;document.head.appendChild(e);});}
 var TXT=["","Sauf erreur de notre part, ce qui suit reste à régler auprès de l’ACRB asbl.","Malgré notre premier rappel, ce qui suit n’est toujours pas réglé. Merci de payer dans les 8 jours.","Malgré nos rappels, ce qui suit reste impayé. Merci de payer dans les 15 jours. Sans paiement ni réponse de votre part, le trésorier présentera votre dossier au conseil d’administration."];
 function blocsLettres(l){var B=[];(l.lettres||[]).forEach(function(x,i){if(i)B.push({saut:1});

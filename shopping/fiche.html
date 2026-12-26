@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="fr">
-<head><script>/* Ordre du cerveau 1276 (28/11/2026) : Shopping mettait 3,2 s à se calmer sur téléphone, dont 4 vagues d'appels à la base ;
+<html data-ds="fiche" lang="fr">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://movoukcjirtjnqjgwndw.supabase.co wss://movoukcjirtjnqjgwndw.supabase.co https://acrb-asbl.github.io https://dns.google; frame-src 'self' blob: data: about: https://www.google.com https://www.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="../commun.js?v=1"></script><script>/* Ordre du cerveau 1276 (28/11/2026) : Shopping mettait 3,2 s à se calmer sur téléphone, dont 4 vagues d'appels à la base ;
    7 réglages lus un par un (acrb_reglages ... cle=eq.X), certains deux fois. Ce petit relais lit TOUS les réglages publics
    en un seul appel, dès l'ouverture de la page, et répond aux lectures une à une sans repasser par le réseau.
    Mêmes droits que les appels d'origine (clé publique, mêmes règles de la base) ; tout autre appel passe tel quel. */
@@ -150,6 +150,20 @@ body.cadre .wrap{padding-top:10px}body.cadre header,body.cadre .mfacts,body.cadr
 .ph input[type=file]{flex:1;min-width:0;width:100%;font-size:14px}
 .ph .none{width:64px;height:64px;border-radius:10px;border:1px dashed var(--line);flex:none}
 .ok-msg{display:block;background:#e9f6ee;color:#1f5f3a}
+/* lot 11 (demande 149) : formulaire au pouce, toute cible fait au moins 44 x 44 px (WCAG 2.5.5, consigne iOS/Android) */
+.langs button,.rm,.picked button,.lookup button,.hit,.add,.submit,.lnk{min-height:44px}
+button.rm,.loginhint a{min-height:44px!important}.loginhint a{display:inline-flex;align-items:center}
+.langs button{min-width:44px!important;min-height:44px!important;padding:8px 14px}.rm{min-width:44px;padding:8px 12px}.picked button{min-width:44px;padding:0 10px}
+.chips label{min-height:44px;padding:8px 14px}
+.chips input[type=checkbox],.chips input[type=radio],.chk input,.radios input{width:22px;height:22px;flex:none}
+.chk,.radios label,.opt{min-height:44px}
+label.chk,.radios label,.opt{display:flex;align-items:center;gap:8px;cursor:pointer}
+.consent{align-items:center}.consent label{min-height:44px;display:flex;align-items:center;flex:1}.consent input{margin-top:0;width:28px;height:28px}
+summary{min-height:44px;display:flex;align-items:center}
+input[type=file]{min-height:44px!important}.ph input[type=file]::file-selector-button{min-height:36px;padding:0 12px;margin-inline-end:8px}
+#sg_btn.sg_dock,.aide-btn.aide-dock{width:44px!important;height:44px!important;min-height:44px!important}
+.consent label.envol{gap:10px;margin:0;font-weight:400}
+.uc a.uc-m,.uc a.uc-w,.uc a{min-height:44px;display:inline-flex;align-items:center}
 </style>
 <style>/* Grille humaine (ordre du cerveau 1464, 28/11/2026) : dans les barres du haut, les menus et les pieds de page, chaque lien
    fait au moins 32 px de haut (et de large pour FR/NL/EN), pour le doigt ; le nom long de la barre du haut ne se coupe plus sur téléphone. */
@@ -159,7 +173,7 @@ body.cadre .wrap{padding-top:10px}body.cadre header,body.cadre .mfacts,body.cadr
 .toc small{font-size:12px}.post .src a{min-height:32px;display:inline-flex;align-items:center}button.lk{min-height:32px}
 .kv a[href],dd a[href],.box a[href],.bar a,.bar button,.lang button{min-height:32px;display:inline-flex;align-items:center}.bar a,.lang button{min-width:32px;justify-content:center}.langs button{min-height:34px}
 .consent input[type=checkbox]{width:32px;height:32px;flex:0 0 32px;accent-color:currentColor}input[type=file]{min-height:40px}.loginhint a{display:inline-flex;align-items:center;min-height:32px}button.rm{min-height:32px}
-</style></head>
+</style><link rel="stylesheet" href="../ds.css?v=1"></head>
 <body>
 <div class="wrap">
 <div class="langs" id="langs" role="group" aria-label="Langue / Taal / Language / Dil / اللغة / زبان">
@@ -367,7 +381,7 @@ body.cadre .wrap{padding-top:10px}body.cadre header,body.cadre .mfacts,body.cadr
     </select></div>
     <div class="full"><label class="req" data-i18n="articles"></label><input type="text" data-k="articles" required data-i18n-ph="articles_ph"></div>
     <div><label data-i18n="debut"></label><input type="text" data-k="debut_activite" inputmode="numeric" maxlength="4"></div>
-    <div class="full"><div class="consent" style="margin-top:0"><input type="checkbox" data-k2="masquer_depuis"><label data-i18n="masquer_depuis"></label></div></div>
+    <div class="full"><div class="consent" style="margin-top:0"><label class="envol"><input type="checkbox" data-k2="masquer_depuis"><span data-i18n="masquer_depuis"></span></label></div></div>
     <div><label data-i18n="tel_mag"></label><input type="tel" data-k="tel"></div>
     <div class="full"><label data-i18n="email_mag"></label><input type="email" data-k="email"></div>
     <div class="full"><label data-i18n="description"></label><textarea data-k="description" data-i18n-ph="desc_ph"></textarea></div>
@@ -708,7 +722,7 @@ err_req:"ایک لازمی خانہ (* والا) خالی ہے۔",err_photo:"ا�
   function sbGet(q){return fetch(SB+"/rest/v1/acrb_bce?"+q,{headers:{"apikey":KEY,"Authorization":"Bearer "+KEY}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
   function fmtBce(b){var d=String(b||"").replace(/\D/g,"");return d.length===10?d.slice(0,4)+"."+d.slice(4,7)+"."+d.slice(7):(b||"");}
   function search(){
-    var q=(lk.value||"").trim();if(q.length<2)return;
+    var q=(lk.value||"").trim();if(q.length<2){hits.innerHTML="";lkmsg.textContent="⚠ "+T.s0_ph;lk.focus();return;}
     hits.innerHTML="";lkmsg.textContent="…";
     var d=q.replace(/\D/g,""), parts;
     if(d.length>=6) parts="bce.ilike.*"+d.slice(0,4)+"*"+d.slice(4,7)+"*"+d.slice(7)+"*";
@@ -856,7 +870,7 @@ err_req:"ایک لازمی خانہ (* والا) خالی ہے۔",err_photo:"ا�
           Object.keys(bySrc).forEach(function(src){fetch(SB+"/rest/v1/rpc/acrb_declarer_absents",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_personne_id:pid,p_ue_source:src,p_ues:bySrc[src]})}).catch(function(){});});}
         return j;})
       .then(function(j){try{fetch(SB+"/functions/v1/acrb-traduire",{method:"POST",keepalive:true,headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).catch(function(){});}catch(x){}/* demande 89 : traduction une seule fois des textes publiés */f.hidden=true;var d=document.getElementById("done");d.hidden=false;if(j&&j.journal_id){var r=document.createElement("p");r.className="ref";r.textContent=(T.done_ref||"Référence")+" : "+j.journal_id+" · "+j.empreinte.slice(0,12);d.appendChild(r);}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute("role","status");d.setAttribute("tabindex","-1");d.scrollIntoView({block:"center"});try{d.focus({preventScroll:true});}catch(e){}})  /* 27/11 : le message au centre de l'écran, clavier fermé (avant : retour en haut de page, message hors de vue clavier ouvert) */
-      .catch(function(e){fail((e&&e.message)||T.err_generic);});
+      .catch(function(e){fail((e&&(self.ACRB_DS?ACRB_DS.h(e):e.message))||T.err_generic);});
   });
 })();
 </script>
@@ -1108,7 +1122,7 @@ function collect(){var F=document.getElementById("mf_f"),o={};
     if(on){jours.push(d);json[d]={ouvre:oo,ferme:cc};lines.push(d+" : "+((oo||cc)?((oo||"?")+" – "+(cc||"?")):"ouvert"));}else{json[d]=null;lines.push(d+" : fermé");}});
   o.horaires_json=json;o.jours_ouverture=jours;o.horaires=lines.join("\n");
   return o;}
-function say(t,ok){var m=document.getElementById("mf_msg");m.className="msg "+(ok?"ok-msg":"err");m.textContent=t;}
+function say(t,ok){var m=document.getElementById("mf_msg");m.className="msg "+(ok?"ok-msg":"err");m.textContent=t;try{m.scrollIntoView({block:"nearest"});}catch(e){}}
 function onSave(ev){ev.preventDefault();var F=ev.target,b=document.getElementById("mf_save"),cur=collect(),p={};
   Object.keys(cur).forEach(function(k){if(WL.indexOf(k)>=0&&JSON.stringify(cur[k])!==JSON.stringify(ORIG[k]))p[k]=cur[k];});
   if("enseigne" in p&&!p.enseigne){say(L("err_ens"));document.getElementById("mf_enseigne").focus();return;}
@@ -1122,7 +1136,7 @@ function onSave(ev){ev.preventDefault();var F=ev.target,b=document.getElementByI
       files.forEach(function(x){x.value="";});ORIG=collect();banner();var t=document.getElementById("mf_title");if(t&&p.enseigne)t.textContent=p.enseigne;
       if("consent_site" in p&&!p.consent_site){var pb=document.getElementById("mf_pub");if(pb){pb.className="btn2 off";pb.removeAttribute("href");pb.innerHTML='<span data-t="nonpub"></span>';tr(pb);}}
       say(L("saved"),true);apresEnregistrement();})
-   .catch(function(e){say(L("err")+(e&&e.message?" ("+e.message+")":""));})
+   .catch(function(e){say(L("err")+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)?" ("+(self.ACRB_DS?ACRB_DS.h(e):e.message)+")":""));})
    .then(function(){b.disabled=false;b.textContent=L("save");});}
 var QS=(function(){try{return new URLSearchParams(location.search);}catch(e){return {get:function(){return null;}};}})(),CADRE=QS.get("cadre")==="1"&&window.parent!==window,RETOUR=/^c\/[A-Za-z0-9_-]{1,64}$/.test(QS.get("retour")||"")?QS.get("retour"):"";
 function apresEnregistrement(){if(CADRE){try{window.parent.postMessage({acrb:"fiche_enregistree",id:CUR.id,ue:CUR.ue},location.origin);}catch(e){}return;}
@@ -1459,7 +1473,7 @@ try{new MutationObserver(plus).observe(document.body,{childList:true,subtree:tru
   window.AIDE={basculer:basculer,montrer:montrer};
   init();
 })();
-</script><script src="signaler.js?v=7" defer></script><script src="/espace/usage.js?v=1" defer></script><script src="moderation_moi.js?v=1"></script><style>#lg_pied{clear:both;box-sizing:border-box;width:100%;flex:0 0 100%;grid-column:1/-1;padding:8px 16px calc(64px + env(safe-area-inset-bottom));text-align:center;font:13px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#4a4a4a;background:#fff;border-top:1px solid #dcdcdc}#lg_pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;position:static;background:none;border:0;box-shadow:none;padding:0;margin:0}#lg_pied a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:#14233c;text-decoration:underline;font:700 14px/1.3 system-ui,Arial,sans-serif;background:none;border:0;padding:0;margin:0}#lg_pied p{margin:0;color:#4a4a4a;font-size:12.5px}@media print{#lg_pied{display:none}}</style><div id="lg_pied"><nav><a data-lg="lg_mentions" href="../acrb/mentions.html?lang=fr" title="Voir qui édite ce site" data-aide="Voir qui édite ce site">Mentions légales</a><a data-lg="lg_conf" href="../acrb/confidentialite.html?lang=fr" title="Voir comment vos données sont traitées" data-aide="Voir comment vos données sont traitées">Confidentialité</a></nav><p>A.C.R.B. asbl · BCE 0468.701.030 · Quai des Usines 160, 1000 Bruxelles</p></div><script>(function(){var T={"fr": {"lg_mentions": "Mentions légales", "lg_conf": "Confidentialité", "lg_mentions_aide": "Voir qui édite ce site", "lg_conf_aide": "Voir comment vos données sont traitées"}, "nl": {"lg_mentions": "Juridische vermeldingen", "lg_conf": "Privacy", "lg_mentions_aide": "Zien wie deze website uitgeeft", "lg_conf_aide": "Zien hoe uw gegevens worden verwerkt"}, "en": {"lg_mentions": "Legal notice", "lg_conf": "Privacy", "lg_mentions_aide": "See who publishes this site", "lg_conf_aide": "See how your data is handled"}, "ar": {"lg_mentions": "إشعارات قانونية", "lg_conf": "الخصوصية", "lg_mentions_aide": "معرفة الجهة الناشرة لهذا الموقع", "lg_conf_aide": "معرفة كيفية معالجة بياناتك"}, "de": {"lg_mentions": "Impressum", "lg_conf": "Datenschutz", "lg_mentions_aide": "Sehen, wer diese Website herausgibt", "lg_conf_aide": "Sehen, wie Ihre Daten verarbeitet werden"}, "es": {"lg_mentions": "Aviso legal", "lg_conf": "Privacidad", "lg_mentions_aide": "Ver quién publica este sitio", "lg_conf_aide": "Ver cómo se tratan sus datos"}, "it": {"lg_mentions": "Note legali", "lg_conf": "Privacy", "lg_mentions_aide": "Vedere chi pubblica questo sito", "lg_conf_aide": "Vedere come vengono trattati i suoi dati"}, "tr": {"lg_mentions": "Yasal bilgiler", "lg_conf": "Gizlilik", "lg_mentions_aide": "Bu siteyi kimin yayımladığını görün", "lg_conf_aide": "Verilerinizin nasıl işlendiğini görün"}},p=document.getElementById("lg_pied"),h=document.documentElement;if(!p)return;
+</script><script src="signaler.js?v=7" defer></script><script src="/espace/usage.js?v=1" defer></script><script src="moderation_moi.js?v=1"></script><script id="acrb-doigt">(function(){var S="button,[role=button],a.btn,a.go,a.cta,a.ab,input[type=submit],input[type=button]",p=0;function f(){p=0;document.querySelectorAll(S).forEach(function(b){var h=b.offsetHeight;if(h&&h<36&&!b.style.minHeight)b.style.setProperty("min-height","36px","important");});}function q(){if(!p){p=1;requestAnimationFrame(f);}}new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","open"]});addEventListener("resize",q);addEventListener("load",q);q();})();</script><style>#lg_pied{clear:both;box-sizing:border-box;width:100%;flex:0 0 100%;grid-column:1/-1;padding:8px 16px calc(64px + env(safe-area-inset-bottom));text-align:center;font:13px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#4a4a4a;background:#fff;border-top:1px solid #dcdcdc}#lg_pied nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;position:static;background:none;border:0;box-shadow:none;padding:0;margin:0}#lg_pied a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:#14233c;text-decoration:underline;font:700 14px/1.3 system-ui,Arial,sans-serif;background:none;border:0;padding:0;margin:0}#lg_pied p{margin:0;color:#4a4a4a;font-size:12.5px}@media print{#lg_pied{display:none}}</style><div id="lg_pied"><nav><a data-lg="lg_mentions" href="../acrb/mentions.html?lang=fr" title="Voir qui édite ce site" data-aide="Voir qui édite ce site">Mentions légales</a><a data-lg="lg_conf" href="../acrb/confidentialite.html?lang=fr" title="Voir comment vos données sont traitées" data-aide="Voir comment vos données sont traitées">Confidentialité</a></nav><p>A.C.R.B. asbl · BCE 0468.701.030 · Quai des Usines 160, 1000 Bruxelles</p></div><script>(function(){var T={"fr": {"lg_mentions": "Mentions légales", "lg_conf": "Confidentialité", "lg_mentions_aide": "Voir qui édite ce site", "lg_conf_aide": "Voir comment vos données sont traitées"}, "nl": {"lg_mentions": "Juridische vermeldingen", "lg_conf": "Privacy", "lg_mentions_aide": "Zien wie deze website uitgeeft", "lg_conf_aide": "Zien hoe uw gegevens worden verwerkt"}, "en": {"lg_mentions": "Legal notice", "lg_conf": "Privacy", "lg_mentions_aide": "See who publishes this site", "lg_conf_aide": "See how your data is handled"}, "ar": {"lg_mentions": "إشعارات قانونية", "lg_conf": "الخصوصية", "lg_mentions_aide": "معرفة الجهة الناشرة لهذا الموقع", "lg_conf_aide": "معرفة كيفية معالجة بياناتك"}, "de": {"lg_mentions": "Impressum", "lg_conf": "Datenschutz", "lg_mentions_aide": "Sehen, wer diese Website herausgibt", "lg_conf_aide": "Sehen, wie Ihre Daten verarbeitet werden"}, "es": {"lg_mentions": "Aviso legal", "lg_conf": "Privacidad", "lg_mentions_aide": "Ver quién publica este sitio", "lg_conf_aide": "Ver cómo se tratan sus datos"}, "it": {"lg_mentions": "Note legali", "lg_conf": "Privacy", "lg_mentions_aide": "Vedere chi pubblica questo sito", "lg_conf_aide": "Vedere come vengono trattati i suoi dati"}, "tr": {"lg_mentions": "Yasal bilgiler", "lg_conf": "Gizlilik", "lg_mentions_aide": "Bu siteyi kimin yayımladığını görün", "lg_conf_aide": "Verilerinizin nasıl işlendiğini görün"}},p=document.getElementById("lg_pied"),h=document.documentElement;if(!p)return;
 function maj(){var l=(h.lang||"fr").slice(0,2),t=T[l]||T.fr,q=l==="nl"?"nl":"fr";[].forEach.call(p.querySelectorAll("a[data-lg]"),function(a){var k=a.getAttribute("data-lg");
 a.textContent=t[k];a.title=t[k+"_aide"];a.setAttribute("data-aide",t[k+"_aide"]);a.href=a.getAttribute("href").replace(/lang=[a-z]+/,"lang="+q);});
 p.querySelector("p").textContent=q==="nl"?"A.C.R.B. vzw · KBO 0468.701.030 · Werkhuizenkaai 160, 1000 Brussel":"A.C.R.B. asbl · BCE 0468.701.030 · Quai des Usines 160, 1000 Bruxelles";}

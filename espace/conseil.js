@@ -31,7 +31,7 @@ function dessiner(){
   bk.innerHTML=att.length?'<span>'+att.length+' administrateur'+(att.length>1?'s':'')+' à confirmer. Chacun reçoit un lien personnel : « je suis administrateur » ou « je ne le suis plus depuis le… ».</span><button type="button" id="cp_all">Préparer les liens de tous</button>':'<span>Tous les administrateurs en fonction sont confirmés.</span>';
   var ba=document.getElementById("cp_all");if(ba)ba.onclick=function(){ba.disabled=true;ba.textContent="Préparation…";
     Promise.all(att.map(function(r){var row=list.querySelector('.carow[data-id="'+r.id+'"]');return creer(r.id).then(function(u){if(row){row.querySelector(".cp").open=true;montrer(row,r,u);}});}))
-      .then(function(){ba.textContent="Liens prêts : touchez WhatsApp ou E-mail pour chacun";}).catch(function(e){ba.disabled=false;ba.textContent="Échec : "+(e.message||e);});};
+      .then(function(){ba.textContent="Liens prêts : touchez WhatsApp ou E-mail pour chacun";}).catch(function(e){ba.disabled=false;ba.textContent="Échec : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e);});};
   rows.forEach(function(r){var row=list.querySelector('.carow[data-id="'+r.id+'"]');if(!row||row.querySelector(".cp"))return;var s=S[r.id]||{},out=r.statut==="demissionne";
     if(out){row.insertAdjacentHTML("beforeend",'<div class="cp l">'+esc(etatLien(s))+'</div>');return;}
     var pres=/^président/i.test(r.fonction_fr||""),conf=r.statut==="confirme";
@@ -43,13 +43,13 @@ function dessiner(){
       '<div class="l cp_m"></div></details>');
     var d=row.querySelector(".cp"),m=d.querySelector(".cp_m");
     d.querySelector("form").onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector("button");b.disabled=true;
-      sb.rpc("acrb_ca_contact",{p_ca:r.id,p_email:f.em.value,p_tel:f.tel.value}).then(function(x){b.disabled=false;if(x.error){m.textContent="Échec : "+x.error.message;return;}
+      sb.rpc("acrb_ca_contact",{p_ca:r.id,p_email:f.em.value,p_tel:f.tel.value}).then(function(x){b.disabled=false;if(x.error){m.textContent="Échec : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}
         S[r.id]=Object.assign(S[r.id]||{},{email:f.em.value.trim().toLowerCase()||null,telephone:f.tel.value.replace(/[^0-9+]/g,"")||null});m.textContent="Coordonnées enregistrées (visibles du seul conseil).";
         var mk=d.querySelector(".cp_mk");if(!mk&&d._url)montrer(row,r,d._url);});};
-    var mk=d.querySelector(".cp_mk");mk.onclick=function(){mk.disabled=true;mk.textContent="…";creer(r.id).then(function(u){d._url=u;montrer(row,r,u);}).catch(function(e){mk.disabled=false;mk.textContent="Préparer son lien";m.textContent="Échec : "+(e.message||e);});};
+    var mk=d.querySelector(".cp_mk");mk.onclick=function(){mk.disabled=true;mk.textContent="…";creer(r.id).then(function(u){d._url=u;montrer(row,r,u);}).catch(function(e){mk.disabled=false;mk.textContent="Préparer son lien";m.textContent="Échec : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e);});};
     var bv=d.querySelector(".cp_vote");if(bv)bv.onclick=function(){var f=d.querySelector(".cp_fct").value;if(!f){m.textContent="Choisissez la nouvelle fonction.";return;}
       if(!window.confirm("Ouvrir un vote du conseil : « "+r.nom+" devient "+f+" » ? Le changement ne s’applique qu’à l’unanimité."))return;bv.disabled=true;
-      sb.rpc("acrb_fonction_proposer",{p_ca:r.id,p_fonction:f}).then(function(x){bv.disabled=false;if(x.error){m.textContent="Échec : "+x.error.message;return;}
+      sb.rpc("acrb_fonction_proposer",{p_ca:r.id,p_fonction:f}).then(function(x){bv.disabled=false;if(x.error){m.textContent="Échec : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}
         m.innerHTML='Vote ouvert. Chaque administrateur vote dans <a href="#/conseil/votes">Conseil › Votes</a>.';if(window.VOTES&&window.VOTES.recharger)window.VOTES.recharger();});};
   });
 }

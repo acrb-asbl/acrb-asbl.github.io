@@ -124,8 +124,25 @@ function rendre(){
   if(sk==="accueil")tuiles();
   /* chaque bouton de rubrique porte l'identifiant de sa carte, même s'il n'est pas affiché (essais automatiques) */
   var idx=bar.querySelector(".nvidx");if(!idx){idx=document.createElement("div");idx.className="nvidx";idx.hidden=true;bar.appendChild(idx);}
-  idx.innerHTML=ss.map(function(s){return s.rs.map(function(r){return '<a href="#/'+s.k+'/'+r.k+'" data-nav-go="'+esc(r.el.id||"")+'"></a>';}).join("");}).join("");
+  idx.innerHTML=ss.map(function(s){return s.rs.map(function(r){return '<a href="#/'+s.k+'/'+r.k+'" data-nav-go="'+esc(r.el.id||"")+'" data-nav-label="'+esc(r.l)+'" data-nav-section="'+esc(s.k)+'"></a>';}).join("");}).join("");
+  emettre();
 }
+/* Lot 0 (demande 152) : état lisible et événement pour la future coque ; aucun effet sur l'affichage actuel. */
+function emettre(){try{window.dispatchEvent(new CustomEvent("acrb:nav",{detail:{section:cur.s,rubrique:cur.r}}));}catch(e){}}
+function etat(){
+  var ss=(C&&grid)?dispo():[];
+  return {section:cur.s,rubrique:cur.r,prenom:PRENOM,aFaire:aFaire(),
+    sections:ss.map(function(s){return {k:s.k,l:s.l,badge:bdS(s),rubriques:s.rs.map(function(r){var inf=I[r.el.id]||{};return {k:r.k,l:r.l,id:r.el.id||"",d:r.d||"",badge:+B[r.el.id]||0,info:inf.t||"",urgent:!!inf.u};})};})};
+}
+/* Ouvre une rubrique par l'identifiant de sa carte (ex. « c_votes »), quel que soit le menu affiché. Rend vrai si elle est ouverte à la personne. */
+function ouvrir(id){
+  if(!C||!grid)return false;
+  var ss=dispo();
+  for(var i=0;i<ss.length;i++)for(var j=0;j<ss[i].rs.length;j++)if(ss[i].rs[j].el.id===id){aller("#/"+ss[i].k+"/"+ss[i].rs[j].k,true);return true;}
+  return false;
+}
+/* Interrupteur de présentation : ?nav=1 (ancien menu) ou ?nav=2 (nouveau), retenu sur l'appareil. Lu seulement ; rien ne l'utilise avant la coque (lot B). */
+function mode(){var m=/[?&]nav=([12])(?:&|$)/.exec(location.search);try{if(m)localStorage.setItem("acrb_nav",m[1]);else m=[0,localStorage.getItem("acrb_nav")];}catch(e){}return m&&m[1]==="2"?"2":"1";}
 /* Accueil par rôle (plan Fable 5.2, lot 3, 23/12/2026) : 5 tuiles « Pour vous », le reste sous « Tout voir ». */
 /* chaque liste porte des remplaçantes : seules les rubriques ouvertes à la personne sont retenues, les 5 premières */
 var FAV={fondateur:["reunions","fiches","demandes","acces","reglages","prix-ia","usage","sponsoring","newsletter","permissions"],admin:["reunions","fiches","demandes","acces","reglages"],ca:["reunions","votes","plan-action","actes","statuts"],tresorier:["factures","relances","banque","comptes-annuels","domiciliation"],benevole_admin:["membres","fiches","courrier","demandes","signalements","reunions","plan-action"],benevole_terrain:["terrain","journal-terrain","fiches","signalements","revendications","travail","subsides"],mainteneur:["demandes","statuts","revendications","travail","subsides"]};
@@ -155,6 +172,7 @@ function plus_tard(){clearTimeout(t);t=setTimeout(rendre,30);}
 
 window.ESPNAV={init:function(conf){
   C=conf;grid=$(conf.grille);if(!grid)return;
+  mode();/* retient ?nav= sur l'appareil (lot 0) */
   var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   /* les rubriques apparaissent après la connexion et le chargement des rôles : on suit leurs changements */
   obs=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(home&&(m.target===home||home.contains(m.target)))continue;if((m.type==="childList"&&m.target===grid)||(m.type==="attributes"&&m.attributeName==="hidden")){plus_tard();return;}}});
@@ -163,6 +181,7 @@ window.ESPNAV={init:function(conf){
   window.addEventListener("popstate",function(){rendre();});
   rendre();
 },rendre:function(){rendre();},courant:function(){return cur;},
+  etat:etat,ouvrir:ouvrir,mode:mode,
   badge:function(id,n){B[id]=+n||0;if(C&&grid)plus_tard();},
   info:function(id,txt,urgent){I[id]={t:txt,u:!!urgent};if(cur.s==="accueil")plus_tard();},
   aFaire:function(cle,items){T[cle]=items||[];if(cur.s==="accueil")plus_tard();},

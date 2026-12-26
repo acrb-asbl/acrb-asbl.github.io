@@ -19,7 +19,7 @@ function auj(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)
 function jours(s){if(!s)return null;return Math.round((new Date(String(s).slice(0,10)+"T12:00:00")-new Date(auj()+"T12:00:00"))/864e5);}
 function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
 function num(v){var t=String(v==null?"":v).replace(/[\s €]/g,"");if(/\./.test(t)&&/,/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".").replace(/[^0-9.\-]/g,"");var n=parseFloat(t);return isNaN(n)?null:n;}
-function err(x){return x&&x.error?(x.error.message||String(x.error)):"";}
+function err(x){return x&&x.error?((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)||String(x.error)):"";}
 
 var CSS='#sub_box,#iaf_box{min-width:0}.sb-org{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.sb-org button{min-height:40px;padding:0 12px;border:1px solid #c6ccd6;background:#fff;font:700 14px "Libre Franklin",Arial,sans-serif;cursor:pointer;color:#222}.sb-org button.on{background:var(--navy,#14233c);border-color:var(--navy,#14233c);color:#fff}'+
 '.sb h3{font:800 15px "Libre Franklin",Arial,sans-serif;margin:18px 0 8px;color:var(--navy,#14233c)}.sb-aide{border:1px solid var(--line,#dfe3ea);border-left:4px solid var(--navy,#14233c);padding:12px 14px;margin:0 0 10px;background:#fff}.sb-aide.ex{border-left-color:#c98a00}'+
@@ -449,7 +449,7 @@ function et7(Z){var ok=DOS.statut==="valide"||DOS.statut==="envoye";
   $("sb_pdf").onclick=function(){var b=this;if(!window.DOCACRB||!window.PDFLib){dire("Le moteur PDF n’est pas chargé.",1);return;}b.disabled=true;b.textContent="Création…";
     var o={reference:"SUB-"+DOS.id,date:new Date().toLocaleDateString("fr-BE")};if(!ORG.acrb)o.emetteur=nomOrg();
     enregistrer().then(function(){return window.DOCACRB.pdf(blocs(),"Demande de soutien — "+(DOS.champs.titre||DOS.titre||""),o);}).then(function(blob){b.disabled=false;b.textContent="Recréer le PDF";window.SUBSIDES.dernierPdf=blob;
-      window.DOCACRB.actions($("sb_pdfz"),blob,"Dossier "+(DOS.champs.titre||DOS.titre||"subside")+" SUB-"+DOS.id);}).catch(function(e){b.disabled=false;b.textContent="Créer le PDF du dossier complet";dire("PDF impossible : "+(e.message||e),1);});};
+      window.DOCACRB.actions($("sb_pdfz"),blob,"Dossier "+(DOS.champs.titre||DOS.titre||"subside")+" SUB-"+DOS.id);}).catch(function(e){b.disabled=false;b.textContent="Créer le PDF du dossier complet";dire("PDF impossible : "+((self.ACRB_DS?ACRB_DS.h(e):e.message)||e),1);});};
   var en=$("sb_env");if(en)en.onclick=function(){en.disabled=true;sb.rpc("acrb_sub_envoye",{p_id:DOS.id,p_date:$("sb_dte").value||null,p_preuve:$("sb_prv").value}).then(function(x){en.disabled=false;if(x.error){dire(err(x),1);return;}majLocal(x.data);rendreDossier();dire("Envoi noté.");});};}
 
 /* ---------- portail du fondateur : libellés fournis par la base au seul fondateur ---------- */

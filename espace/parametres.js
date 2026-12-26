@@ -39,12 +39,12 @@
   function qui(cle){var m=M[cle];return m&&m.le?"Dernière modification le "+heure(m.le)+(m.par?" par "+m.par:"")+".":"";}
   function enregistrer(cle,val,btn,st,apres){btn.disabled=true;st.className="pa_ok";st.textContent="Enregistrement…";
     sb.rpc("acrb_parametre_regler",{p_cle:cle,p_valeur:val}).then(function(x){btn.disabled=false;
-      if(x.error){etat(st,false,"Non enregistré : "+x.error.message);return;}var d=x.data||{};
+      if(x.error){etat(st,false,"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}var d=x.data||{};
       if(d.inchange){etat(st,true,"Rien n’a changé, rien n’est enregistré.");return;}
       V[cle]=d.valeur;M[cle]={le:d.le||new Date().toISOString(),par:d.par};
       etat(st,true,"Enregistré à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"})+". Avant : "+resume(cle,d.ancienne)+".");
       var b=btn.closest(".pa_b");if(b){var n=b.querySelector(".pa_now");if(n)n.textContent="Actuellement : "+resume(cle,d.valeur);var q=b.querySelector(".pa_qui");if(q)q.textContent=qui(cle);}
-      if(apres)apres();historique();},function(e){btn.disabled=false;etat(st,false,"Non enregistré : "+(e&&e.message||"réseau"));});}
+      if(apres)apres();historique();},function(e){btn.disabled=false;etat(st,false,"Non enregistré : "+(e&&(self.ACRB_DS?ACRB_DS.h(e):e.message)||"réseau"));});}
   function bloc(cle,intro,full){return '<section class="pa_b'+(full?' full':'')+'" id="pa_'+cle+'"><h3>'+esc(NOMS[cle])+'</h3><p class="pa_now">Actuellement : '+esc(resume(cle,V[cle]))+'</p><p class="pa_qui">'+esc(qui(cle))+'</p>'+intro+'</section>';}
 
   function rendCot(){var b=$("pa_cotisations"),ok=has(["ca","admin","tresorier"]),c=V.cotisations||{};
@@ -93,7 +93,7 @@
   function init(s,user,rs){var box=$("par_ed");if(!box)return;var cle=(rs||[]).slice().sort().join(",");
     /* la page peut appeler init plusieurs fois (événements de session) : on ne redessine jamais par-dessus une saisie en cours */
     if(box.dataset.pret===cle)return;box.dataset.pret=cle;sb=s;roles=rs||[];css();box.innerHTML='<p class="soon">Chargement…</p>';
-    sb.from("acrb_reglages").select("cle,valeur,modifie_le,modifie_par").in("cle",KEYS).then(function(x){if(x.error){box.innerHTML='<p class="soon">Lecture impossible : '+esc(x.error.message)+'</p>';return;}
+    sb.from("acrb_reglages").select("cle,valeur,modifie_le,modifie_par").in("cle",KEYS).then(function(x){if(x.error){box.innerHTML='<p class="soon">Lecture impossible : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}
       (x.data||[]).forEach(function(r){V[r.cle]=r.valeur;M[r.cle]={le:r.modifie_le,par:r.modifie_par};});
       box.innerHTML='<div class="pa_g">'+bloc("cotisations","",true)+bloc("verif_canal","")+bloc("contact_association","")+bloc("sms_limites","",true)+bloc("travail_bareme","",true)+'</div>'+
         '<details class="pa_h" style="margin:0 0 16px"><summary style="cursor:pointer;font-weight:700" data-aide="Montre chaque changement fait ici : qui, quand, l’ancienne et la nouvelle valeur.">Historique des changements</summary><div class="calist" id="pa_hist"><p class="soon">Chargement…</p></div></details>';

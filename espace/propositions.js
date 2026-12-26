@@ -72,8 +72,8 @@ function clic(e){var b=e.target.closest("[data-pr]");if(!b)return;var p=trouver(
   if(a==="montrer")return montrer(p);
   if(a==="lire"){ouvert=ouvert===p.id?0:p.id;msg="";return rendre();}
   if(a==="imprimer")return imprimer(p);
-  b.disabled=true;sb.rpc("acrb_proposition_statut",{p_id:p.id,p_statut:a}).then(function(x){if(x.error){b.disabled=false;msg="Non enregistré : "+x.error.message;return rendre();}msg="✓ État enregistré : "+ETATS[a]+".";charger();});}
-function charger(){sb.rpc("acrb_propositions_liste").then(function(x){if(x.error){box.innerHTML='<p class="soon">Chargement impossible : '+esc(x.error.message)+'</p>';return;}D=x.data||{};rendre();});}
+  b.disabled=true;sb.rpc("acrb_proposition_statut",{p_id:p.id,p_statut:a}).then(function(x){if(x.error){b.disabled=false;msg="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return rendre();}msg="✓ État enregistré : "+ETATS[a]+".";charger();});}
+function charger(){sb.rpc("acrb_propositions_liste").then(function(x){if(x.error){box.innerHTML='<p class="soon">Chargement impossible : '+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}D=x.data||{};rendre();});}
 function sync(){
   var c=$("c_prop"),grid=$("grid");if(!c||!grid)return;
   var ro=window.MES_ROLES||[],voit=!grid.hidden&&!!window.ACRB_SB&&["admin","ca","fondateur","tresorier"].some(function(r){return ro.indexOf(r)>=0;});

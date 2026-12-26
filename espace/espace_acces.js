@@ -30,9 +30,9 @@ function dessinerDelegues(msg){var c=$("c_acces"),box=$("acces_box");if(!c||!box
   box.innerHTML=h;
   box.querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){var x=L[+b.dataset.dl],s=$("dl_m"+b.dataset.dl),en=s?s.options[s.selectedIndex].text:"";
     if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmer : seulement « "+en.split(" — ")[0]+" »";return;}
-    b.disabled=true;sb.rpc("acrb_delegue_restreindre",{p_email:x.email,p_magasin:s.value}).then(function(r){if(r.error){dessinerDelegues(["bad","Non enregistré : "+r.error.message]);return;}
+    b.disabled=true;sb.rpc("acrb_delegue_restreindre",{p_email:x.email,p_magasin:s.value}).then(function(r){if(r.error){dessinerDelegues(["bad","Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message)]);return;}
       charger(sb,OPT,["ok","✓ "+(x.nom||x.email)+" ne voit plus que « "+((r.data||{}).enseigne||en)+" »."]);});};});
-  box.querySelectorAll("[data-dr]").forEach(function(b){b.onclick=function(){b.disabled=true;sb.rpc("acrb_delegue_retablir",{p_id:+b.dataset.dr}).then(function(r){if(r.error){dessinerDelegues(["bad","Non enregistré : "+r.error.message]);return;}
+  box.querySelectorAll("[data-dr]").forEach(function(b){b.onclick=function(){b.disabled=true;sb.rpc("acrb_delegue_retablir",{p_id:+b.dataset.dr}).then(function(r){if(r.error){dessinerDelegues(["bad","Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message)]);return;}
       charger(sb,OPT,["ok","✓ Accès complet rendu : il voit de nouveau tous vos commerces."]);});};});}
 
 /* ---------- 113 : prise de possession en attente de vérification ---------- */
@@ -42,7 +42,9 @@ function dessinerVerif(){var c=$("c_verif"),box=$("verif_box");if(!c||!box)retur
     if(!r.verifie){k="bad";t="« "+(r.enseigne||"Ce commerce")+" » : en attente de vérification";d="Votre prise de possession doit être confirmée par un code SMS sur votre GSM, ou par une personne de l’association (appel ou passage en boutique). Votre fiche publique ne change pas d’ici là. Pour aller plus vite : rouvrez la fiche sur Shopping Brabant, « Gérer cette fiche », et validez le code SMS.";}
     else if(r.statut==="contestation"){k="bad";t="« "+(r.enseigne||"Ce commerce")+" » : vérification par l’association";d="Une autre personne gère déjà cette fiche. Votre GSM est vérifié"+(r.gsm?" ("+r.gsm+")":"")+" ; l’association tranche avant tout changement de la fiche publique.";}
     else{k="info";t="« "+(r.enseigne||"Ce commerce")+" » : vérifié"+(r.methode==="sms"?" par SMS":" par l’association");d=(r.methode==="sms"&&r.gsm?"Code SMS validé sur le "+r.gsm+" le "+dt(r.verifie_le)+". ":"")+"Sans contestation, la fiche publique passe sous votre contrôle le "+dt(r.controle_le)+".";}
-    return '<button type="button" class="'+k+'" data-aide="Où en est la vérification de votre prise de possession de ce commerce."><span class="i" aria-hidden="true">'+(r.verifie?"✓":"⏳")+'</span><span><b>'+esc(t)+'</b><span class="d">'+esc(d)+'</span></span><span class="go"></span></button>';}).join("")+'</div>';}
+    var ue=String(r.ue||"").replace(/\D/g,"");return '<button type="button" class="'+k+'" data-ue="'+esc(ue)+'" data-aide="Ouvre la fiche publique de ce commerce sur Shopping Brabant'+(r.verifie?".":" : « Gérer cette fiche » permet de valider le code SMS.")+'"><span class="i" aria-hidden="true">'+(r.verifie?"✓":"⏳")+'</span><span><b>'+esc(t)+'</b><span class="d">'+esc(d)+'</span></span><span class="go"></span></button>';}).join("")+'</div>';
+  /* 25/12 (Karim : un bouton fait ce que dit son nom) : toucher la ligne ouvre la fiche concernée */
+  box.querySelectorAll("[data-ue]").forEach(function(b){b.onclick=function(){location.href="../shopping/"+(b.dataset.ue?"#c-"+b.dataset.ue:"");};});}
 
 function charger(s,o,msg){sb=s;OPT=o||OPT||{};
   sb.rpc("acrb_mes_delegues").then(function(x){DLG=(x&&!x.error&&x.data)?x.data:null;dessinerDelegues(msg);if(msg&&OPT.onChange)OPT.onChange();},function(){DLG=null;dessinerDelegues();});

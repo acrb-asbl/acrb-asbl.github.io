@@ -186,7 +186,7 @@ function detail(mg,t){var li=function(m,ok,sous,lib,attr){return '<li class="'+(
     if(OUV==="fiche"){var c=CX.completude(m),x=manques(m)[0];return li(m,c.pct>=100,c.pct+" %"+" · "+(c.manque.length?t.manque+esc(c.manque.map(function(y){return lib(t,y.lib);}).join(", ")):t.compl),x?t.completer:t.ouvrir,x?'data-fiche="'+esc(m.id)+'" data-quoi="'+x.t+'"':va("com"));}
     if(OUV==="photos"){var n=lesPhotos(m);return li(m,n>=3,t.nph(n),m.delegue?t.ouvrir:t.ajout,va(m.delegue?"com":"photos"));}
     if(OUV==="bons"){var bs=lesBons(m);return li(m,bs.length>0,bs.length?bs.map(function(b){return esc(b.titre)+" ("+t.jq+" "+fd(b.fin)+")";}).join(" ; "):t.nobon,t.mesbons,va("bons"));}
-    var v=lesVues(m);return li(m,v>0,t.nvu(v),t.chiffres,va("com"));}).join("");
+    var v=lesVues(m);return li(m,v>0,t.nvu(v),t.chiffres,va("chiffres"));}).join("");
   return '<div class="ind_l" id="ind_detail"><ul>'+h+'</ul></div>';}
 
 /* ================= Gestion ================= */

@@ -28,12 +28,12 @@ function rendre(){
         (moi?(mien?'<span class="ok">Vous avez adhéré le '+esc(d(mien.le))+'.</span>':'<label class="tx_lu"><input type="checkbox" data-lu="'+esc(x.code)+'"> J’ai lu la charte en entier.</label><button type="button" data-adh="'+esc(x.code)+'" disabled data-aide="Enregistre votre adhésion à la charte, avec la date et l’heure ; elle vaut signature électronique.">J’adhère à la charte</button><span class="tx_ok" id="tx_ok_'+esc(x.code)+'"></span>'):'<span class="no">L’adhésion se fait avec un compte d’administrateur confirmé.</span>')+'</div>';}
     return h+'</details>';}).join("")||'<p class="soon">Aucun texte pour l’instant.</p>';
 }
-function charger(){sb.rpc("acrb_textes_liste").then(function(x){if(x.error){$("tx_list").innerHTML='<p class="soon">'+esc(x.error.message)+'</p>';return;}D=x.data;rendre();});}
+function charger(){sb.rpc("acrb_textes_liste").then(function(x){if(x.error){$("tx_list").innerHTML='<p class="soon">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</p>';return;}D=x.data;rendre();});}
 window.TEXTES={init:function(_sb){sb=_sb;
   if(!lie){lie=true;var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
     $("c_textes").addEventListener("change",function(e){var c=e.target.closest("[data-lu]");if(!c)return;var b=document.querySelector('[data-adh="'+c.dataset.lu+'"]');if(b)b.disabled=!c.checked;});
     $("c_textes").addEventListener("click",function(e){var b=e.target.closest("[data-adh]");if(!b)return;var c=b.dataset.adh,ok=$("tx_ok_"+c);b.disabled=true;b.textContent="Enregistrement…";
-      sb.rpc("acrb_adherer",{p_code:c}).then(function(x){if(x.error){b.disabled=false;b.textContent="J’adhère à la charte";ok.className="tx_ok bad";ok.textContent="Non enregistré : "+x.error.message;return;}
+      sb.rpc("acrb_adherer",{p_code:c}).then(function(x){if(x.error){b.disabled=false;b.textContent="J’adhère à la charte";ok.className="tx_ok bad";ok.textContent="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}
         (D.adhesions=D.adhesions||[]).push({code:c,ca_id:D.moi,le:x.data});rendre();});});}
   charger();}};
 })();

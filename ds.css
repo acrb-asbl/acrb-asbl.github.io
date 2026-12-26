@@ -1,0 +1,48 @@
+/* Demande 149, lot 6 « Une seule maison » : une seule feuille de jetons pour les trois espaces (portails, Gestion, espace commerçant).
+   Chargée EN DERNIER dans chaque page par bce/lots/ds.py : elle aligne les variables propres à chaque page sur les jetons --ds-*,
+   puis dessine les briques communes (bandeau, confirmation, squelette, état vide). <html data-ds="…"> dit de quel espace il s'agit. */
+:root{
+  --ds-navy:#14233c;--ds-navy-nuit:#0d1729;--ds-brique:#b23a2b;--ds-brique-fonce:#8e2d21;
+  --ds-vert:#1f8a4c;--ds-vert-clair:#e6f3ec;--ds-ambre:#9a5b00;--ds-rouge:#b42318;--ds-rouge-clair:#fdeceb;--ds-bleu-clair:#e8eefb;
+  --ds-ligne:#dfe3ea;--ds-muet:#5f6675;--ds-fond:#f4f5f8;--ds-carte:#fff;--ds-encre:#222;
+  --ds-police:"Source Sans 3","Segoe UI",Arial,sans-serif;--ds-police-titre:"Libre Franklin","Source Sans 3",Arial,sans-serif;
+  --ds-rayon:8px;--ds-rayon-carte:12px;--ds-ombre:0 6px 24px rgba(20,35,60,.18);
+  --ds-e1:4px;--ds-e2:8px;--ds-e3:12px;--ds-e4:16px;--ds-e5:24px;--ds-e6:32px;
+  /* variables propres aux pages, alignées sur les jetons */
+  --navy:var(--ds-navy);--brick:var(--ds-brique);--accent:var(--ds-brique);--accent-d:var(--ds-brique-fonce);
+  --green:var(--ds-vert);--amber:var(--ds-ambre);--line:var(--ds-ligne);--muted:var(--ds-muet);--red:var(--ds-rouge);--err:var(--ds-rouge);
+}
+/* Formulaire commerçant et Terrain : le beige devient le gris clair commun */
+html[data-ds=fiche],html[data-ds=terrain]{--bg:var(--ds-fond);--field:#fff;--soft:#f7ebe8;--accent-fg:#fff}
+html[data-ds=fiche] .btn2:not(.off){background:var(--ds-navy);color:#fff}
+/* Boutons : même police, même forme, même graisse partout (la taille et la couleur de chaque page ne bougent pas) */
+button,.btn,.btn2,input[type=submit],input[type=button]{font-family:var(--ds-police);font-weight:700;border-radius:var(--ds-rayon)}
+button:focus-visible,.btn:focus-visible,.btn2:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ds-brique);outline-offset:2px}
+input,select,textarea{font-family:var(--ds-police)}
+/* Bandeaux de message (remplacent alert) */
+.ds-bandeaux{position:fixed;z-index:2147483000;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;pointer-events:none;box-sizing:border-box}
+.ds-bandeau{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;box-sizing:border-box;padding:10px 6px 10px 12px;border-radius:var(--ds-rayon-carte);border:1px solid var(--ds-ligne);border-left-width:6px;background:#fff;color:var(--ds-encre);box-shadow:var(--ds-ombre);font:600 15.5px/1.4 var(--ds-police);animation:ds-entre .18s ease-out}
+.ds-bandeau .ds-ico{flex:0 0 24px;height:24px;width:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 var(--ds-police);color:#fff;background:var(--ds-navy);margin-top:1px}
+.ds-bandeau .ds-txt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;padding-top:1px}
+.ds-bandeau .ds-x{flex:0 0 44px;width:44px;height:44px;margin:-10px 0 -10px 0;border:0;background:none;color:var(--ds-muet);font:400 26px/1 var(--ds-police);cursor:pointer;border-radius:var(--ds-rayon)}
+.ds-ok{border-left-color:var(--ds-vert);background:var(--ds-vert-clair)}.ds-ok .ds-ico{background:var(--ds-vert)}
+.ds-err{border-left-color:var(--ds-rouge);background:var(--ds-rouge-clair)}.ds-err .ds-ico{background:var(--ds-rouge)}
+.ds-info{border-left-color:var(--ds-navy);background:var(--ds-bleu-clair)}
+@keyframes ds-entre{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* Confirmation dessinée */
+.ds-fond{position:fixed;inset:0;z-index:2147483001;background:rgba(13,23,41,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.ds-boite{background:#fff;color:var(--ds-encre);border-radius:var(--ds-rayon-carte);box-shadow:var(--ds-ombre);width:min(440px,100%);padding:20px 20px 16px;box-sizing:border-box;font:16px/1.5 var(--ds-police)}
+.ds-boite .ds-q{margin:0 0 16px;font-weight:600;overflow-wrap:anywhere}
+.ds-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ds-b{min-height:44px;padding:8px 16px;border:1px solid var(--ds-navy);background:#fff;color:var(--ds-navy);font:700 15px/1.2 var(--ds-police);border-radius:var(--ds-rayon);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.ds-b.ds-p{background:var(--ds-navy);color:#fff}.ds-b.ds-danger{background:var(--ds-rouge);border-color:var(--ds-rouge)}
+/* Chargement : squelette qui respire, jamais un texte nu */
+.ds-sqs{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.ds-sq{height:14px;border-radius:7px;background:linear-gradient(90deg,#e8ebf1 25%,#f4f5f8 50%,#e8ebf1 75%);background-size:200% 100%;animation:ds-brille 1.3s linear infinite}
+.ds-charge{display:block;box-sizing:border-box;padding:12px 14px;border-radius:var(--ds-rayon);color:var(--ds-muet);background:linear-gradient(90deg,#eef0f5 25%,#f7f8fb 50%,#eef0f5 75%);background-size:200% 100%;animation:ds-brille 1.3s linear infinite}
+@keyframes ds-brille{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.ds-sq,.ds-charge,.ds-bandeau{animation:none}}
+/* État vide : un encadré calme, avec le geste suivant quand la page en donne un */
+.ds-vide{box-sizing:border-box;margin:8px 0;padding:14px 16px;border:1px dashed #c6ccd6;border-radius:var(--ds-rayon-carte);background:rgba(255,255,255,.7);color:var(--ds-muet);display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}
+.ds-vide .ds-vt{color:var(--ds-encre);font-size:16px}
+@media print{.ds-bandeaux,.ds-fond{display:none!important}}

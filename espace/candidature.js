@@ -35,12 +35,12 @@ function carte(c){var s=ST[c.statut]||[c.statut,""];var lignes=['<p><span class=
   return lignes.join("");}
 /* ---------- Côté commerçant ---------- */
 function espace(box,sb,P,DD){style();box.innerHTML='<p class="soon">Chargement…</p>';
-  sb.rpc("acrb_candidature_etat").then(function(x){if(x.error){box.innerHTML='<div class="cd_ko" role="alert">'+esc(x.error.message)+'</div>';return;}
+  sb.rpc("acrb_candidature_etat").then(function(x){if(x.error){box.innerHTML='<div class="cd_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}
     var d=x.data||{},el=d.eligibilite||{},cs=d.candidatures||[],act=cs.filter(function(c){return ["deposee","a_verifier","recevable","inscrite","cooptee","elue"].indexOf(c.statut)>=0;})[0];
     var h='<h2>Devenir administrateur de l’ACRB</h2><p>Les administrateurs sont élus par l’assemblée générale parmi les membres de l’association (statuts, art. 17). Le mandat dure quatre ans, il est gratuit et renouvelable. Le conseil se réunit au moins six fois par an (art. 21).</p>'+
       '<h3>Votre situation</h3>'+situation(el)+'<h3>Les étapes</h3>'+etapes(act,el);
     if(act){h+='<h3>Votre candidature</h3>'+carte(act)+(["deposee","a_verifier","recevable","inscrite"].indexOf(act.statut)>=0?'<button class="btn o" type="button" id="cd_ret" title="Retirer votre candidature ; vous pourrez en déposer une nouvelle">Retirer ma candidature</button><div id="cd_rm"></div>':'');box.innerHTML=h;
-      var r=document.getElementById("cd_ret");if(r)r.onclick=function(){r.disabled=true;r.textContent="Retrait…";sb.rpc("acrb_candidature_retirer",{p_id:act.id}).then(function(y){if(y.error){r.disabled=false;r.textContent="Retirer ma candidature";var m=document.getElementById("cd_rm");m.innerHTML='<div class="cd_ko" role="alert">'+esc(y.error.message)+'</div>';m.scrollIntoView({block:"center"});return;}espace(box,sb,P,DD);});};
+      var r=document.getElementById("cd_ret");if(r)r.onclick=function(){r.disabled=true;r.textContent="Retrait…";sb.rpc("acrb_candidature_retirer",{p_id:act.id}).then(function(y){if(y.error){r.disabled=false;r.textContent="Retirer ma candidature";var m=document.getElementById("cd_rm");m.innerHTML='<div class="cd_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(y.error):y.error.message))+'</div>';m.scrollIntoView({block:"center"});return;}espace(box,sb,P,DD);});};
       return;}
     var mags=[];try{mags=((DD||window.D||{}).magasins||[]).filter(function(m){return !m.retire_le;}).map(function(m){return m.enseigne;}).filter(Boolean);}catch(e){}
     h+='<h3>Déposer ma candidature</h3><form class="cd_f" id="cd_f" novalidate>'+
@@ -61,7 +61,7 @@ function espace(box,sb,P,DD){style();box.innerHTML='<p class="soon">Chargement�
       var err=!data.nom.trim()?["cd_nom","Indiquez votre prénom et votre nom."]:data.motivation.trim().length<40?["cd_mot","Expliquez votre motivation en quelques phrases (40 caractères au moins)."]:!data.disponibilite_ok?["cd_dispo","Cochez votre disponibilité pour les réunions du conseil."]:!data.charte_ok?["cd_ch","Cochez votre adhésion à la charte du conseil."]:null;
       if(err){m.innerHTML='<div class="cd_ko" role="alert">'+err[1]+'</div>';var fe=document.getElementById(err[0]);fe.focus({preventScroll:true});(fe.closest("label")||fe).scrollIntoView({block:"center"});return;}
       b.disabled=true;b.textContent="Envoi…";m.innerHTML="";
-      sb.rpc("acrb_candidature_deposer",{p:data}).then(function(y){if(y.error){b.disabled=false;b.textContent="Déposer ma candidature";m.innerHTML='<div class="cd_ko" role="alert">'+esc(y.error.message)+'</div>';m.scrollIntoView({block:"center"});return;}
+      sb.rpc("acrb_candidature_deposer",{p:data}).then(function(y){if(y.error){b.disabled=false;b.textContent="Déposer ma candidature";m.innerHTML='<div class="cd_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(y.error):y.error.message))+'</div>';m.scrollIntoView({block:"center"});return;}
         var c=y.data||{cree_le:new Date().toISOString()},ok=document.createElement("div");ok.className="cd_ok";ok.setAttribute("role","status");ok.setAttribute("tabindex","-1");
         ok.innerHTML='<b>✓ Candidature déposée le '+fd(c.cree_le)+'.</b><br>'+(c.statut==="recevable"?'Elle est recevable : le conseil l’inscrira à l’ordre du jour '+(c.voie==="cooptation"?'du prochain conseil (cooptation).':'de la prochaine assemblée générale (élection).'):esc(c.motif||"Le conseil la vérifie."))+'<br>Vous suivez chaque étape ici.';
         f.replaceWith(ok);ok.scrollIntoView({block:"center",behavior:"smooth"});ok.focus({preventScroll:true});setTimeout(function(){espace(box,sb,P,DD);},6000);});};
@@ -70,7 +70,7 @@ function espace(box,sb,P,DD){style();box.innerHTML='<p class="soon">Chargement�
 var SB=null;
 function conseil(sb){SB=sb;style();var z=document.getElementById("c_cand");if(!z)return;z.hidden=false;dessiner();}
 function dessiner(){var z=document.getElementById("cd_box");if(!z)return;z.setAttribute("data-cadran-zone","");z.innerHTML='<p class="soon">Chargement…</p>';
-  SB.rpc("acrb_candidatures_liste").then(function(x){if(x.error){z.innerHTML='<div class="cd_ko" role="alert">'+esc(x.error.message)+'</div>';return;}
+  SB.rpc("acrb_candidatures_liste").then(function(x){if(x.error){z.innerHTML='<div class="cd_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message))+'</div>';return;}
     var L=x.data||[],n=function(s){return L.filter(function(c){return c.statut===s;}).length;},el=(L[0]&&L[0].eligibilite)||null;
     var h='<div class="cd_k"><div data-cadran="=a_verifier" data-cadran-aide="Montre les candidatures à vérifier."><b>'+n("a_verifier")+'</b><span>à vérifier (adhésion ou cotisation)</span></div><div data-cadran="=recevable" data-cadran-aide="Montre les candidatures recevables."><b>'+n("recevable")+'</b><span>recevables, à inscrire à l’ordre du jour</span></div><div data-cadran="=inscrite" data-cadran-aide="Montre les candidatures inscrites à une réunion."><b>'+n("inscrite")+'</b><span>inscrites à une réunion</span></div><div data-cadran="=cooptee,elue" data-cadran-aide="Montre les candidats devenus administrateurs."><b>'+(n("cooptee")+n("elue"))+'</b><span>devenues administrateurs</span></div></div>';
     if(!L.length){z.innerHTML=h+'<p class="soon">Aucune candidature pour l’instant. Tout commerçant connecté la dépose dans « Mon espace commerçant › Devenir administrateur ».</p>';return;}
@@ -90,7 +90,7 @@ function dessiner(){var z=document.getElementById("cd_box");if(!z)return;z.setAt
     z.querySelectorAll("button[data-a]").forEach(function(b){b.onclick=function(){var id=+b.dataset.id,a=b.dataset.a,mo=(z.querySelector('input[data-motif="'+id+'"]')||{}).value||"",out=z.querySelector('[data-m="'+id+'"]');
       var p=a==="admettre"?SB.rpc("acrb_candidature_admettre",{p_id:id}):a==="inscrire"?SB.rpc("acrb_candidature_inscrire",{p_id:id,p_reunion:+b.dataset.r}):SB.rpc("acrb_candidature_decider",{p_id:id,p_statut:a,p_motif:mo});
       b.disabled=true;var t=b.textContent;b.textContent="…";
-      p.then(function(y){if(y.error){b.disabled=false;b.textContent=t;out.innerHTML='<div class="cd_ko" role="alert">'+esc(y.error.message)+'</div>';out.scrollIntoView({block:"nearest"});return;}
+      p.then(function(y){if(y.error){b.disabled=false;b.textContent=t;out.innerHTML='<div class="cd_ko" role="alert">'+esc((self.ACRB_DS?ACRB_DS.h(y.error):y.error.message))+'</div>';out.scrollIntoView({block:"nearest"});return;}
         out.innerHTML='<div class="cd_ok" role="status">✓ '+(a==="inscrire"?"Point ajouté à l’ordre du jour : il apparaît dans Conseil › Réunions et PV.":a==="admettre"?"Inscrit au registre des membres.":"Décision enregistrée.")+'</div>';if(a==="inscrire"&&window.REUNIONS&&window.REUNIONS.recharger)window.REUNIONS.recharger();setTimeout(dessiner,2500);});};});
   });}
 window.CANDIDATURE={espace:espace,conseil:conseil,recharger:function(){if(SB)dessiner();}};

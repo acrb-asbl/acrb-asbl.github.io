@@ -43,8 +43,8 @@ function dessiner(carte,sb,m,d,o,msg,edit){var L=d.articles||[],mid=String(m.id)
   var n=carte.querySelector("[data-ar-neuf]");if(n)n.onclick=function(){dessiner(carte,sb,m,d,o,null,{});var f=carte.querySelector("#ar_form input[name=nom]");if(f)f.focus();};
   carte.querySelectorAll("[data-ar-mod]").forEach(function(b){b.onclick=function(){var a=L.filter(function(z){return z.id===b.dataset.arMod;})[0];dessiner(carte,sb,m,d,o,null,a);var f=carte.querySelector("#ar_form");if(f)f.scrollIntoView({block:"center"});};});
   carte.querySelectorAll("[data-ar-ret]").forEach(function(b){b.onclick=function(){var a=L.filter(function(z){return z.id===b.dataset.arRet;})[0];if(!confirm("Retirer « "+(a&&a.nom||"cet article")+" » de la fiche ?"))return;b.disabled=true;
-    sb.rpc("acrb_article_retirer",{p_magasin:mid,p_id:b.dataset.arRet}).then(function(x){if(x.error){b.disabled=false;alert("Non enregistré : "+x.error.message);return;}rafr(["ok","✓ Article retiré de la fiche."]);});};});
-  carte.querySelectorAll("[data-ar-dr]").forEach(function(c){c.onchange=function(){c.disabled=true;sb.rpc("acrb_articles_droit",{p_magasin:mid,p_email:c.dataset.arDr,p_accorder:c.checked}).then(function(x){if(x.error){c.checked=!c.checked;c.disabled=false;alert("Non enregistré : "+x.error.message);return;}
+    sb.rpc("acrb_article_retirer",{p_magasin:mid,p_id:b.dataset.arRet}).then(function(x){if(x.error){b.disabled=false;alert("Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}rafr(["ok","✓ Article retiré de la fiche."]);});};});
+  carte.querySelectorAll("[data-ar-dr]").forEach(function(c){c.onchange=function(){c.disabled=true;sb.rpc("acrb_articles_droit",{p_magasin:mid,p_email:c.dataset.arDr,p_accorder:c.checked}).then(function(x){if(x.error){c.checked=!c.checked;c.disabled=false;alert("Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));return;}
     rafr(["ok",c.checked?"✓ "+c.dataset.arDr+" peut maintenant ajouter des articles à ce commerce.":"✓ "+c.dataset.arDr+" ne peut plus ajouter d’articles à ce commerce."]);});};});
   var F=carte.querySelector("#ar_form");if(F){carte.querySelector("[data-ar-annuler]").onclick=function(){dessiner(carte,sb,m,d,o);};
     F.onsubmit=function(e){e.preventDefault();var ms=carte.querySelector("#ar_fmsg"),bt=F.querySelector("button[type=submit]"),nom=F.nom.value.trim(),p=cents(F.prix.value),b=cents(F.barre.value);
@@ -52,9 +52,9 @@ function dessiner(carte,sb,m,d,o,msg,edit){var L=d.articles||[],mid=String(m.id)
       if(err){ms.className="msg bad";ms.textContent=err[1];err[0].focus();return;}
       bt.disabled=true;ms.className="msg";ms.textContent="Enregistrement…";var ancien=edit&&edit.photo||null,fic=F.photo.files&&F.photo.files[0];
       var ph=fic?(o.preparer?o.preparer(fic):Promise.resolve({blob:fic})).then(function(r){var ch=mid+"/articles/"+uuid()+".jpg";ms.textContent="Envoi de la photo…";
-          return sb.storage.from("acrb-photos").upload(ch,r.blob,{contentType:"image/jpeg",upsert:false}).then(function(u){if(u.error)throw new Error(u.error.message);return URLP+ch;});}):Promise.resolve(ancien);
+          return sb.storage.from("acrb-photos").upload(ch,r.blob,{contentType:"image/jpeg",upsert:false}).then(function(u){if(u.error)throw new Error((self.ACRB_DS?ACRB_DS.h(u.error):u.error.message));return URLP+ch;});}):Promise.resolve(ancien);
       ph.then(function(url){return sb.rpc("acrb_article_enregistrer",{p_magasin:mid,p:{id:F.id?F.id.value:null,nom:nom,prix_cents:p==null?null:String(p),prix_barre_cents:b==null?null:String(b),description:F.desc.value,photo:url,disponible:F.dispo.checked,visible:F.vis.checked}});})
-        .then(function(x){if(x.error)throw new Error(x.error.message);rafr(["ok","✓ « "+nom+" » enregistré"+(F.vis.checked?" : il apparaît sur la fiche du commerce.":", masqué sur le site.")]);})
-        .catch(function(er){bt.disabled=false;ms.className="msg bad";ms.textContent="Non enregistré : "+(er&&er.message||er);});};}}
+        .then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));rafr(["ok","✓ « "+nom+" » enregistré"+(F.vis.checked?" : il apparaît sur la fiche du commerce.":", masqué sur le site.")]);})
+        .catch(function(er){bt.disabled=false;ms.className="msg bad";ms.textContent="Non enregistré : "+(er&&(self.ACRB_DS?ACRB_DS.h(er):er.message)||er);});};}}
 window.ARTICLES={afficher:afficher};
 })();

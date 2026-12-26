@@ -49,7 +49,7 @@
       s.onload=function(){OK[f]=1;rejouer();res();};
       s.onerror=function(){delete P[f];s.remove();rej(new Error(d.src));};
       document.body.appendChild(s);});
-    P[f].catch(function(e){console.error("Module non chargé : "+e.message);});return P[f];}
+    P[f].catch(function(e){console.error("Module non chargé : "+(self.ACRB_DS?ACRB_DS.h(e):e.message));});return P[f];}
   /* toutes les dépendances d'une rubrique sont là avant que ses appels soient rejoués */
   function groupe(liste){var l=liste.filter(function(f){return !OK[f];});if(!l.length){rejouer();return Promise.resolve();}
     var miens=l.filter(function(f){return !P[f];});miens.forEach(function(f){RETENU[f]=1;});

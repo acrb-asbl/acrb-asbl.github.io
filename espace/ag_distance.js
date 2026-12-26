@@ -12,7 +12,7 @@ function pd(s){var p=String(s||"").slice(0,10).split("-");return new Date(Date.U
 function dj(s){if(!s)return "";var d=pd(s);return JOURS[d.getUTCDay()]+" "+d.getUTCDate()+(d.getUTCDate()===1?"er":"")+" "+MOIS[d.getUTCMonth()]+" "+d.getUTCFullYear();}
 function dh(s){if(!s)return "";var d=new Date(s);return d.toLocaleDateString("fr-BE")+" à "+d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});}
 function lien(j){return location.origin+location.pathname.replace(/[^/]*$/,"")+"seance.html?t="+j;}
-function rpc(f,a){return ctx.sb.rpc(f,a).then(function(x){if(x.error)throw new Error(x.error.message||String(x.error));return x.data;});}
+function rpc(f,a){return ctx.sb.rpc(f,a).then(function(x){if(x.error)throw new Error((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)||String(x.error));return x.data;});}
 function etat(){return C[ctx.r.id]||(C[ctx.r.id]={T:null,liens:null,msg:"",ko:false,q:""});}
 function pts(){return ctx.r.points||[];}
 /* majorité requise : reprise des règles de reunions.js (statuts art. 14, 15, 17 ; CSA 9:21) */
@@ -99,8 +99,8 @@ function planifier(){var T=etat().T,o=T&&(T.points||[]).some(function(x){return 
   if(!o)arreter();}
 function arreter(){if(minuteur){clearInterval(minuteur);minuteur=null;}}
 function dire(t,ko){var S=etat();S.msg=t;S.ko=!!ko;}
-function charger(){var id=ctx.r.id;return rpc("acrb_ag_tableau",{p_reunion:id}).then(function(T){C[id].T=T;if(ctx.r.id===id)rendre();}).catch(function(e){var S=etat();if(!S.T)S.T={reglage:{actif:false}};dire(e.message,1);rendre();});}
-function action(p){return p.then(function(){dire("");return charger();}).catch(function(e){dire(e.message,1);rendre();});}
+function charger(){var id=ctx.r.id;return rpc("acrb_ag_tableau",{p_reunion:id}).then(function(T){C[id].T=T;if(ctx.r.id===id)rendre();}).catch(function(e){var S=etat();if(!S.T)S.T={reglage:{actif:false}};dire((self.ACRB_DS?ACRB_DS.h(e):e.message),1);rendre();});}
+function action(p){return p.then(function(){dire("");return charger();}).catch(function(e){dire((self.ACRB_DS?ACRB_DS.h(e):e.message),1);rendre();});}
 
 /* PDF de procuration (moteur commun doc-acrb.js) */
 function libs(){if(window.PDFLib)return Promise.resolve();return new Promise(function(ok,ko){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";s.onload=ok;s.onerror=function(){ko(new Error("Moteur PDF indisponible"));};document.head.appendChild(s);});}
@@ -114,7 +114,7 @@ function blocsProc(r,p){var A=window.DOCACRB.AS;return [{h:"Procuration"},{p:"As
   {f:"Procuration "+r.numero+" n° "+p.id+" · "+A.abr+" · établie par la plateforme de gestion de l'association."}]);}
 function pdf(id){var T=etat().T,p=(T.procurations||[]).filter(function(x){return x.id===id;})[0],z=$i("agd_pdf");if(!p||!z)return;z.innerHTML='<p class="note">Préparation du PDF…</p>';
   libs().then(function(){return window.DOCACRB.pdf(blocsProc(ctx.r,p),"Procuration "+ctx.r.numero+" "+p.mandant,{reference:ctx.r.numero});}).then(function(b){window.__agd_pdf=b;window.DOCACRB.actions(z,b,"Procuration "+ctx.r.numero+" "+p.mandant);})
-   .catch(function(e){z.innerHTML='<p class="msg ko">'+esc(e.message)+'</p>';});}
+   .catch(function(e){z.innerHTML='<p class="msg ko">'+esc((self.ACRB_DS?ACRB_DS.h(e):e.message))+'</p>';});}
 
 /* report dans la fiche de la réunion (liste de présence et résultats) : reunions.js génère ensuite le PV */
 function reporter(){var T=etat().T,mx=(T.reglage||{}).mode==="mixte";
@@ -131,7 +131,7 @@ function clic(e){var b=e.target.closest("button");if(!b||!zone.contains(b))retur
   if(a==="proc"){var x=+$i("agd_mand").value,y=+$i("agd_mtr").value;if(!x||!y){dire("Choisissez le mandant et le mandataire.",1);return rendre();}return action(rpc("acrb_ag_procuration_bureau",{p_reunion:id,p_mandant:x,p_mandataire:y}));}
   if(a==="retirer"){if(!window.confirm("Retirer cette procuration ? Le retrait est tracé."))return;return action(rpc("acrb_ag_procuration_retirer_bureau",{p_id:+b.dataset.id,p_motif:"retirée par le bureau"}));}
   if(a==="pdf")return pdf(+b.dataset.id);
-  if(a==="liens")return rpc("acrb_ag_liens_preparer",{p_reunion:id}).then(function(d){S.liens=d.liens||[];dire(d.crees+" lien"+(d.crees>1?"s":"")+" créé"+(d.crees>1?"s":"")+", "+S.liens.length+" au total. Rien n’a été envoyé.");return charger();}).catch(function(e){dire(e.message,1);rendre();});
+  if(a==="liens")return rpc("acrb_ag_liens_preparer",{p_reunion:id}).then(function(d){S.liens=d.liens||[];dire(d.crees+" lien"+(d.crees>1?"s":"")+" créé"+(d.crees>1?"s":"")+", "+S.liens.length+" au total. Rien n’a été envoyé.");return charger();}).catch(function(e){dire((self.ACRB_DS?ACRB_DS.h(e):e.message),1);rendre();});
   if(a==="copier"){var u=b.dataset.u;if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent="Copié ✓";},function(){window.prompt("Copiez le lien :",u);});else window.prompt("Copiez le lien :",u);return;}
   if(a==="entre"||a==="sort")return action(rpc("acrb_ag_presence_salle",{p_reunion:id,p_membre:+b.dataset.id,p_evenement:a==="entre"?"arrivee":"depart"}));
   if(a==="ouvrir"||a==="fermer")return action(rpc("acrb_ag_point_basculer",{p_reunion:id,p_point:+b.dataset.i,p_evenement:a==="ouvrir"?"ouvert":"ferme"}));

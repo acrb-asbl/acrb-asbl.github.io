@@ -70,7 +70,7 @@ function init(client,roles){
   if(!lie){lie=true;z.addEventListener("click",clic);}
   c.hidden=false;if(charge)return;charge=true;
   sb.rpc("acrb_completude").then(function(x){
-    if(x.error||!x.data||!x.data.membres){charge=false;z.innerHTML='<p class="soon">Liste indisponible'+(x.error?" : "+esc(x.error.message):"")+'. Rechargez la page.</p>';return;}
+    if(x.error||!x.data||!x.data.membres){charge=false;z.innerHTML='<p class="soon">Liste indisponible'+(x.error?" : "+esc((self.ACRB_DS?ACRB_DS.h(x.error):x.error.message)):"")+'. Rechargez la page.</p>';return;}
     if(!charge)return;D=x.data;rendre();});}
 window.COMPLETUDE={init:init};
 })();

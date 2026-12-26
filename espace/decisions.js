@@ -48,7 +48,7 @@ function repondre(b){
   var st=bloc.querySelector('[role="status"]'),tous=bloc.querySelectorAll("button");
   tous.forEach(function(z){z.disabled=true;});st.className="";st.textContent="…";
   window.ACRB_SB.rpc("acrb_decision_repondre",{p_id:q.id,p_choix:o.libelle}).then(function(y){
-    if(y.error){tous.forEach(function(z){z.disabled=false;});st.className="dcbad";st.textContent="Non enregistré : "+y.error.message;return;}
+    if(y.error){tous.forEach(function(z){z.disabled=false;});st.className="dcbad";st.textContent="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message);return;}
     q.repondu=true;st.className="dcok";st.textContent="✓ Inscrit : « "+o.libelle+" », à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});titre();
     if(window.DEMANDES&&window.DEMANDES.recharger)window.DEMANDES.recharger();
   });

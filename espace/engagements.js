@@ -33,7 +33,7 @@ var CSS='#eg_box .eg{border:1px solid var(--line,#dfe3ea);border-top:4px solid v
 
 function charger(){
   return sb.rpc("acrb_engagements_liste").then(function(x){
-    if(x.error){etat("Chargement impossible : "+x.error.message,"bad");return;}
+    if(x.error){etat("Chargement impossible : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}
     data=x.data||{};rendre();
   });
 }
@@ -155,13 +155,13 @@ function bilan(id,joindre){
     if(!joindre){var l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download="bilan-"+id+".pdf";document.body.appendChild(l);l.click();l.remove();return;}
     var path="engagements/"+id+"/"+Date.now()+"-bilan.pdf";
     return sb.storage.from("acrb-actes").upload(path,blob,{contentType:"application/pdf"}).then(function(r){
-      if(r.error){dire(id,"Envoi du bilan impossible : "+r.error.message);rendre();return;}return lier(id,"piece",{type:"bilan",nom:"Bilan",chemin:path});});
+      if(r.error){dire(id,"Envoi du bilan impossible : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message));rendre();return;}return lier(id,"piece",{type:"bilan",nom:"Bilan",chemin:path});});
   }).catch(function(x){dire(id,"Bilan impossible : "+x.message);rendre();});
 }
 function lireContrat(id){
   var e=data.engagements.filter(function(x){return x.id===id;})[0];
   if(!e.contrat_id){contrats[id]=null;rendre();return Promise.resolve();}
-  return sb.rpc("acrb_contrat_lire",{p_id:e.contrat_id}).then(function(x){if(x.error){dire(id,"Contrat illisible : "+x.error.message);contrats[id]=null;rendre();return;}contrats[id]=x.data;
+  return sb.rpc("acrb_contrat_lire",{p_id:e.contrat_id}).then(function(x){if(x.error){dire(id,"Contrat illisible : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));contrats[id]=null;rendre();return;}contrats[id]=x.data;
     if(!x.data||x.data.statut!=="signe"){rendre();return;}
     return sb.rpc("acrb_contrat_suivi",{p_id:e.contrat_id}).then(function(y){suivis[id]=y.error?null:y.data;rendre();});});
 }
@@ -246,7 +246,7 @@ function carte(e){
 function dire(id,t,c){avis[id]={t:t,c:c||""};}
 function lier(id,type,v){
   return sb.rpc("acrb_engagement_lier",{p_id:id,p_type:type,p_valeur:v}).then(function(x){
-    if(x.error){dire(id,"Non enregistré : "+x.error.message);rendre();return;}
+    if(x.error){dire(id,"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));rendre();return;}
     delete panneau[id];dire(id,"Enregistré.","ok");return charger();});
 }
 
@@ -255,25 +255,25 @@ function clic(ev){
   var j=ev.target.closest("[data-j]");if(j){panneau["j"+j.dataset.j]=!panneau["j"+j.dataset.j];return;}
   if(ev.target.closest("#eg_plus")){neuf=!neuf;rendre();return;}
   var d=ev.target.closest("[data-doc]");
-  if(d){sb.storage.from("acrb-actes").createSignedUrl(d.dataset.doc,900).then(function(r){if(r.error){etat("Document inaccessible : "+r.error.message,"bad");return;}window.open(r.data.signedUrl,"_blank","noopener");});return;}
+  if(d){sb.storage.from("acrb-actes").createSignedUrl(d.dataset.doc,900).then(function(r){if(r.error){etat("Document inaccessible : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message),"bad");return;}window.open(r.data.signedUrl,"_blank","noopener");});return;}
   var t=ev.target.closest("[data-act]");if(!t)return;var id=+t.dataset.id,a=t.dataset.act;
   delete avis[id];
   if(a==="fermer"){delete panneau[id];rendre();return;}
   if(a==="voir_reunion"){location.hash="#/conseil/reunions";return;}
   if(a==="voir_vote"){location.hash="#/conseil/votes";return;}
-  if(a==="creer_vote"){t.disabled=true;sb.rpc("acrb_engagement_vote_creer",{p_id:id}).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,"Vote V"+x.data+" ouvert : ajoutez les offres dans « Votes ».","ok");return charger();});return;}
+  if(a==="creer_vote"){t.disabled=true;sb.rpc("acrb_engagement_vote_creer",{p_id:id}).then(function(x){if(x.error)dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));else dire(id,"Vote V"+x.data+" ouvert : ajoutez les offres dans « Votes ».","ok");return charger();});return;}
   if(a==="avancer"){t.disabled=true;sb.rpc("acrb_engagement_avancer",{p_id:id}).then(function(x){
-      if(x.error)dire(id,"Refusé : "+x.error.message);else if(x.data&&x.data.ok===false)dire(id,x.data.message);else dire(id,x.data&&x.data.statut==="clos"?"Dossier clos.":"Étape franchie.","ok");
+      if(x.error)dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));else if(x.data&&x.data.ok===false)dire(id,x.data.message);else dire(id,x.data&&x.data.statut==="clos"?"Dossier clos.":"Étape franchie.","ok");
       return charger();});return;}
   if(a==="annuler"){var m=window.prompt("Annuler ce dossier ? Indiquez le motif :");if(m===null)return;
-    sb.rpc("acrb_engagement_annuler",{p_id:id,p_motif:m}).then(function(x){if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}charger();});return;}
+    sb.rpc("acrb_engagement_annuler",{p_id:id,p_motif:m}).then(function(x){if(x.error){dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));rendre();return;}charger();});return;}
   if(a==="bilan"||a==="bilan_joindre"){bilan(id,a==="bilan_joindre");return;}
-  if(a==="taches"){t.disabled=true;sb.rpc("acrb_contrat_taches",{p_id:contrats[id].id}).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,x.data+" tâche(s) créée(s).","ok");return charger().then(function(){return lireContrat(id);});});return;}
+  if(a==="taches"){t.disabled=true;sb.rpc("acrb_contrat_taches",{p_id:contrats[id].id}).then(function(x){if(x.error)dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));else dire(id,x.data+" tâche(s) créée(s).","ok");return charger().then(function(){return lireContrat(id);});});return;}
   if(a==="pdf"){window.ENGPDF.contrat(Object.assign({numero:"CTR-"+contrats[id].id},contrats[id])).then(function(blob){var l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download="CTR-"+contrats[id].id+".pdf";document.body.appendChild(l);l.click();l.remove();}).catch(function(x){etat("PDF impossible : "+x.message,"bad");});return;}
   if(a==="lien_acrb"||a==="lien_prestataire"){sb.rpc("acrb_contrat_lien",{p_id:contrats[id].id,p_partie:a.slice(5)}).then(function(x){
-      if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}liens[id]=new URL("contrat.html#token="+x.data,location.href.split("#")[0]).href;return charger().then(function(){return lireContrat(id);});});return;}
+      if(x.error){dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));rendre();return;}liens[id]=new URL("contrat.html#token="+x.data,location.href.split("#")[0]).href;return charger().then(function(){return lireContrat(id);});});return;}
   if(a==="annuler_contrat"){var mo=window.prompt("Annuler ce contrat ? Indiquez le motif :");if(mo===null)return;
-    sb.rpc("acrb_contrat_annuler",{p_id:contrats[id].id,p_motif:mo}).then(function(x){if(x.error){dire(id,"Refusé : "+x.error.message);rendre();return;}delete liens[id];return lireContrat(id);});return;}
+    sb.rpc("acrb_contrat_annuler",{p_id:contrats[id].id,p_motif:mo}).then(function(x){if(x.error){dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));rendre();return;}delete liens[id];return lireContrat(id);});return;}
   panneau[id]=a;rendre();if(a==="contrat")lireContrat(id);
 }
 
@@ -282,17 +282,17 @@ function soumettre(ev){
   if(f.id==="eg_new"){
     var m=num(el.montant.value);if(m===null||m<=0){etat("Montant non reconnu.","bad");return;}
     b.disabled=true;sb.rpc("acrb_engagement_creer",{p:{objet:el.objet.value,pourquoi:el.pourquoi.value,montant_estime_tvac:String(m),duree_mois:el.duree.value}}).then(function(x){
-      if(x.error){b.disabled=false;etat("Non créé : "+x.error.message,"bad");return;}neuf=false;return charger();});return;
+      if(x.error){b.disabled=false;etat("Non créé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}neuf=false;return charger();});return;
   }
   var id=+f.dataset.id,k=f.dataset.f;b.disabled=true;
   if(k==="redige"){var liv=el.livrables.value.split("\n").filter(function(x){return x.trim();}).map(function(x){var q=x.split(";");return {titre:(q[0]||"").trim(),echeance:(q[1]||"").trim(),montant:String(num(q[2])===null?"":num(q[2]))};});
     return void sb.rpc("acrb_contrat_enregistrer",{p_engagement:id,p:{prestataire:el.prestataire.value,prestataire_bce:el.bce.value,montant_tvac:String(num(el.montant.value)),mission:el.mission.value,cahier:el.cahier.value,livrables:liv}}).then(function(x){
-      if(x.error){b.disabled=false;var z=f.querySelector(".eg_err")||f.appendChild(document.createElement("p"));z.className="eg_msg eg_err";z.textContent="Non enregistré : "+x.error.message;return;}
+      if(x.error){b.disabled=false;var z=f.querySelector(".eg_err")||f.appendChild(document.createElement("p"));z.className="eg_msg eg_err";z.textContent="Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message);return;}
       dire(id,"Brouillon du contrat enregistré.","ok");return charger().then(function(){return lireContrat(id);});});}
   if(k==="accepter"||k==="facture"){var args={p_id:contrats[id].id,p_index:+f.dataset.i};if(k==="accepter")args.p_commentaire=el.v.value;else args.p_achat=+el.v.value;
-    return void sb.rpc("acrb_contrat_"+k,args).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,k==="accepter"?"Livrable accepté.":"Facture rattachée.","ok");return charger().then(function(){return lireContrat(id);});});}
-  if(k==="delegue")return void sb.rpc("acrb_engagement_delegue_designer",{p_email:el.mail.value,p_point:JSON.parse(el.v.value)}).then(function(x){if(x.error){b.disabled=false;etat("Non enregistré : "+x.error.message,"bad");return;}return charger();});
-  if(k==="interet")return void sb.rpc("acrb_engagement_interet",{p_id:id,p_ca_id:+el.v.value,p_motif:el.motif.value}).then(function(x){if(x.error)dire(id,"Refusé : "+x.error.message);else dire(id,"Administrateur écarté du vote.","ok");return charger();});
+    return void sb.rpc("acrb_contrat_"+k,args).then(function(x){if(x.error)dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));else dire(id,k==="accepter"?"Livrable accepté.":"Facture rattachée.","ok");return charger().then(function(){return lireContrat(id);});});}
+  if(k==="delegue")return void sb.rpc("acrb_engagement_delegue_designer",{p_email:el.mail.value,p_point:JSON.parse(el.v.value)}).then(function(x){if(x.error){b.disabled=false;etat("Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message),"bad");return;}return charger();});
+  if(k==="interet")return void sb.rpc("acrb_engagement_interet",{p_id:id,p_ca_id:+el.v.value,p_motif:el.motif.value}).then(function(x){if(x.error)dire(id,"Refusé : "+(self.ACRB_DS?ACRB_DS.h(x.error):x.error.message));else dire(id,"Administrateur écarté du vote.","ok");return charger();});
   if(k==="reunion_point")return void lier(id,k,JSON.parse(el.v.value));
   if(k==="scrutin")return void lier(id,k,{scrutin_id:+el.v.value});
   if(k==="contrat")return void lier(id,k,{contrat_id:+el.v.value});
@@ -302,7 +302,7 @@ function soumettre(ev){
   if(file.size>15*1024*1024){b.disabled=false;dire(id,"Fichier trop lourd (15 Mo au plus).");rendre();return;}
   var ext=(file.name.split(".").pop()||"pdf").toLowerCase().replace(/[^a-z0-9]/g,""),path="engagements/"+id+"/"+Date.now()+"-"+v.type+"."+ext;
   sb.storage.from("acrb-actes").upload(path,file,{contentType:file.type||"application/octet-stream"}).then(function(r){
-    if(r.error){dire(id,"Envoi du document impossible : "+r.error.message);rendre();return;}v.chemin=path;v.lien=null;return lier(id,"piece",v);});
+    if(r.error){dire(id,"Envoi du document impossible : "+(self.ACRB_DS?ACRB_DS.h(r.error):r.error.message));rendre();return;}v.chemin=path;v.lien=null;return lier(id,"piece",v);});
 }
 
 function saisie(ev){
