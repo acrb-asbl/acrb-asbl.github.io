@@ -39,8 +39,44 @@ function charger(){
 }
 function etat(t,c){var e=$("eg_state");if(e){e.textContent=t||"";e.className="soon"+(c?" "+c:"");}}
 
+
+/* Modèles de dépense (Karim, 26/12/2026, demande 152) : choisir le type de dépense remplit le formulaire, puis le projet de contrat.
+   Montants : seulement ceux déjà décidés ou chiffrés ; sinon le champ reste vide, à compléter. */
+var MODELES={
+  parking:{nom:"Parking offert (Interparking)",objet:"Parking offert : essai de trois mois",
+    pourquoi:"Faire venir plus de clients dans la rue de Brabant en offrant le parking, à frais partagés : le commerçant en règle de cotisation paie sa part, Interparking accorde une remise, l’ACRB participe à 1 € par bon (50 € par établissement et par an, 60 € si la cotisation est payée avant le 31/01 ; jamais plus de 25 % des cotisations encaissées). Ratio arrêté par Fable 5.2 le 26/12/2026.",
+    montant:2400,duree:3,prestataire:"Interparking",
+    mission:"Fournir aux commerçants membres de l’ACRB en règle de cotisation des bons de parking numérotés (1 heure) valables au parking Interparking Brabant – Gare du Nord, rue de Quatrecht 38, au prix convenu de 2,50 € TVAC au lieu de 3,60 €.",
+    cahier:"1. Contrat négocié entre l’ACRB et Interparking ; Interparking facture chaque commerçant membre EN DIRECT, pour sa part (1,50 € par bon), et l’ACRB pour sa participation (1,00 € par bon).\n2. Le commerçant paie Interparking AVANT l’octroi des bons : Interparking note « Paiement reçu » dans son écran, les numéros deviennent alors remettables.\n3. Participation de l’ACRB : 1 € par bon, 50 € au plus par unité d’établissement et par an (60 € si la cotisation de l’année est payée avant le 31/01/2027), 20 bons par établissement et par mois ; au-delà, le commerçant achète au prix convenu sans participation.\n4. Plafonds de l’ACRB : 2 400 € pour l’essai, 10 000 € pour l’année, jamais plus de 25 % des cotisations encaissées de l’année.\n5. Bons numérotés, liés au commerce, valables 1 heure au parking de la rue de Quatrecht ; rapport mensuel des numéros utilisés, par commerce.\n6. À négocier : facturation de la participation de l’ACRB sur les seuls bons utilisés.\n7. Jour « 2 heures » : le jour le plus creux de la semaine, la seconde heure offerte par Interparking, sans coût pour l’ACRB.\n8. Aucune donnée de client transmise ; Interparking reçoit seulement le nom du commerce, sa société et l’adresse de facturation.\n9. Conflit d’intérêts : Interparking, administrateur, ne délibère pas et ne vote pas sur cette convention (CSA, art. 9:8) ; c’est acté au procès-verbal.\n10. Règle d’arrêt : pas de reconduction si moins de 50 % des bons remis sont utilisés, ou si moins de 12 cotisations nouvelles sont payées pendant l’essai.",
+    livrables:[["Rapport du mois 1 : bons vendus, remis, utilisés, par commerce",1,800],["Rapport du mois 2",2,800],["Rapport du mois 3 et bilan de l’essai",3,800]]},
+  communication:{nom:"Agence de communication",objet:"Communication 2027",
+    pourquoi:"Faire connaître la rue de Brabant et ses commerces (réseaux, affichage, presse, site), avec des résultats mesurés chaque mois. Seuil de 12 500 € compté TVA comprise sur toute la durée, publicité comprise (statuts, art. 15).",
+    duree:12,
+    mission:"Concevoir et mener la communication de l’ACRB pour l’année : plan, contenus, campagnes, suivi des résultats.",
+    cahier:"1. Plan de communication annuel validé par le conseil.\n2. Contenus en français et en néerlandais.\n3. Indicateurs mensuels : portée, visites du site, nouveaux commerces inscrits.\n4. Aucun nom de société privée d’administrateur dans les contenus.\n5. Propriété des contenus cédée à l’ACRB.\n6. Paiement par livrable accepté.",
+    livrables:[["Plan de communication",1,""],["Campagne de printemps",4,""],["Bilan de l’année",12,""]]},
+  evenement:{nom:"Journée commerçante ou événement",objet:"Journée commerçante",
+    pourquoi:"Animer la rue et attirer des visiteurs un jour donné, au bénéfice de tous les commerces membres.",duree:2,
+    mission:"Organiser l’événement : autorisations, matériel, animation, sécurité, communication.",
+    cahier:"1. Autorisation de la commune et plan de sécurité.\n2. Matériel (tentes, barrières, électricité).\n3. Animation et programme.\n4. Assurance responsabilité civile de l’événement.\n5. Nettoyage après l’événement.\n6. Bilan : fréquentation et retours des commerçants.",
+    livrables:[["Autorisations obtenues",1,""],["Événement réalisé",2,""],["Bilan",2,""]]},
+  impression:{nom:"Impression et affichage",objet:"Impression : affiches et dépliants",
+    pourquoi:"Supports imprimés pour faire connaître une action de l’ACRB dans la rue.",duree:1,
+    mission:"Imprimer et livrer les supports selon les fichiers fournis par l’ACRB.",
+    cahier:"1. Quantités, formats et papier précisés au bon de commande.\n2. Épreuve à valider avant impression.\n3. Livraison au siège de l’ACRB.",
+    livrables:[["Épreuve validée",1,""],["Livraison",1,""]]},
+  numerique:{nom:"Services numériques (hébergement, SMS)",objet:"Services numériques de la plateforme",
+    pourquoi:"Faire fonctionner la plateforme de l’ACRB : hébergement, base de données, envois de SMS de connexion.",duree:12,
+    mission:"Fournir les services numériques nécessaires à la plateforme, à l’usage.",
+    cahier:"1. Coût mensuel suivi dans « Demandes et coûts ».\n2. Données hébergées dans l’Union européenne quand c’est possible.\n3. Sauvegarde et sécurité.\n4. Résiliation possible chaque mois.",
+    livrables:[["Premier trimestre de service",3,""],["Deuxième semestre",12,""]]}
+};
+function modele(cle){return MODELES[cle]||null;}
+function modeleDeObjet(o){for(var k in MODELES)if(MODELES[k].objet===o)return MODELES[k];return null;}
+function moisPlus(n){var d=new Date();d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10);}
+
 function formNeuf(){
-  return '<form id="eg_new"><label>Ce qui doit être commandé<input name="objet" required maxlength="200" placeholder="ex. : Communication 2027"></label>'+
+  return '<form id="eg_new"><label>Type de dépense<select name="modele"'+aide("Choisir un type remplit le formulaire, puis le projet de contrat ; tout reste modifiable.")+'><option value="">Autre (formulaire vide)</option>'+Object.keys(MODELES).map(function(k){return '<option value="'+k+'">'+esc(MODELES[k].nom)+'</option>';}).join("")+'</select></label><label>Ce qui doit être commandé<input name="objet" required maxlength="200" placeholder="ex. : Communication 2027"></label>'+
     '<label>Pourquoi<textarea name="pourquoi" rows="3" required placeholder="Le besoin auquel la dépense répond"></textarea></label>'+
     '<label>Montant estimé TVAC sur toute la durée (€)<input name="montant" inputmode="decimal" required></label>'+
     '<label>Durée (mois)<input name="duree" type="number" min="1" max="120" value="12" required></label>'+
@@ -79,7 +115,9 @@ function contrat(e){
   if(c===undefined)return '<p class="eg_m">Chargement du contrat…</p>';
   var L=function(act,txt,t,x){return '<button type="button" class="btn o" data-act="'+act+'"'+id+(x||"")+aide(t)+'>'+txt+'</button> ';};
   if(!c||c.statut==="annule"||c.statut==="brouillon"){
-    var v=c&&c.statut==="brouillon"?c:{prestataire:e.prestataire||"",montant_tvac:e.enveloppe&&e.enveloppe.retenue||e.montant_estime_tvac,livrables:[]};
+    var md=modeleDeObjet(e.objet);
+    var v=c&&c.statut==="brouillon"?c:{prestataire:e.prestataire||(md&&md.prestataire)||"",montant_tvac:e.enveloppe&&e.enveloppe.retenue||e.montant_estime_tvac,mission:md?md.mission:"",cahier:md?md.cahier:"",
+      livrables:md?md.livrables.map(function(l){return {titre:l[0],echeance:moisPlus(l[1]),montant:l[2]};}):[]};
     return '<form data-f="redige"'+id+'><label>Prestataire<input name="prestataire" required value="'+esc(v.prestataire)+'"></label><label>Numéro d’entreprise (BCE)<input name="bce" value="'+esc(v.prestataire_bce||"")+'"></label>'+
       '<label>Montant TVAC (€)<input name="montant" inputmode="decimal" required value="'+esc(v.montant_tvac)+'"></label><label>Mission<textarea name="mission" rows="3" required>'+esc(v.mission||"")+'</textarea></label><label>Cahier des charges<textarea name="cahier" rows="5" required>'+esc(v.cahier||"")+'</textarea></label>'+
       '<label>Feuille de route, un livrable par ligne : titre ; AAAA-MM-JJ ; montant<textarea name="livrables" rows="4" required placeholder="Plan de communication ; 2027-02-15 ; 1000">'+esc((v.livrables||[]).map(function(l){return l.titre+" ; "+l.echeance+" ; "+l.montant;}).join("\n"))+'</textarea></label>'+
@@ -268,14 +306,15 @@ function soumettre(ev){
 }
 
 function saisie(ev){
-  var f=ev.target.closest("#eg_new");if(!f)return;var m=num(f.elements.montant.value),d=+f.elements.duree.value||1,z=$("eg_voie");
+  var f=ev.target.closest("#eg_new");if(!f)return;
+  if(ev.target.name==="modele"){var md=modele(ev.target.value),el=f.elements;if(md){el.objet.value=md.objet;el.pourquoi.value=md.pourquoi;el.montant.value=md.montant?String(md.montant).replace(".",","):"";el.duree.value=md.duree||12;if(!md.montant)el.montant.focus();}}var m=num(f.elements.montant.value),d=+f.elements.duree.value||1,z=$("eg_voie");
   z.textContent=m===null?"Indiquez le montant : la voie d’approbation se calcule toute seule.":"Voie : "+voieDe(m,d).t;
 }
 
 window.ENGAGEMENTS={init:function(client){
   var box=$("eg_box");if(!box)return;sb=client;
   if(!box.dataset.pret){box.dataset.pret="1";var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
-    box.addEventListener("click",clic);box.addEventListener("submit",soumettre);box.addEventListener("input",saisie);
+    box.addEventListener("click",clic);box.addEventListener("submit",soumettre);box.addEventListener("input",saisie);box.addEventListener("change",function(ev){if(ev.target.name==="modele")saisie(ev);});
     window.addEventListener("hashchange",function(){if(/conseil\/engagements/.test(location.hash))charger();});}
   charger();
 }};
