@@ -51,7 +51,10 @@ function ligne(x){var t=String(x.texte||""),long=t.length>220;
   return '<li data-at="'+x.k+'-'+esc(x.id)+'"><div class="m"><b>'+esc(x.titre)+'</b><span>'+esc(dt(x.le))+'</span><span class="e">'+esc(x.etat)+'</span></div>'+
     '<p>'+esc(long?t.slice(0,200).replace(/\s+\S*$/,"")+"…":t)+'</p>'+(long?'<details><summary data-aide="Affiche le texte en entier.">Lire en entier</summary><p>'+esc(t).replace(/\n/g,"<br>")+'</p></details>':'')+
     (x.lien?'<a href="'+x.lien+'" data-aide="Ouvre la rubrique « Signalements » pour répondre à celui-ci.">Traiter →</a>':'')+'</li>';}
-function aTraiter(){
+/* demande 158 : la liste se relit sans déplacer ce que la personne lit */
+function garder(f){if(window.ESPNAV&&ESPNAV.garder)ESPNAV.garder(f);else f();}
+function aTraiter(){garder(dessinerATraiter);}
+function dessinerATraiter(){
   var z=$("dm_top");if(!z)return;
   var pb=Object.keys(AT.pb).map(function(k){return AT.pb[k];}),lu=AT.d!==null&&AT.e!==null&&(!peutFiches||AT.f!==null);
   if(!lu&&!pb.length){z.innerHTML='<h3>À traiter</h3><p class="soon">Chargement…</p>';return;}
@@ -99,7 +102,7 @@ function charger(){
     h+=!vus.length&&l.length?'<p class="soon">Aucune demande n\u2019attend Karim.</p>':l.length?'<div class="dmscroll"><table class="dmt"><tr><th>N°</th><th>Date</th><th>Demandeur</th><th>Écran</th><th>Demande</th><th>Échéance et coût</th>'+(avecAQ?'<th>Attend qui</th>':'')+'<th>État</th></tr>'+vus.map(function(d){
       var etat=tr?'<select data-dmst="'+d.id+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===d.statut?' selected':'')+'>'+ST[k]+'</option>';}).join("")+'</select><textarea data-dmrep="'+d.id+'" rows="2" placeholder="Réponse au demandeur">'+esc(d.reponse||"")+'</textarea><button type="button" data-dmgo="'+d.id+'">Enregistrer</button><span class="dmok" id="dm_ok_'+d.id+'"></span>':esc(ST[d.statut]||d.statut)+(d.reponse?'<br><i>'+esc(d.reponse)+'</i>':'');
       return '<tr id="dm_r'+d.id+'"><td>'+d.id+(d.essai?' <span class="st">essai</span>':'')+'</td><td>'+esc(dt(d.cree_le))+'</td><td>'+esc(d.auteur_nom||d.auteur_email)+'</td><td>'+esc(d.page||"")+'</td><td>'+esc(d.texte).replace(/\n/g,"<br>")+'</td><td style="white-space:nowrap;font-size:13px">'+ech(d)+'</td>'+aq(d)+'<td class="dmet">'+etat+'</td></tr>';}).join("")+'</table></div>':'<p class="soon">Aucune demande pour l\u2019instant. Le bouton rouge « ✎ Demander une modification », en bas à droite de chaque écran, en crée une.</p>';
-    $("dm_list").innerHTML=h;
+    garder(function(){$("dm_list").innerHTML=h;});
     $("dm_list").querySelectorAll("[data-dmf]").forEach(function(b){b.onclick=function(){filtre=b.getAttribute("data-dmf");charger();};});
     $("dm_list").querySelectorAll("[data-dmaq]").forEach(function(s){s.onchange=function(){var id=+s.getAttribute("data-dmaq"),ok=$("dm_aok_"+id),d=l.filter(function(z){return +z.id===id;})[0]||{};ok.className="dmok";ok.textContent="…";
       sb.rpc("acrb_modif_attente",{p_id:id,p_attend_qui:s.value||null,p_echeance:d.echeance||null}).then(function(y){ok.className="dmok"+(y.error?" bad":"");ok.textContent=y.error?"Non enregistré : "+(self.ACRB_DS?ACRB_DS.h(y.error):y.error.message):"✓ Enregistré";if(!y.error)setTimeout(charger,1200);});};});

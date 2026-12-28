@@ -98,11 +98,14 @@ function lancer(role,roles,u,force){
     '<button type="button" class="ar_b" data-ar="plus" title="'+esc(t.plusA)+'" data-aide="'+esc(t.plusA)+'">'+esc(t.plus)+'</button></div>';
   var cible=PAGE==="gestion"?$("grid"):PAGE==="commercant"?$("app"):document.querySelector(".wrap");
   if(!cible)return;
+  var lisait=window.pageYOffset>40;/* demande 158 : la carte arrive après la base ; qui lit déjà plus bas n’est pas déplacé */
+  var poser=function(){
   if(PAGE==="gestion")cible.parentNode.insertBefore(c,cible);
   else if(PAGE==="commercant")cible.insertBefore(c,cible.firstChild);
   else{/* mode terrain : la carte se pose en tête de page, jamais au-dessus de la liste des tronçons (elle en recouvrait « Fermer » et « Trouver le tronçon où je suis ») */
     c.style.margin="10px 12px";cible.insertBefore(c,cible.firstChild);}
-  if(PAGE!=="terrain")setTimeout(function(){if(c.parentNode&&c.scrollIntoView)c.scrollIntoView({block:"start"});},400);
+  };if(window.ESPNAV&&ESPNAV.garder)ESPNAV.garder(poser);else{var h0=document.documentElement.scrollHeight;poser();if(lisait)window.scrollBy(0,document.documentElement.scrollHeight-h0);}
+  if(PAGE!=="terrain")setTimeout(function(){if(!lisait&&window.pageYOffset<=40&&c.parentNode&&c.scrollIntoView)c.scrollIntoView({block:"start"});},400);
   function fermer(){var f=$("ar_fond");if(f)f.remove();else c.remove();}
   c.addEventListener("click",function(e){var b=e.target.closest("[data-ar]");if(!b)return;var k=b.getAttribute("data-ar");
     if(k==="compris"){marquer(email,[role].concat(autres));fermer();}

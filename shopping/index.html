@@ -565,6 +565,16 @@ html[data-saison] .sz.sc{display:block}
 .bsz-x{flex:none;width:44px;height:44px;border:0;background:transparent;font:400 26px/1 Arial,sans-serif;color:#111;cursor:pointer}
 .bsz-x:hover{background:rgba(0,0,0,.07)}
 @media(max-width:560px){.bsz-ic,.bsz-tx{display:none}.bsz-in{gap:6px;padding-block:4px}}
+/* demande 159 : bannière d'accueil au décor de la saison, à la place du mur de photos des commerces */
+html[data-saison] .hx-m>i,html[data-saison] .hero .ill-t{display:none}
+.hx-sz{position:absolute;inset:0;overflow:hidden;display:block;isolation:isolate}
+.hx-sz>.sc-bg,.hx-sz>.sc-pat{position:absolute;inset:0}
+.hx-sz>.sc-deco{position:absolute;top:0;bottom:0;right:0;left:-60%;display:block}
+.hx-mot{position:absolute;right:max(20px,4%);bottom:24px;z-index:1;color:#fff;text-align:right;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hx-mot span{display:block;font:700 clamp(24px,3vw,44px)/1.3 "Amiri","Noto Naskh Arabic","Geeza Pro","Times New Roman",serif;color:var(--sca)}
+.hx-mot em{display:block;font:700 clamp(28px,4.2vw,64px)/1.05 Fraunces,Georgia,serif;font-style:normal}
+@media(max-width:899px){.hx-sz>.sc-deco{left:auto;bottom:-52%;width:152%;transform:scale(.66);transform-origin:100% 0}html[data-saison] .hx-m:after{opacity:0}.hx-mot{left:16px;right:auto;bottom:16px;text-align:left}.hx-mot span{text-align:left}}
+@media(prefers-reduced-motion:reduce){.hx-sz *{animation:none!important}.hx-sz .sc-burst{opacity:.8}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Amiri:wght@700&display=swap" media="print" onload="this.media='all'">
 <script>/* Vente en ligne légère (demandes 74, 83, 141) : « Réserver » ou « Appel vidéo » sur la fiche publique d'un commerce pilote.
@@ -1677,6 +1687,21 @@ return {inscrire:inscrire,parrain:par,source:src};})();</script><script>window.S
 
   function nomCat(c) { var b = document.querySelector('#cats [data-c="' + c + '"]'); var t = b ? (b.textContent || "").replace(/\s*\d+\s*$/, "").trim() : c; if (document.documentElement.lang !== "de") t = t.toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); } // allemand : les noms gardent leur majuscule
   function etiqueter() { var bs = document.querySelectorAll("[data-sc-cat]"); for (var i = 0; i < bs.length; i++) bs[i].textContent = nomCat(bs[i].getAttribute("data-sc-cat")); }
+  /* Demande 159 (28/12) : la bannière d'accueil prend le décor de la saison (jamais la photo d'un commerce pendant une saison).
+     Appelée par banner() ; k vide = présentation habituelle. */
+  window.BANNIERE_SAISON = function (mur, k, lg) {
+    if (!mur) return;
+    var P = PAL[k], z = mur.querySelector(".hx-sz");
+    if (!P) { if (z) z.remove(); mur.removeAttribute("data-sz"); return; }
+    if (z && z.getAttribute("data-k") === k + "|" + lg) return;
+    if (!z) { z = document.createElement("b"); z.className = "hx-sz"; mur.appendChild(z); }
+    var T = LB[lg] || LB.fr;
+    mur.setAttribute("data-sz", k); z.setAttribute("data-k", k + "|" + lg);
+    z.innerHTML = '<span class="sc-bg" style="background:' + P.bg + '"></span>'
+      + (/ramadan|aid/.test(k) ? '<span class="sc-pat">' + motif(P.a) + "</span>" : "")
+      + '<span class="sc-deco">' + decor(k, P.a) + "</span>"
+      + '<span class="hx-mot" style="--sca:' + P.a + '">' + (P.ar ? '<span lang="ar" dir="rtl">' + P.ar + "</span>" : "") + "<em>" + esc((T.noms || {})[k] || "") + "</em></span>";
+  };
   window.SCENE_SAISON = function (el, k, s, cats, per, lg) {
     cats = (cats || []).filter(function (c) { return !document.getElementById("cats") || document.querySelector('#cats [data-c="' + c + '"]'); });
     var P = PAL[k]; if (!P || !el) return;
@@ -1730,7 +1755,7 @@ function periodeDe(k){var d=auj(),en=null,pro=null;periodes(CFGS).forEach(functi
 function jourTexte(s){var lg=(typeof L_!=="undefined")?L_:"fr";try{return new Date(s+"T12:00:00Z").toLocaleDateString({fr:"fr-BE",nl:"nl-BE",en:"en-GB",de:"de-BE",es:"es-ES",it:"it-IT",tr:"tr-TR",ar:"ar-MA"}[lg]||"fr-BE",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(lg==="fr"?/^1 /:/^$/,"1er ");}catch(e){return s;}}
 function ferme(id){try{return localStorage.getItem("sb_bandeau_ferme")===id;}catch(e){return window.__bsz===id;}}
 /* demande 146 : un seul bandeau, discret, fermable (la fermeture vaut pour la période en cours) */
-function banner(){var k=h.getAttribute("data-saison"),el=document.getElementById("sz");if(!el)return;if(!k){el.className="sz";el.innerHTML="";return;}var s=L().s[k];
+function banner(){var k=h.getAttribute("data-saison"),el=document.getElementById("sz");if(window.BANNIERE_SAISON)window.BANNIERE_SAISON(document.getElementById("heromur"),k,(typeof L_!=="undefined"&&SUG[L_])?L_:"fr");if(!el)return;if(!k){el.className="sz";el.innerHTML="";return;}var s=L().s[k];
   var p=periodeDe(k),x=(p&&p[3])||{},id=k+"|"+(p?p[1]:"");
   if(GRANDE&&window.SCENE_SAISON){var lg=(typeof L_!=="undefined"&&SUG[L_])?L_:"fr";window.SCENE_SAISON(el,k,s,SZ[k].cats,periodes(CFGS),lg);return;}
   if(ferme(id)&&!h.getAttribute("data-saison-apercu")){el.className="sz";el.innerHTML="";return;}

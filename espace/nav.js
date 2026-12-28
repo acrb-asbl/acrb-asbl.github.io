@@ -93,6 +93,25 @@ function dispo(){
 function demander(e){if(window.CHARGEUR)CHARGEUR.rubrique(e);}
 function toutes(){var a=[];grid.querySelectorAll(":scope > .c").forEach(function(e){a.push(e);});return a;}
 
+/* Demande 158 (28/12) : « l’écran sursaute ». La page ne bouge jamais d’elle-même.
+   cadrer : l’onglet actif est ramené dans SA rangée (défilement horizontal seulement, jamais scrollIntoView qui déplace aussi la page). */
+function cadrer(gx){var r=bar.querySelector(".r1"),on=r&&r.querySelector("a.on");if(!on)return;r.scrollLeft=gx;
+  var a=on.getBoundingClientRect(),b=r.getBoundingClientRect();if(a.left<b.left)r.scrollLeft-=b.left-a.left;else if(a.right>b.right)r.scrollLeft+=a.right-b.right;}
+/* garder : redessine sans déplacer ce que la personne lit, même si la hauteur change au-dessus (Safari n’a pas d’ancrage du défilement). */
+var REPERES="a.nvl-t,.nvh h3,.nvl-tout>summary,#grid .c h2,#grid .c h3,#grid tr,#grid li,#grid p";
+function lisibles(){return [].slice.call(document.querySelectorAll(REPERES));}
+function signe(e){return e.tagName+"|"+(e.getAttribute("href")||"")+"|"+(e.textContent||"").slice(0,60);}
+function garder(fn){
+  if(!grid||window.pageYOffset<=40){fn();return;}
+  var l=lisibles(),el=null,y=0,i;
+  for(i=0;i<l.length;i++){if(!l[i].getClientRects().length)continue;y=l[i].getBoundingClientRect().top;if(y>=0&&y<window.innerHeight){el=l[i];break;}}
+  if(!el){fn();return;}
+  var s=signe(el),rang=l.slice(0,i).filter(function(e){return signe(e)===s;}).length;
+  fn();
+  if(!el.isConnected||!el.getClientRects().length)el=lisibles().filter(function(e){return signe(e)===s;})[rang];
+  if(!el||!el.getClientRects().length)return;
+  var d=el.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d);
+}
 function rendre(){
   var ss=dispo(),n=ss.reduce(function(a,s){return a+s.rs.length;},0);
   if(n<2){ /* une seule rubrique (ou aucune) : pas de menu, tout reste affiché */
@@ -108,15 +127,16 @@ function rendre(){
   var S=ss.filter(function(s){return s.k===sk;})[0];if(!S){sk="accueil";rk="";}
   var R=S?(S.rs.filter(function(r){return r.k===rk;})[0]||S.rs[0]):null;if(R)rk=R.k;
   cur={s:sk,r:rk};
+  var anc=bar.querySelector(".r1"),gx=anc?anc.scrollLeft:0;
   bar.innerHTML='<div class="r1"><a href="#/accueil"'+(sk==="accueil"?' class="on" aria-current="page"':'')+' data-aide="Revient à l’accueil : toutes vos rubriques en tuiles et une recherche pour aller droit au but.">Accueil</a>'+ss.map(function(s){return '<a href="#/'+s.k+'"'+(s.k===sk?' class="on" aria-current="page"':'')+' data-aide="'+esc("Ouvre la section « "+s.l+" » : "+s.rs.map(function(r){return r.l;}).join(", ")+".")+'">'+esc(s.l)+(s.rs.length>1?' <span class="n">'+s.rs.length+'</span>':'')+bd(bdS(s))+'</a>';}).join("")+'</div>'+
     '<div class="r2"'+(S&&S.rs.length>1?'':' hidden')+'>'+(S?S.rs.map(function(r){return '<a href="#/'+S.k+'/'+r.k+'"'+(r.k===rk?' class="on" aria-current="true"':'')+' data-nav-card="'+esc(r.el.id||"")+'" data-aide="'+esc(r.d||("Ouvre la rubrique « "+r.l+" »."))+'">'+esc(r.l)+bd(+B[r.el.id]||0)+'</a>';}).join(""):"")+'</div>';
-  var on=bar.querySelector(".r1 a.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"nearest"});}catch(e){}/* menu collant allégé (capture du 05/12) : quand on descend, seule la rangée des sous-onglets de la section reste visible */var colle=function(){var z=bar.querySelector(".r2"),r1=bar.querySelector(".r1");var h=(z&&!z.hidden&&r1&&innerWidth>700)?r1.offsetHeight+4:0;bar.style.top=(-h)+"px";};colle();if(!bar._rz){bar._rz=1;window.addEventListener("resize",colle);}
+  cadrer(gx);/* menu collant allégé (capture du 05/12) : quand on descend, seule la rangée des sous-onglets de la section reste visible */var colle=function(){var z=bar.querySelector(".r2"),r1=bar.querySelector(".r1");var h=(z&&!z.hidden&&r1&&innerWidth>700)?r1.offsetHeight+4:0;bar.style.top=(-h)+"px";};colle();if(!bar._rz){bar._rz=1;window.addEventListener("resize",colle);}
   var vis=R?R.el:null;
   toutes().forEach(function(e){if(e===home)return;e.classList.toggle("nv-off",e!==vis);});
   home.hidden=sk!=="accueil";
   if(vis)demander(vis);/* lot 6 : les modules de la rubrique ouverte arrivent maintenant */
   if(sk==="accueil"&&!home.querySelector(".q")){
-    home.innerHTML='<div class="nvl-top"></div><div class="nvl-ind"></div><input class="q" type="search" placeholder="Chercher un dossier : facture, vote, réunion, accès…" aria-label="Rechercher un dossier"><div class="tls"></div>';setTimeout(function(){if(cur.s==="accueil")tuiles();},2500);setTimeout(function(){if(cur.s==="accueil")tuiles();},7000);
+    home.innerHTML='<div class="nvl-top"></div><div class="nvl-ind"></div><input class="q" type="search" placeholder="Chercher un dossier : facture, vote, réunion, accès…" aria-label="Rechercher un dossier"><div class="tls"></div>';setTimeout(function(){if(cur.s==="accueil")garder(tuiles);},2500);setTimeout(function(){if(cur.s==="accueil")garder(tuiles);},7000);
     home.querySelector(".q").addEventListener("input",tuiles);
     ["focus","input"].forEach(function(v){home.querySelector(".q").addEventListener(v,function(){if(window.CHARGEUR)CHARGEUR.tout();});});/* la recherche lit le contenu de toutes les cartes */
     home.querySelector(".q").addEventListener("keydown",function(e){if(e.key==="Enter"){var a=home.querySelector(".tl a");if(a){e.preventDefault();aller(a.getAttribute("href"),true);}}});
@@ -168,7 +188,7 @@ function aller(h,pousser){
   if(pousser&&location.hash!==h){try{history.pushState(null,"",location.pathname+location.search+h);}catch(e){location.hash=h;return;}}
   rendre();var top=bar?bar.getBoundingClientRect().top+window.pageYOffset-8:0;if(window.pageYOffset>top)window.scrollTo(0,top);
 }
-function plus_tard(){clearTimeout(t);t=setTimeout(rendre,30);}
+function plus_tard(){clearTimeout(t);t=setTimeout(function(){garder(rendre);},30);}
 
 window.ESPNAV={init:function(conf){
   C=conf;grid=$(conf.grille);if(!grid)return;
@@ -180,11 +200,11 @@ window.ESPNAV={init:function(conf){
   window.addEventListener("hashchange",function(){if(/^#\//.test(location.hash))rendre();});
   window.addEventListener("popstate",function(){rendre();});
   rendre();
-},rendre:function(){rendre();},courant:function(){return cur;},
+},rendre:function(){garder(rendre);},garder:garder,courant:function(){return cur;},
   etat:etat,ouvrir:ouvrir,mode:mode,
   badge:function(id,n){B[id]=+n||0;if(C&&grid)plus_tard();},
   info:function(id,txt,urgent){I[id]={t:txt,u:!!urgent};if(cur.s==="accueil")plus_tard();},
   aFaire:function(cle,items){T[cle]=items||[];if(cur.s==="accueil")plus_tard();},
   prenom:function(p){var x=String(p||"").split(/\s+/)[0];PRENOM=x?x.charAt(0).toUpperCase()+x.slice(1):"";},
-  rafraichir:function(){if(cur.s==="accueil")tuiles();}};
+  rafraichir:function(){if(cur.s==="accueil")garder(tuiles);}};
 })();

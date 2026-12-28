@@ -206,7 +206,8 @@ function rendreG(el){var L=mesInd();el.classList.add("ind");
     h+='<div class="ind_l" id="ind_detail">'+(l.length?'<ul>'+l.map(function(x){return '<li class="'+(x.ok?"ok":"")+'"><i aria-hidden="true">'+(x.ok?"✓":"○")+'</i><div><b>'+esc(trT(o.cle,x.t))+'</b><span>'+esc(tr(x.s))+'</span></div></li>';}).join("")+'</ul>':'<p>'+t.vide+'</p>')+
       (plus>0?'<p>'+t.plus(l.length,plus)+'</p>':'')+
       (o.geste&&o.geste.href?'<div class="ind_a"><a class="ind_b p" href="'+esc(o.geste.href)+'" data-aide="'+esc(t.agir)+'">'+esc(tr(o.geste.libelle))+'</a></div>':'')+'</div>';}
-  h+='</div>';if(el._h===h&&el.firstChild)return;el._h=h;el.innerHTML=h;
+  h+='</div>';if(el._h===h&&el.firstChild)return;el._h=h;
+  if(window.ESPNAV&&ESPNAV.garder)ESPNAV.garder(function(){el.innerHTML=h;});else el.innerHTML=h;
   document.getElementById("ind_lgg").onclick=function(){changer();var n=document.getElementById("ind_lgg");if(n)n.focus({preventScroll:true});};
   el.querySelectorAll("[data-ind]").forEach(function(b){b.onclick=function(){GOUV=GOUV===b.dataset.ind?"":b.dataset.ind;rendreG(el);var n=el.querySelector('[data-ind="'+b.dataset.ind+'"]');if(n)n.focus({preventScroll:true});};});}
 
